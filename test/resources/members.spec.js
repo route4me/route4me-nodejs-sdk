@@ -29,6 +29,26 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("create", () => {
+			it("accepts an omitted birth date without mutating the input", (done) => {
+				const input = Object.freeze({ firstName: "John" })
+				resource.create(input, (err) => {
+					expect(err).not.exist
+					expect(req.method).to.equal("POST")
+					expect(req.body.member_first_name).to.equal("John")
+					expect(req.body.date_of_birth).to.equal(undefined)
+					expect(input).to.deep.equal({ firstName: "John" })
+					done()
+				})
+			})
+
+			it("preserves an explicit null birth date", (done) => {
+				resource.create({ firstName: "John", dateOfBirth: null }, (err) => {
+					expect(err).not.exist
+					expect(req.body.date_of_birth).to.equal(null)
+					done()
+				})
+			})
+
 			const data = {
 				"firstName": "Clay",
 				"lastName": "Abraham",
@@ -113,6 +133,17 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("update", () => {
+			it("updates a member without requiring a birth date", (done) => {
+				resource.update(8765, { firstName: "John" }, (err) => {
+					expect(err).not.exist
+					expect(req.method).to.equal("PUT")
+					expect(req.body.member_id).to.equal(8765)
+					expect(req.body.member_first_name).to.equal("John")
+					expect(req.body.date_of_birth).to.equal(undefined)
+					done()
+				})
+			})
+
 			const data = {
 				"member_id": 717171,
 				"memberId": 828282,

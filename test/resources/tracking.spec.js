@@ -47,6 +47,45 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("getRouteTrackingHistory", () => {
+			describe("with missing custom dates", () => {
+				const date = new Date(Date.UTC(2016, 9, 20))
+				const periods = [
+					{},
+					{ span: "custom" },
+					{ from: date },
+					{ trim: date },
+					{ from: null, trim: date },
+					{ from: date, trim: null },
+				]
+
+				periods.forEach((period) => {
+					it(`reports ${JSON.stringify(period)} through the callback without a request`, (done) => {
+						resource.getRouteTrackingHistory("route-id", period, (err, res) => {
+							expect(err).to.be.an.instanceof(Error)
+							expect(err).not.to.be.an.instanceof(TypeError)
+							expect(err.message).to.match(/from and trim/)
+							expect(res).to.equal(undefined)
+							expect(req).to.be.null
+							done()
+						})
+					})
+				})
+
+				it("rejects incomplete custom ranges in promise mode", async () => {
+					const client = new route4me.Route4Me(testApiKey, { promise: true })
+					let error
+					try {
+						await client.Tracking.getRouteTrackingHistory("route-id", { span: "custom" })
+					} catch (err) {
+						error = err
+					}
+					expect(error).to.be.an.instanceof(Error)
+					expect(error).not.to.be.an.instanceof(TypeError)
+					expect(error.message).to.match(/from and trim/)
+					expect(req).to.be.null
+				})
+			})
+
 			describe("with custom dates", () => {
 				const f = new Date(Date.UTC(2016, 9, 20))
 				const t = new Date(Date.UTC(2016, 9, 26, 23, 59, 0))
