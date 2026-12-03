@@ -52,3 +52,13 @@ The request contracts match the public
 and [.NET configuration methods](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Route4MeManager.cs#L2210).
 The Go `UpdateConfigEntry` operation uses PUT; the C `modify_config` helper
 accepts an HTTP method and covers the same create, update and remove operations.
+
+## Read a member's V5 settings
+
+`listMemberSettings(options, callback)` reads the authenticated member's settings. Omit the options for all settings, or supply the `mcs` and `config_key` string filters. A promise-enabled client can use:
+
+```javascript
+const settings = await client.ConfigurationSettings.listMemberSettings({ config_key: "display" })
+```
+
+The method returns the complete JSON response and uses the configured V5 base URL. The account key is sent in the bearer header.
