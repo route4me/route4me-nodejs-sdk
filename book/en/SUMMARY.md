@@ -16,6 +16,7 @@
 ### V4
 
 * [Route4Me](code/Route4Me.md#Route4Me)
+  * [Account](code/Account.md)
   * [ActivityFeed](code/ActivityFeed.md)
   * [AddressBarcodes](code/AddressBarcodes.md)
   * [AddressBook](code/AddressBook.md)
