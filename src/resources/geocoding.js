@@ -1,5 +1,7 @@
 "use strict"
 
+const { Route4MeValidationError } = require("../errors")
+
 /**
  * Geocoding facility
  *
@@ -18,6 +20,41 @@ class Geocoding {
 	 */
 	constructor(requestManager) {
 		this.r = requestManager
+	}
+
+	/**
+	 * Suggest addresses from a partially entered address.
+	 * @param {string} address Text to complete
+	 * @param {Object} [options] Suggestion sources
+	 * @param {boolean} [options.includeAddressBook] Include address book matches
+	 * @param {boolean} [options.includeOrders] Include order matches
+	 * @param {module:route4me-node~RequestCallback} [callback] Receives the complete API response
+	 */
+	autocomplete(address, options, callback) {
+		if (typeof options === "function") {
+			callback = options
+			options = undefined
+		}
+		if (typeof address !== "string" || !address.trim()) {
+			return this.r._makeError(new Route4MeValidationError("A partial address is required", address), callback)
+		}
+		const qs = { address }
+		if (options != null) {
+			if (typeof options !== "object" || Array.isArray(options)
+				|| (options.includeAddressBook !== undefined && typeof options.includeAddressBook !== "boolean")
+				|| (options.includeOrders !== undefined && typeof options.includeOrders !== "boolean")) {
+				return this.r._makeError(new Route4MeValidationError("Autocomplete source options must be booleans", options), callback)
+			}
+			if (options.includeAddressBook !== undefined) qs.include_ab = options.includeAddressBook
+			if (options.includeOrders !== undefined) qs.include_orders = options.includeOrders
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/autocomplete.php",
+			qs,
+			omitBody: true,
+			validationContext: null,
+		}, callback)
 	}
 
 	/**
