@@ -155,6 +155,58 @@ class RequestManager {
 
 	/**
 	 * Wrapper around {@link external:superagent} with all options applied.
+	 * Uses only an explicitly supplied telematics token on the production platform.
+	 *
+	 * @private
+	 * @param {Object} options Request path, token and optional query parameters.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	_makeTelematicsRequest(options, callback) {
+		if ("string" !== typeof options.apiToken || "" === options.apiToken.trim()) {
+			throw new errors.Route4MeError("Telematics API token is required")
+		}
+		if (options.apiToken === this._apiKey) {
+			throw new errors.Route4MeError("A separate telematics API token is required")
+		}
+		const connection = options.path.match(/^\/connections\/([^/]+)\//)
+		if (connection && connection[1] === encodeURIComponent(this._apiKey)) {
+			throw new errors.Route4MeError("A separate telematics connection token is required")
+		}
+		const baseUrl = "https://production-api-telematics.route4me.com/api"
+		const qs = Object.assign({}, options.qs, { api_token: options.apiToken })
+		delete qs.api_key
+		const resHandler = new ResponseHandler(
+			this._promiseConstructor, this._logger, this._validate, null, callback
+		)
+		// This service has its own token. Do not use the SDK API key, configurable
+		// SDK hosts, or the common request path that inserts api_key.
+		request.get(baseUrl + options.path)
+			.timeout({ response: 5000, deadline: 10000 })
+			.redirects(0)
+			.accept("application/json")
+			.type("application/json")
+			.query(qs)
+			.send(null)
+			.end((err, res) => {
+				if (err) {
+					// Transport errors can include URLs containing both platform tokens.
+					// Keep the status while excluding those URLs from SDK errors and logs.
+					const safeError = new Error("Telematics request failed")
+					safeError.status = err.status
+					const safeResponse = res ? {
+						statusCode: res.statusCode,
+						request: { url: baseUrl + options.path.replace(/\/connections\/[^/]+/, "/connections/[redacted]") },
+					} : undefined
+					resHandler.callback(safeError, safeResponse)
+				} else {
+					resHandler.callback(null, res)
+				}
+			})
+		return resHandler.getPromise()
+	}
+
+	/**
+	 * Wrapper around {@link external:superagent} with all options applied.
 	 * Uses base url route4me API v4.0
 	 *
 	 * @todo TODO: rename this method!!!
