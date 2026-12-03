@@ -1,6 +1,7 @@
 "use strict"
 
 const sinon = require("sinon")
+const request = require("superagent")
 const helper  = require("./helper")
 
 const Route4Me = require("../dist").Route4Me
@@ -99,19 +100,20 @@ describe(helper.toSuiteName(__filename), () => {
 				});
 
 				it("should return error if something goes wrong", () => {
-
-					opt.promise = true;
-					opt.method = "delete";
-					opt.validationContext = "fakedValidationContext";
-
-					let rm = new RequestManager(testApiKey, opt);
-					rm._makeRequest(opt)
-					.then((res) => {
-						// do something useful with res
-					})
-					.catch((err) => {
-						expect(err).to.be.an.instanceof(errors.Route4MeApiError);
-					});
+					const failure = new Error("Mock transport failure")
+					const transport = {}
+					for (const method of ["set", "timeout", "redirects", "accept", "query", "type", "send"]) {
+						transport[method] = () => transport
+					}
+					transport.end = callback => callback(failure)
+					const stub = sinon.stub(request, "del").returns(transport)
+					const rm = new RequestManager(testApiKey, Object.assign({}, opt, { promise: true }))
+					return rm._makeRequest({ method: "DELETE", path: "/mock", validationContext: null })
+						.then(() => { throw new Error("Expected request to fail") }, err => {
+							expect(err).to.be.an.instanceof(errors.Route4MeApiError)
+							expect(err.innerError).to.equal(failure)
+						})
+						.finally(() => stub.restore())
 				});
 			});
 		});
