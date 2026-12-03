@@ -813,6 +813,41 @@ class Routes {
 			validationContext: "Routes.Route",
 		}, callback)
 	}
+
+	/**
+	 * Export a route through API V5. Returns exact file bytes as a Buffer in Node.js
+	 * or an ArrayBuffer in browsers. Decode text explicitly only when the chosen
+	 * format and encoding are known. JSON response validators do not process files.
+	 *
+	 * @param {String} routeId Route ID.
+	 * @param {Object} [options] Export fields in the API's spelling.
+	 * @param {String} [options.format=csv] Export format, such as csv, json, xml or html.
+	 * @param {Boolean} [options.all_custom_fields=true] Include all custom fields.
+	 * @param {String[]|String} [options.columns] Column names, preserved in the JSON body.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	exportV5(routeId, options, callback) {
+		if ("string" !== typeof routeId || "" === routeId.trim() || "." === routeId || ".." === routeId) {
+			throw new errors.Route4MeError("A route ID is required for export")
+		}
+		const cb = "function" === typeof options ? options : callback
+		const input = "function" === typeof options ? {} : options || {}
+		const body = Object.assign({ format: "csv", all_custom_fields: true }, input)
+		return this.r._makeRequest5({
+			method: "POST",
+			path: `/api/v5.0/route-export/${encodeURIComponent(routeId)}/export`,
+			body,
+			bearerAuth: true,
+			binaryResponse: true,
+			validationContext(data) {
+				if (("undefined" !== typeof Buffer && Buffer.isBuffer(data))
+					|| Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
+					return data
+				}
+				return new errors.Route4MeError("The export transport did not return binary data")
+			},
+		}, cb)
+	}
 }
 
 module.exports = Routes
