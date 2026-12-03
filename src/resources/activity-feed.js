@@ -142,6 +142,34 @@ class ActivityFeed {
 	}
 
 	/**
+	 * Get the V4 activity feed, including route, type and time filters.
+	 * Uses API field names and returns the complete response, including pagination.
+	 *
+	 * @param {object} [parameters] - Activity feed query parameters
+	 * @param {string} [parameters.route_id] - Route ID
+	 * @param {string} [parameters.activity_type] - Activity type such as `insert-destination`
+	 * @param {string} [parameters.activity_message] - Message filter
+	 * @param {number} [parameters.member_id] - Member ID
+	 * @param {string} [parameters.device_id] - Device ID
+	 * @param {number} [parameters.limit] - Maximum records to return
+	 * @param {number} [parameters.offset] - First record offset
+	 * @param {boolean|string} [parameters.team] - Whether to include team activities
+	 * @param {number} [parameters.start] - Start of time filter
+	 * @param {number} [parameters.end] - End of time filter
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the feed response
+	 */
+	getFeed(parameters, callback) {
+		const cb = "function" === typeof parameters ? parameters : callback
+		const query = "function" === typeof parameters ? {} : parameters || {}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api.v4/activity_feed.php",
+			qs: Object.assign({}, query),
+			validationContext: null,
+		}, cb)
+	}
+
+	/**
 	 * Enumerable of all known activity type
 	 * @todo TODO: move to PACKAGE level (to make it easier for usage) see {@link https://github.com/route4me/route4me-nodejs-sdk/issues/40}
 	 */
