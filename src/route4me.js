@@ -8,6 +8,7 @@ const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
 const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
+const AuthHistory          = require("./resources/auth-history")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
 const Geocoding            = require("./resources/geocoding")
@@ -19,6 +20,7 @@ const PodWorkflow          = require("./resources/proof-of-delivery-workflow")
 const Routes               = require("./resources/routes")
 const Schedules            = require("./resources/schedules")
 const TeamManagement       = require("./resources/team-management")
+const TelematicsVendorsV5   = require("./resources/telematics-vendors-v5")
 const Territories          = require("./resources/territories")
 const Tracking             = require("./resources/tracking")
 const Vehicles             = require("./resources/vehicles")
@@ -44,6 +46,7 @@ const RequestManager  = require("./request-manager")
  * * [AddressBook         ]{@link AddressBook}
  * * [AddressBookV5       ]{@link AddressBookV5}
  * * [AddressBarcodes     ]{@link AddressBarcodes}
+ * * [AuthHistory         ]{@link AuthHistory}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
  * * [Geocoding           ]{@link Geocoding}
@@ -56,6 +59,7 @@ const RequestManager  = require("./request-manager")
  * * [Routes              ]{@link Routes}
  * * [Schedules           ]{@link Schedules}
  * * [TeamManagement      ]{@link TeamManagement}
+ * * [TelematicsVendorsV5 ]{@link TelematicsVendorsV5}
  * * [Territories         ]{@link Territories}
  * * [Tracking            ]{@link Tracking}
  * * [Vehicles            ]{@link Vehicles}
@@ -129,6 +133,18 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Authentication history API configuration
+		 * @type {AuthHistory}
+		 */
+		this.AuthHistory = new AuthHistory(req)
+
+		/**
+		 * Current telematics vendor catalog
+		 * @type {TelematicsVendorsV5}
+		 */
+		this.TelematicsVendorsV5 = new TelematicsVendorsV5(req)
 
 		/**
 		 * **ActivityFeed** related API calls
