@@ -768,6 +768,55 @@ class Routes {
 	}
 
 	/**
+	 * Read route table results using the V5 filter, sort and paging fields.
+	 * @param {Object} [criteria] Route table query
+	 * @param {module:route4me-node~RequestCallback} [callback] Receives the entire response
+	 */
+	getDataTable(criteria, callback) {
+		if (typeof criteria === "function") {
+			callback = criteria
+			criteria = null
+		}
+		if (criteria != null && Object.prototype.toString.call(criteria) !== "[object Object]") {
+			return this.r._makeError(new errors.Route4MeValidationError("Route table criteria must be an object", criteria), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/routes/datatable",
+			body: criteria || {},
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Get the capabilities and preferences of the V5 route table.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getDataTableConfig(callback) {
+		return this._getDataTableConfig("/api/v5.0/routes/datatable/config", callback)
+	}
+
+	/**
+	 * Get the configuration of the fallback route table.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getFallbackDataTableConfig(callback) {
+		return this._getDataTableConfig("/api/v5.0/routes/fallback/datatable/config", callback)
+	}
+
+	/** @private */
+	_getDataTableConfig(path, callback) {
+		return this.r._makeRequest5({
+			method: "GET",
+			path,
+			bearerAuth: true,
+			omitBody: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Retrieve one route's custom data.
 	 * @param {string} routeId Route ID
 	 * @param {module:route4me-node~RequestCallback} [callback]
