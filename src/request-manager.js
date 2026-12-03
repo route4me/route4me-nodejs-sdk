@@ -268,7 +268,9 @@ class RequestManager {
 				.field(form)
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.binaryResponse || "get" !== method || null !== body) {
+				req.send(body)
+			}
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))

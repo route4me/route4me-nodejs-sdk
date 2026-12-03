@@ -113,6 +113,45 @@ class Tracking {
 	}
 
 	/**
+	 * Export tracking history through API V5 using query filters.
+	 * Returns exact file bytes as a Buffer in Node.js or an ArrayBuffer in browsers,
+	 * including when format is json. JSON response validators do not process files.
+	 *
+	 * @param {Object} [options] Export filters in the API's spelling.
+	 * @param {Number} [options.member_id] Member whose history to export.
+	 * @param {String} [options.device_id] Device whose history to export.
+	 * @param {String} [options.route_id] Route whose history to export.
+	 * @param {String} [options.format] File format: csv, json or xml.
+	 * @param {String} [options.time_period] Time period, such as today or custom.
+	 * @param {Number} [options.start_date] Start of a custom period, in Unix seconds.
+	 * @param {Number} [options.end_date] End of a custom period, in Unix seconds.
+	 * @param {Boolean} [options.last_position] Export only the last device position.
+	 * @param {Boolean} [options.show_cd] Include custom data.
+	 * @param {Boolean} [options.show_mmd] Value of the API's show_mmd flag.
+	 * @param {Boolean} [options.download] Request a downloadable file.
+	 * @param {String} [options.tz] Time zone.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	exportHistory(options, callback) {
+		const cb = "function" === typeof options ? options : callback
+		const input = "function" === typeof options ? {} : options || {}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/tracking-history/export",
+			qs: Object.assign({}, input),
+			bearerAuth: true,
+			binaryResponse: true,
+			validationContext(data) {
+				if (("undefined" !== typeof Buffer && Buffer.isBuffer(data))
+					|| Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
+					return data
+				}
+				return new errors.Route4MeError("The export transport did not return binary data")
+			},
+		}, cb)
+	}
+
+	/**
 	 * Get All User Locations.
 	 *
 	 * @see {@link https://route4me.io/docs/#get-all-user-locations}
