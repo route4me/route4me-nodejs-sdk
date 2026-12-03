@@ -522,9 +522,17 @@ class Orders {
 	 * [callback]
 	 */
 	history(orderId, trackingNumber, callback) {
-		const qs = {
-			order_id: orderId,
-			tracking_number: trackingNumber
+		const qs = {}
+		let cb = callback
+		if ("function" === typeof orderId) {
+			cb = orderId
+		} else if (undefined !== orderId) {
+			qs.order_id = orderId
+		}
+		if ("function" === typeof trackingNumber) {
+			cb = trackingNumber
+		} else if (undefined !== trackingNumber) {
+			qs.tracking_number = trackingNumber
 		}
 
 		return this.r._makeRequest5({
@@ -532,7 +540,7 @@ class Orders {
 			path: "/api/v5.0/orders/history",
 			qs,
 			validationContext: "Orders.history",
-		}, callback)
+		}, cb)
 	}
 }
 
