@@ -59,7 +59,25 @@ Get an address with specified `addressId` from a route with specified `routeId`.
 
 ### addresses.updateCustomData(id, routeId, customFields, [callback])
 
-Update custom data of the address (as a route destination).
+Update attributes on a route destination. The third argument is the JSON request body.
+Supply destination attributes at the top level and named custom values under `custom_fields`.
+
+```js
+// With a promise-enabled client:
+const updated = await client.Addresses.updateCustomData(destinationId, routeId, {
+    alias: "Service entrance",
+    custom_fields: { gate_code: "1234" }
+})
+```
+
+To update visit and departure status together, send both flags in one call.
+
+```js
+await client.Addresses.updateCustomData(destinationId, routeId, {
+    is_visited: true,
+    is_departed: false
+})
+```
 
 **Tag**: Routes  
 **Tag**: Addresses  
@@ -70,7 +88,7 @@ Update custom data of the address (as a route destination).
 | --- | --- | --- |
 | id | <code>number</code> | Address ID |
 | routeId | <code>string</code> | Route ID |
-| customFields | <code>Object.&lt;string, string&gt;</code> | Any string dictionary |
+| customFields | <code>Object</code> | Destination attributes to update |
 | [callback] | <code>module:route4me-node~RequestCallback.&lt;jsonschema:Addresses.Address&gt;</code> |  |
 
 <a id="Addresses+markDetectedDeparted" name="Addresses+markDetectedDeparted"></a>

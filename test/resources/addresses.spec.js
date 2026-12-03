@@ -51,13 +51,35 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("updateCustomData", () => {
+			const updated = { route_destination_id: 31, alias: "Service entrance", extra: 0 }
 			beforeEach(() => {
-				// TODO : mock in helper
-				saMock.put("*", (r) =>  { req = r; req.method = "PUT"; return {} })
+				saMock.put("*", (r) => { req = r; req.method = "PUT"; return { body: updated } })
 			})
 
 			afterEach(() => {
 				saMock.clearRoutes()
+			})
+
+			it("sends destination attributes and nested custom fields and returns the updated address", done => {
+				const attributes = Object.freeze({
+					alias: "Service entrance", custom_fields: Object.freeze({ gate_code: "1234" })
+				})
+				resource.updateCustomData(31, "route-a", attributes, (err, result) => {
+					if (err) return done(err)
+					expect(result).to.deep.equal(updated)
+					helper.expectRequest(req, "PUT", route4meClient.baseUrl() + "/api.v4/address.php",
+						{ route_id: "route-a", route_destination_id: "31" }, attributes)
+					done()
+				})
+			})
+
+			it("sends both visit flags in the same update and preserves false", async () => {
+				const client = new route4me.Route4Me(testApiKey, { promise: true })
+				const flags = Object.freeze({ is_visited: true, is_departed: false })
+				const result = await client.Addresses.updateCustomData(31, "route-a", flags)
+				expect(result).to.deep.equal(updated)
+				helper.expectRequest(req, "PUT", client.baseUrl() + "/api.v4/address.php",
+					{ route_id: "route-a", route_destination_id: "31" }, flags)
 			})
 
 			it("should call route4me", (done) => {
