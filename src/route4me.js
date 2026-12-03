@@ -13,6 +13,7 @@ const AvoidanceZones       = require("./resources/avoidance-zones")
 const Geocoding            = require("./resources/geocoding")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
+const NotesV5              = require("./resources/notes-v5")
 const Optimizations        = require("./resources/optimizations")
 const Orders               = require("./resources/orders")
 const PodWorkflow          = require("./resources/proof-of-delivery-workflow")
@@ -49,6 +50,7 @@ const RequestManager  = require("./request-manager")
  * * [Geocoding           ]{@link Geocoding}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
+ * * [NotesV5             ]{@link NotesV5}
  * * [Optimizations       ]{@link Optimizations}
  * * [Orders              ]{@link Orders}
  * * [OrderCustomFields   ]{@link OrderCustomFields}
@@ -190,6 +192,11 @@ class Route4Me {
 		 * @since 0.1.9
 		 */
 		this.Notes = new Notes(req)
+		/**
+		 * **NotesV5** related API calls
+		 * @type {NotesV5}
+		 */
+		this.NotesV5 = new NotesV5(req)
 		/**
 		 * **Optimizations** related API calls
 		 * @type {Optimizations}
