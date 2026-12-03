@@ -1,6 +1,7 @@
 "use strict"
 
 const utils = require("./../utils")
+const errors = require("../errors")
 
 /**
  * @deprecated since version 1.0.25
@@ -11,6 +12,24 @@ const utils = require("./../utils")
  * @category AddressBook
  */
 class AddressBook {
+	/**
+	 * Save geocoded addresses from a temporary optimization to the address book.
+	 *
+	 * @param {string} optimizationId - Temporary optimization problem ID
+	 * @param {module:route4me-node~RequestCallback<boolean>} [callback]
+	 */
+	saveGeocoded(optimizationId, callback) {
+		if ("string" !== typeof optimizationId || !optimizationId.trim()) {
+			return this.r._makeError(new errors.Route4MeValidationError("optimizationId is required", optimizationId), callback)
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api/address_book/save_geocoded.php",
+			body: { optimization_problem_id: optimizationId },
+			validationContext: utils.CustomInternalPostProcessing.fromJsonWithStatus,
+		}, callback)
+	}
+
 	/**
 	 * @deprecated since version 1.0.25
 	 * @see {@link AddressBookV5.html#new_AddressBookV5_new AddressBookV5}
@@ -99,6 +118,9 @@ class AddressBook {
 	 * @param {Number}	[options.limit]		- List limit
 	 * @param {String}	[options.fields]	- String of comma separated fields to return
 	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
+	 * @param {number} [options.start] - Start filter accepted by the address-book API
+	 * @param {number} [options.end] - End filter accepted by the address-book API
+	 * @param {string} [options.display] - API display filter; routed takes precedence when supplied
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * AddressBook.AddressBookSearchResult>} [callback]
 	 */
@@ -174,7 +196,11 @@ class AddressBook {
 
 		if ("routed" in opt && "boolean" === typeof opt.routed) {
 			qs["display"] = opt.routed ? "routed" : "unrouted"
+		} else if (undefined !== opt.display) {
+			qs["display"] = opt.display
 		}
+		if (undefined !== opt.start) { qs["start"] = opt.start }
+		if (undefined !== opt.end) { qs["end"] = opt.end }
 
 		return this.r._makeRequest({
 			method: "GET",
