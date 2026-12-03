@@ -119,7 +119,8 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	[false, true].forEach((promise) => {
+	const promiseModes = [false, true]
+	promiseModes.forEach((promise) => {
 		it(`gets one vendor in ${promise ? "promise" : "callback"} mode`, (done) => {
 			response = { id: 55, title: "Example Fleet", credentials: [{ name: "username", is_required: true }] }
 			const client = new Route4Me(testApiKey, { promise })
