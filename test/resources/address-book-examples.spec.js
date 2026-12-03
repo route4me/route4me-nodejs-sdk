@@ -35,7 +35,7 @@ describe("standalone Address Book V5 examples", () => {
 	})
 
 	it("imports all four examples without sending a request", () => {
-		filenames.forEach((filename) => expect(require(directory + filename)).to.be.a("function"))
+		filenames.forEach((filename) => expect(typeof require(directory + filename)).to.equal("function"))
 		expect(requests).to.have.length(0)
 	})
 
