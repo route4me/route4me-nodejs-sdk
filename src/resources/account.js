@@ -64,7 +64,7 @@ class Account {
 	getProfile(callback) {
 		return this.r._makeRequest5({
 			method: "GET",
-			path: "/modules/api/v5.0/profile-api",
+			path: "/api/v5.0/profile-api",
 			validationContext: null,
 		}, callback)
 	}

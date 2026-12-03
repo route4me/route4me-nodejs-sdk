@@ -8,7 +8,7 @@ mobile license records and webinar registration. Existing `Members` and
 | --- | --- | --- |
 | `getCapabilities(callback)` | GET `/api/member/capabilities.php` | No additional parameters |
 | `getUsers(options, callback)` | GET `/api/member/view_users.php` | Optional `limit`, `offset` query parameters |
-| `getProfile(callback)` | GET `/modules/api/v5.0/profile-api` | Uses the client's V5 host |
+| `getProfile(callback)` | GET `/api/v5.0/profile-api` | Relative to the V5 base URL, which includes `/modules` by default |
 | `purchaseUserLicense(data, callback)` | POST `/api/member/user_license.php` | JSON purchase record; `device_id` also in query |
 | `registerForWebinar(data, callback)` | POST `/actions/webinar_register.php` | JSON registration record |
 

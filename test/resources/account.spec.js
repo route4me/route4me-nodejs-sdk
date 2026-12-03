@@ -42,7 +42,7 @@ describe(helper.toSuiteName(__filename), () => {
 			response: { features: { optimization: true }, commercial: false, LicensedModules: [] } },
 		{ name: "getUsers", args: [options], method: "GET", path: "/api/member/view_users.php",
 			query: { limit: "10", offset: "0" }, response: [{ member_id: 123 }] },
-		{ name: "getProfile", args: [], method: "GET", path: "/modules/api/v5.0/profile-api", v5: true,
+		{ name: "getProfile", args: [], method: "GET", path: "/api/v5.0/profile-api", v5: true,
 			response: { member_id: 123, root_member_id: 100, preferred_units: "mi" } },
 		{ name: "purchaseUserLicense", args: [license], method: "POST",
 			path: "/api/member/user_license.php", query: { device_id: "example-device" }, body: license },
@@ -59,6 +59,9 @@ describe(helper.toSuiteName(__filename), () => {
 				expect(result).to.deep.equal(response)
 				const baseUrl = tc.v5 ? client.baseUrl5() : client.baseUrl()
 				helper.expectRequest(req, tc.method, baseUrl + tc.path, tc.query || {}, tc.body || null)
+				if (tc.v5) {
+					expect(req.url).to.equal("https://wh.route4me.com/modules/api/v5.0/profile-api")
+				}
 				expect(JSON.stringify(tc.args)).to.equal(before)
 				done()
 			})
@@ -85,12 +88,12 @@ describe(helper.toSuiteName(__filename), () => {
 
 	it("uses the configured V5 host for account profiles in promise mode", async () => {
 		const promiseClient = new route4me.Route4Me(testApiKey, {
-			promise: true, baseUrl5: "https://account.example.invalid",
+			promise: true, baseUrl5: "https://account.example.invalid/custom-prefix",
 		})
 		response = { member_id: 123, preferred_units: "km" }
 		const result = await promiseClient.Account.getProfile()
 		expect(result).to.deep.equal(response)
-		helper.expectRequest(req, "GET", "https://account.example.invalid/modules/api/v5.0/profile-api",
+		helper.expectRequest(req, "GET", "https://account.example.invalid/custom-prefix/api/v5.0/profile-api",
 			{}, null)
 	})
 
