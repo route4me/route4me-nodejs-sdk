@@ -19,6 +19,7 @@ const PodWorkflow          = require("./resources/proof-of-delivery-workflow")
 const Routes               = require("./resources/routes")
 const Schedules            = require("./resources/schedules")
 const TeamManagement       = require("./resources/team-management")
+const TelematicsVendorsV5   = require("./resources/telematics-vendors-v5")
 const Territories          = require("./resources/territories")
 const Tracking             = require("./resources/tracking")
 const Vehicles             = require("./resources/vehicles")
@@ -56,6 +57,7 @@ const RequestManager  = require("./request-manager")
  * * [Routes              ]{@link Routes}
  * * [Schedules           ]{@link Schedules}
  * * [TeamManagement      ]{@link TeamManagement}
+ * * [TelematicsVendorsV5 ]{@link TelematicsVendorsV5}
  * * [Territories         ]{@link Territories}
  * * [Tracking            ]{@link Tracking}
  * * [Vehicles            ]{@link Vehicles}
@@ -129,6 +131,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Current telematics vendor catalog
+		 * @type {TelematicsVendorsV5}
+		 */
+		this.TelematicsVendorsV5 = new TelematicsVendorsV5(req)
 
 		/**
 		 * **ActivityFeed** related API calls
