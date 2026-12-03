@@ -268,6 +268,46 @@ class Routes {
 	}
 
 	/**
+	 * List one batch of V5 routes with offset/limit query selectors and an empty
+	 * JSON body. The response is returned intact, whether an array or an envelope.
+	 * No subsequent batches are fetched automatically.
+	 *
+	 * @param {Object} [options] - Only limit and offset are accepted
+	 * @param {number} [options.limit=10] - Positive safe integer
+	 * @param {number} [options.offset=0] - Nonnegative safe integer
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listByOffsetV5(options, callback) {
+		let opt = options
+		let cb = callback
+		if ("function" === typeof opt && undefined === cb) {
+			cb = opt
+			opt = {}
+		}
+		if (null === opt || undefined === opt) opt = {}
+		if ("[object Object]" !== Object.prototype.toString.call(opt)
+			|| Object.keys(opt).some(key => key !== "limit" && key !== "offset")) {
+			return this.r._makeError(new errors.Route4MeValidationError("route offset list options must contain only limit and offset", options), cb)
+		}
+		const qs = {
+			limit: Object.prototype.hasOwnProperty.call(opt, "limit") ? opt.limit : 10,
+			offset: Object.prototype.hasOwnProperty.call(opt, "offset") ? opt.offset : 0,
+		}
+		if (!Number.isSafeInteger(qs.limit) || qs.limit < 1
+			|| !Number.isSafeInteger(qs.offset) || qs.offset < 0) {
+			return this.r._makeError(new errors.Route4MeValidationError("limit must be a positive safe integer and offset a nonnegative safe integer", options), cb)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/routes",
+			qs,
+			body: {},
+			bearerAuth: true,
+			validationContext: null,
+		}, cb)
+	}
+
+	/**
 	 * Search the Routes for a Specified Text.
 	 *
 	 * Search for the specified text throughout all routes belonging to the user’s account.
