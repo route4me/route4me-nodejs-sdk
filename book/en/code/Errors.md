@@ -2,7 +2,11 @@
 
 ## Route4MeError ℗
 
-The base type for all error-objects of this SDK
+Base type for SDK errors. Input checks and application validators may also return
+ordinary JavaScript Error objects. No universal numeric code is assigned.
+
+See [Handling SDK errors](../tutorials/error-handling.md) for callback/promise
+examples, available fields and validation limits.
 
 **Category**: Errors  
 **Access**: private  
@@ -12,18 +16,20 @@ The base type for all error-objects of this SDK
 
 Create Route4MeError
 
-**Returns**: [<code>Route4MeError</code>](#Route4MeError) - [description]  
+**Returns**: [<code>Route4MeError</code>](#Route4MeError) - SDK error with message and innerError  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| msg | <code>string</code> | [description] |
-| innerError | <code>Error</code> | [description] |
+| msg | <code>string</code> | Human-readable description |
+| [innerError] | <code>Error</code> | Original cause; stored unchanged or null when omitted |
 
 <a id="Route4MeApiError" name="Route4MeApiError"></a>
 
 ## Route4MeApiError ℗
 
-Error received from the API-server
+HTTP/transport failure or an API failure detected by a resource validator.
+`statusCode` and `apiPath` are copied from a supplied response. Without a response,
+those properties are absent. Transport codes remain on `innerError` when supplied.
 
 **Category**: Errors  
 **Access**: private  
@@ -33,19 +39,19 @@ Error received from the API-server
 
 Create Route4MeApiError
 
-**Returns**: [<code>Route4MeApiError</code>](#Route4MeApiError) - [description]  
+**Returns**: [<code>Route4MeApiError</code>](#Route4MeApiError) - API error with any available response metadata  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| msg | <code>string</code> | [description] |
-| res | <code>Object</code> | [description] |
-| innerError | <code>Error</code> | [description] |
+| msg | <code>string</code> | Error description, normally the transport error's message |
+| [res] | <code>Object</code> | HTTP response with statusCode and request.url |
+| [innerError] | <code>Error</code> | Original HTTP/transport error, retained unchanged |
 
 <a id="Route4MeValidationError" name="Route4MeValidationError"></a>
 
 ## Route4MeValidationError ℗
 
-Error occured during internal validation
+Validation failure with the original data under consideration.
 
 **Category**: Errors  
 **Access**: private  
