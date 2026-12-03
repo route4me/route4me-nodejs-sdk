@@ -5,7 +5,7 @@ const qstr = require("qs")
 const errors = require("./errors")
 
 class ResponseHandler {
-	constructor(PromiseConstructor, logger, validate, validateContext, callback, returns) {
+	constructor(PromiseConstructor, logger, validate, validateContext, callback, returns, responseText) {
 		const cb = "function" !== typeof callback ? x => x : callback
 		this._logger = logger
 
@@ -13,6 +13,7 @@ class ResponseHandler {
 		this._validateContext = validateContext
 
 		this._returns = returns
+		this._responseText = responseText
 
 		if (PromiseConstructor) {
 			const self = this
@@ -52,7 +53,8 @@ class ResponseHandler {
 			msg: "response ok"
 		})
 
-		const data = this._validate(res.body, this._validateContext, res)
+		const payload = this._responseText ? res.text : res.body
+		const data = this._validate(payload, this._validateContext, res)
 
 		if (data instanceof errors.Route4MeError) {
 			// TODO: include url and method to the log message
@@ -164,6 +166,7 @@ class RequestManager {
 	 * @param {string} options.method       HTTP method
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
+	 * @param {boolean} [options.responseText=false] Read the response as text before validation
 	 * @param {object} [options.body]       Body
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
@@ -235,7 +238,8 @@ class RequestManager {
 			v,
 			c,
 			callback,
-			options.returns
+			options.returns,
+			options.responseText
 		)
 
 		// debug only!
@@ -273,6 +277,7 @@ class RequestManager {
 	 * @param {string} options.method       HTTP method
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
+	 * @param {boolean} [options.responseText=false] Read the response as text before validation
 	 * @param {object} [options.body]       Body
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
