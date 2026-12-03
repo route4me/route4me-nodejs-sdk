@@ -35,6 +35,16 @@ flags are booleans, encoded in bracketed query parameters such as
 `filters[is_child_type]=0`. Page and page size are positive integers. Listing sends
 no request body. Use a location type ID returned by the account for ID examples.
 
+Create a location type with a name and both flags. The response contains the created type.
+
+```js
+const created = await require("./create")(client, {
+  name: "Depot",
+  is_parent_type: true,
+  is_child_type: false,
+})
+```
+
 The update example uses PUT and requires `name`, `is_parent_type`, and
 `is_child_type`; `description` is optional. Boolean `false` is a valid value.
 

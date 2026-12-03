@@ -43,7 +43,7 @@ function listQuery(value) {
 	return query
 }
 
-function updateBody(data) {
+function locationTypeBody(data) {
 	requireObject(data, "Location type data")
 	if ("string" !== typeof data.name || !data.name.length) throw new errors.Route4MeError("name is required")
 	if ("boolean" !== typeof data.is_parent_type || "boolean" !== typeof data.is_child_type) {
@@ -91,6 +91,15 @@ class LocationTypes {
 	}
 
 	/**
+	 * Create a location type in the address book.
+	 * @param {Object} data JSON body with name, is_parent_type and is_child_type
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	create(data, callback) {
+		return this._send({ method: "POST", body: data }, callback)
+	}
+
+	/**
 	 * Update the type's name, optional description and parent/child flags with PUT.
 	 * @param {string|number} id Location type ID
 	 * @param {Object} data JSON body requiring name, is_parent_type and is_child_type
@@ -117,7 +126,7 @@ class LocationTypes {
 		try {
 			if (Object.prototype.hasOwnProperty.call(options, "id")) path += "/" + locationTypeId(options.id)
 			if (Object.prototype.hasOwnProperty.call(options, "filters")) qs = listQuery(options.filters)
-			if (Object.prototype.hasOwnProperty.call(options, "body")) body = updateBody(options.body)
+			if (Object.prototype.hasOwnProperty.call(options, "body")) body = locationTypeBody(options.body)
 		} catch (error) {
 			return this.r._makeError(error, callback)
 		}
