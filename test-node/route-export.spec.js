@@ -142,7 +142,11 @@ describe("route export file transport", () => {
 	function browserClient(responseValue) {
 		let xhr
 		class FakeXHR {
-			constructor() { this.headers = {}; this.responseType = ""; xhr = this }
+			constructor() { this.headers = {}; this.listeners = {}; this.responseType = ""; xhr = this }
+			addEventListener(name, listener) {
+				if (!this.listeners[name]) this.listeners[name] = []
+				this.listeners[name].push(listener)
+			}
 			open(method, url) { this.method = method; this.url = url }
 			setRequestHeader(name, value) { this.headers[name.toLowerCase()] = value }
 			getAllResponseHeaders() { return "content-type: application/octet-stream\r\n" }
@@ -155,7 +159,7 @@ describe("route export file transport", () => {
 				this.statusText = "OK"
 				this.response = responseValue
 				this.readyState = 4
-				this.onreadystatechange()
+				this.listeners.readystatechange.forEach((listener) => listener())
 			}
 		}
 		const window = { XMLHttpRequest: FakeXHR, navigator: { userAgent: "offline-export-test" } }
