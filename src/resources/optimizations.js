@@ -215,17 +215,82 @@ class Optimizations {
 	 * @see  {@link https://route4me.io/docs/#get-an-optimization}
 	 *
 	 * @param  {string} id - Optimization Problem ID
+	 * @param  {Object} [options] - Additional query parameters
+	 * @param  {number} [options.wait_for_final_state] - Set to 1 to wait for a final state
 	 * @param  {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.Optimization>} [callback]
 	 */
-	get(id, callback) {
+	get(id, options, callback) {
+		let opt = options
+		let cb = callback
+		if (undefined === cb && "function" === typeof opt) {
+			cb = opt
+			opt = undefined
+		}
+
 		return this.r._makeRequest({
 			method: "GET",
 			path: "/api.v4/optimization_problem.php",
+			qs: Object.assign({}, opt, {
+				"optimization_problem_id": id,
+			}),
+			validationContext: "Optimizations.Optimization",
+		}, cb)
+	}
+
+	/**
+	 * Retrieve a hybrid optimization for a local date.
+	 *
+	 * @param {Object} options - Hybrid optimization query parameters
+	 * @param {string} options.target_date_string - Target date in YYYY-MM-DD format
+	 * @param {number} options.timezone_offset_minutes - Local timezone offset in minutes
+	 * @param {module:route4me-node~RequestCallback<jsonschema:
+	 * Optimizations.Optimization>} [callback]
+	 */
+	getHybrid(options, callback) {
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api.v4/hybrid_date_optimization.php",
+			qs: Object.assign({}, options),
+			validationContext: "Optimizations.Optimization",
+		}, callback)
+	}
+
+	/**
+	 * Predict the time needed for an optimization and its individual processing steps.
+	 *
+	 * @param {jsonschema:Optimizations.CreateRequest} optimization - Optimization parameters
+	 * and addresses
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the prediction response
+	 */
+	predictTime(optimization, callback) {
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api.v4/predict-optimization-time.php",
+			body: optimization,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Update the fields of one destination in an optimization.
+	 *
+	 * @param {string} id - Optimization Problem ID
+	 * @param {number} addressId - Route destination ID
+	 * @param {Object} data - Destination fields to update
+	 * @param {module:route4me-node~RequestCallback<jsonschema:
+	 * Optimizations.Response>} [callback] - Receives the updated optimization
+	 */
+	updateDestination(id, addressId, data, callback) {
+		return this.r._makeRequest({
+			method: "PUT",
+			path: "/api.v4/optimization_problem.php",
 			qs: {
 				"optimization_problem_id": id,
+				"route_destination_id": addressId,
 			},
-			validationContext: "Optimizations.Optimization",
+			body: data,
+			validationContext: "Optimizations.Response",
 		}, callback)
 	}
 
