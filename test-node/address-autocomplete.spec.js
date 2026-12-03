@@ -28,7 +28,7 @@ describe("Geocoding.autocomplete", () => {
 			req.getHeader = name => headers[name.toLowerCase()]
 			req.abort = () => req
 			req.end = body => {
-				sent = { request: options, url: new URL(options.path, "https://" + options.hostname), body }
+				sent = { request: options, url: new URL(options.path, "https://" + options.host), body }
 				process.nextTick(() => {
 					const res = new PassThrough()
 					res.statusCode = status
