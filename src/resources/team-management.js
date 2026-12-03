@@ -84,6 +84,22 @@ class TeamManagement {
 	}
 
 	/**
+	 * List the account's drivers using the V4 driver directory.
+	 * The full JSON response is returned without transforming driver records.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 * @example
+	 * const drivers = await client.TeamManagement.listDrivers()
+	 */
+	listDrivers(callback) {
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api/drivers/view_drivers.php",
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Get the sub-user by specifying the path parameter ID.
 	 *
 	 * @see {@link https://virtserver.swaggerhub.com/Route4Me}
