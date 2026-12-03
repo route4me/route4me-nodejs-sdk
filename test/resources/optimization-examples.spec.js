@@ -1,13 +1,11 @@
 "use strict"
 
 const assert = require("assert")
-const { spawnSync } = require("child_process")
-const path = require("path")
-const directory = "../../examples/Optimizations/"
-const get = require(directory + "get-an-optimization")
-const list = require(directory + "list-optimizations")
-const update = require(directory + "update-an-optimization")
-const remove = require(directory + "remove-an-optimization")
+const get = require("../../examples/Optimizations/get-an-optimization")
+const list = require("../../examples/Optimizations/list-optimizations")
+const update = require("../../examples/Optimizations/update-an-optimization")
+const remove = require("../../examples/Optimizations/remove-an-optimization")
+const { runExample } = require("../../examples/Optimizations/run-example")
 
 describe("Runnable optimization examples", () => {
 	it("reads the selected optimization", async () => {
@@ -54,10 +52,21 @@ describe("Runnable optimization examples", () => {
 		await assert.rejects(remove({}, []), /IDs to delete/)
 	})
 
-	it("exits with usage guidance when invoked without a key", () => {
-		const script = path.resolve(__dirname, directory, "get-an-optimization.js")
-		const result = spawnSync(process.execPath, [script], { env: {}, encoding: "utf8" })
-		assert.strictEqual(result.status, 1)
-		assert.match(result.stderr, /Set ROUTE4ME_API_KEY/)
+	it("reports a missing key before calling the example", async () => {
+		const previousKey = process.env.ROUTE4ME_API_KEY
+		const previousExitCode = process.exitCode
+		const previousError = console.error
+		let message
+		try {
+			delete process.env.ROUTE4ME_API_KEY
+			console.error = text => { message = text }
+			await runExample(() => { throw new Error("Unexpected example execution") })
+			assert.strictEqual(process.exitCode, 1)
+			assert.match(message, /Set ROUTE4ME_API_KEY/)
+		} finally {
+			if (previousKey !== undefined) process.env.ROUTE4ME_API_KEY = previousKey
+			process.exitCode = previousExitCode
+			console.error = previousError
+		}
 	})
 })
