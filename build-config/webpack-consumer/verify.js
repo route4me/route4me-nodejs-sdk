@@ -73,6 +73,9 @@ function compile(target, consumer, installed) {
 				if (target === "web") {
 					assert(!resources.includes(path.join(installed, manifest.main)), "Web must select the browser entry")
 				}
+				for (const module of stats.compilation.modules) {
+					if (module.external) assert(builtinModules.includes(module.request), `Unexpected unbundled dependency: ${module.request}`)
+				}
 				if (stats.hasWarnings()) console.log(stats.toString({ all: false, warnings: true }))
 				resolve(path.join(consumer, "output", target, "consumer.js"))
 			} catch (error) { reject(error) }
@@ -132,27 +135,29 @@ function fakeXHR(outgoing) {
 }
 
 function loadBundle(target, file, outgoing) {
+	// Use Node's real CommonJS runtime and globals for the Node target.
+	// Compilation above permits only built-ins as external dependencies.
+	if (target === "node") return require(file)
 	const sandbox = { module: { exports: {} }, exports: {}, console, setTimeout, clearTimeout, setImmediate, clearImmediate }
-	if (target === "web") {
-		const window = { XMLHttpRequest: fakeXHR(outgoing), navigator: { userAgent: "offline-webpack-consumer" } }
-		Object.assign(sandbox, { window, self: window, navigator: window.navigator })
-	} else {
-		const https = fakeHttps(outgoing)
-		Object.assign(sandbox, {
-			Buffer, process, __dirname: path.dirname(file), __filename: file,
-			require(name) {
-				assert(builtinModules.includes(name), `Unexpected unbundled dependency: ${name}`)
-				return name === "https" ? https : require(name)
-			}
-		})
-		sandbox.global = sandbox
-	}
+	const window = { XMLHttpRequest: fakeXHR(outgoing), navigator: { userAgent: "offline-webpack-consumer" } }
+	Object.assign(sandbox, { window, self: window, navigator: window.navigator })
 	vm.runInNewContext(fs.readFileSync(file, "utf8"), sandbox, { filename: file, timeout: 10000 })
 	return sandbox.module.exports
 }
 
 async function verifyTarget(target, file) {
 	const outgoing = []
+	const https = require("https")
+	const originalRequest = https.request
+	if (target === "node") https.request = fakeHttps(outgoing).request
+	try {
+		await verifyRuntime(target, file, outgoing)
+	} finally {
+		https.request = originalRequest
+	}
+}
+
+async function verifyRuntime(target, file, outgoing) {
 	const sdk = loadBundle(target, file, outgoing)
 	assert.strictEqual(typeof sdk, "function")
 	assert.strictEqual(sdk.version, manifest.version)
