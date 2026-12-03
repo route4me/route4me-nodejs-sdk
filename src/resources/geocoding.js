@@ -1,5 +1,7 @@
 "use strict"
 
+const errors = require("../errors")
+
 /**
  * Geocoding facility
  *
@@ -101,6 +103,26 @@ class Geocoding {
 				addresses
 			},
 			validationContext: "Geocoding.Forward"
+		}, callback)
+	}
+
+	/**
+	 * Upload JSON address rows to temporary storage for bulk geocoding.
+	 * Returns the upload response; this method does not open a geocoding websocket
+	 * or download the completed results.
+	 *
+	 * @param {Array<object>} addresses - Address rows to upload
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the upload response
+	 */
+	uploadAddresses(addresses, callback) {
+		if (!Array.isArray(addresses)) {
+			return this.r._makeError(new errors.Route4MeValidationError("addresses must be an array", addresses), callback)
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/actions/upload/json-geocode.php",
+			body: { rows: addresses },
+			validationContext: null,
 		}, callback)
 	}
 

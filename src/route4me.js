@@ -11,6 +11,7 @@ const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
 const Geocoding            = require("./resources/geocoding")
+const FileUploading        = require("./resources/file-uploading")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
 const Optimizations        = require("./resources/optimizations")
@@ -47,6 +48,7 @@ const RequestManager  = require("./request-manager")
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
  * * [Geocoding           ]{@link Geocoding}
+ * * [FileUploading       ]{@link FileUploading}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
  * * [Optimizations       ]{@link Optimizations}
@@ -178,6 +180,11 @@ class Route4Me {
 		 * @since 0.1.9
 		 */
 		this.Geocoding = new Geocoding(req)
+		/**
+		 * **FileUploading** related API calls
+		 * @type {FileUploading}
+		 */
+		this.FileUploading = new FileUploading(req)
 		/*
 		 * **Members** related API calls
 		 * @type {Members}
