@@ -16,7 +16,7 @@ describe(helper.toSuiteName(__filename), () => {
 		req = null
 		response = { data: [{ location_type_id: "type-123" }], current_page: 1 }
 		status = 200
-		const verbs = ["get", "put", "del"]
+		const verbs = ["get", "post", "put", "del"]
 		verbs.forEach((verb) => {
 			saMock[verb]("*", (r) => {
 				req = r
@@ -40,6 +40,7 @@ describe(helper.toSuiteName(__filename), () => {
 	const operations = [
 		{ name: "list", method: "GET", suffix: "", args: [], response: { data: [{ location_type_id: "type-123" }], current_page: 1 } },
 		{ name: "get", method: "GET", suffix: "/type-123", args: ["type-123"], response: { location_type_id: "type-123" } },
+		{ name: "create", method: "POST", suffix: "", args: [data], body: data, response: { data: { location_type_id: "new-type" } } },
 		{ name: "update", method: "PUT", suffix: "/type-123", args: ["type-123", data], body: data, response: data },
 		{ name: "remove", method: "DELETE", suffix: "/type-123", args: ["type-123"], response: { status: true } },
 	]
@@ -103,6 +104,21 @@ describe(helper.toSuiteName(__filename), () => {
 				expect(req).to.be.null
 				done()
 			})
+		})
+	})
+
+	it("creates a type with both flags false and no description", async () => {
+		const body = Object.freeze({ name: "Example", is_parent_type: false, is_child_type: false })
+		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
+		await client.LocationTypes.create(body)
+		expectTypeRequest(client, "POST", "", {}, body)
+	})
+
+	it("rejects creation without a child flag before sending a request", (done) => {
+		new Route4Me(apiKey).LocationTypes.create({ name: "Example", is_parent_type: false }, (error) => {
+			expect(error).to.be.an.instanceof(Error)
+			expect(req).to.be.null
+			done()
 		})
 	})
 
