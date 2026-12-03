@@ -768,6 +768,48 @@ class Routes {
 	}
 
 	/**
+	 * Retrieve one route's custom data.
+	 * @param {string} routeId Route ID
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getCustomData(routeId, callback) {
+		return this._routeCustomData("GET", routeId, undefined, callback)
+	}
+
+	/**
+	 * Replace the custom data on one route. An empty dictionary clears its custom data.
+	 * @param {string} routeId Route ID
+	 * @param {Object<string,string>} data Complete set of custom data fields
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	updateCustomData(routeId, data, callback) {
+		return this._routeCustomData("PUT", routeId, data, callback)
+	}
+
+	/** @private */
+	_routeCustomData(method, routeId, data, callback) {
+		if (typeof routeId !== "string" || !routeId.trim() || routeId === "." || routeId === "..") {
+			return this.r._makeError(new errors.Route4MeValidationError("A route ID is required", routeId), callback)
+		}
+		const options = {
+			method,
+			path: `/api/v5.0/routes/${encodeURIComponent(routeId)}/custom-data`,
+			bearerAuth: true,
+			validationContext: null,
+		}
+		if (method === "PUT") {
+			if (!data || (Object.getPrototypeOf(data) !== null && Object.getPrototypeOf(data) !== Object.prototype)
+				|| Object.values(data).some(value => typeof value !== "string")) {
+				return this.r._makeError(new errors.Route4MeValidationError("Custom data must be a dictionary of strings", data), callback)
+			}
+			options.body = { ...data }
+		} else {
+			options.omitBody = true
+		}
+		return this.r._makeRequest5(options, callback)
+	}
+
+	/**
 	 * Get custom data for multiple routes through API V5.
 	 *
 	 * @param {Array<string>} routeIds - Nonempty array of route IDs
