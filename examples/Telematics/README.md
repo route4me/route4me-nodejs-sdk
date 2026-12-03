@@ -41,3 +41,22 @@ example reports completion without printing response bodies.
 The request contracts follow the public
 [Java telematics manager](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/telematics/TelematicsManager.java)
 and [Python telematics resource](https://github.com/route4me/route4me-python-sdk/blob/ba72e2f1bc3a0e63f921b3ab6212cccac027b6fc/route4me/telematics.py).
+
+## Synchronize pending vehicle data
+
+`client.VehiclesV5.syncPendingTelematics(data, callback)` posts a vehicle payload
+to `/api/v5.0/vehicles/sync/pending` on the client's configured V5 base URL and
+returns the updated vehicle response. With a promise-enabled client:
+
+```javascript
+const vehicle = await client.VehiclesV5.syncPendingTelematics({
+  vehicle_id: "YOUR_VEHICLE_ID",
+  r4m_telematics_gateway_connection_id: 12,
+  r4m_telematics_gateway_vehicle_id: 34,
+})
+```
+
+Use your own vehicle and gateway IDs. This operation updates vehicle data.
+The endpoint and payload follow the public .NET
+[vehicle manager](https://github.com/route4me/route4me-net-core/blob/084c583ffa66cc7d9266db81384e578a73caaf8a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/VehicleManagerV5.cs#L935)
+and its `VehicleSyncTelematics` constant in `Consts.cs`.
