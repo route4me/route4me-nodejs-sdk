@@ -1,6 +1,7 @@
 "use strict"
 
 const utils           = require("./../utils")
+const { Route4MeError } = require("../errors")
 
 /**
  * Notes facility
@@ -20,6 +21,48 @@ class Notes {
 	 */
 	constructor(requestManager) {
 		this.r = requestManager
+	}
+
+	/**
+	 * Create a custom note type using the V4 API's JSON fields.
+	 *
+	 * @param {Object} data Custom note type fields.
+	 * @param {String} data.type Type name.
+	 * @param {String[]} data.values Allowed values, with at least one entry.
+	 * @param {Number} [data.note_custom_field_type] Kind of field.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	createCustomTypeV4(data, callback) {
+		if (!data || "string" !== typeof data.type || "" === data.type.trim()
+			|| !Array.isArray(data.values) || 0 === data.values.length) {
+			throw new Route4MeError("A V4 custom note type requires type and values")
+		}
+		return this.r._makeRequest({ method: "POST", path: "/api.v4/note_custom_types.php",
+			body: data, validationContext: null }, callback)
+	}
+
+	/**
+	 * List V4 custom note types, preserving either the array or data envelope returned by the API.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listCustomTypesV4(callback) {
+		return this.r._makeRequest({ method: "GET", path: "/api.v4/note_custom_types.php",
+			validationContext: null }, callback)
+	}
+
+	/**
+	 * Remove one V4 custom note type and preserve its result/affected response.
+	 *
+	 * @param {Number} id Positive custom note type ID.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	removeCustomTypeV4(id, callback) {
+		if (!Number.isSafeInteger(id) || id < 1) {
+			throw new Route4MeError("A positive custom note type ID is required")
+		}
+		return this.r._makeRequest({ method: "DELETE", path: "/api.v4/note_custom_types.php",
+			body: { id }, validationContext: null }, callback)
 	}
 
 	/**
