@@ -23,6 +23,27 @@ class Geocoding {
 	}
 
 	/**
+	 * Retrieve detailed matches for one address through /api/address.php.
+	 * Returns the decoded response unchanged, retaining the API's best-first
+	 * match order and all fields. Uses the V4 base URL and api_key query auth.
+	 *
+	 * @param {string} address - Nonempty address text; sent without trimming
+	 * @param {module:route4me-node~RequestCallback} [callback] Receives the complete response
+	 */
+	geocodeDetailed(address, callback) {
+		if ("string" !== typeof address || !address.trim()) {
+			return this.r._makeError(new Route4MeValidationError("An address is required", address), callback)
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api/address.php",
+			qs: { address, format: "json", detailed: true },
+			omitBody: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Suggest addresses from a partially entered address.
 	 * @param {string} address Text to complete
 	 * @param {Object} [options] Suggestion sources
