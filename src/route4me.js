@@ -11,6 +11,7 @@ const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
 const Geocoding            = require("./resources/geocoding")
+const LocationTypes        = require("./resources/location-types")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
 const Optimizations        = require("./resources/optimizations")
@@ -47,6 +48,7 @@ const RequestManager  = require("./request-manager")
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
  * * [Geocoding           ]{@link Geocoding}
+ * * [LocationTypes       ]{@link LocationTypes}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
  * * [Optimizations       ]{@link Optimizations}
@@ -129,6 +131,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Address-book location types through API V5
+		 * @type {LocationTypes}
+		 */
+		this.LocationTypes = new LocationTypes(req)
 
 		/**
 		 * **ActivityFeed** related API calls
