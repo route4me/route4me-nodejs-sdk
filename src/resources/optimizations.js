@@ -23,6 +23,25 @@ class Optimizations {
 	}
 
 	/**
+	 * Add depots to a hybrid optimization, optionally replacing its existing depots.
+	 *
+	 * @param {Object} data - Hybrid depot request, sent as JSON
+	 * @param {string} data.optimization_problem_id - Hybrid optimization ID
+	 * @param {Object[]} data.new_depots - New depot addresses
+	 * @param {boolean} [data.delete_old_depots=false] - Remove existing depots first
+	 * @param {module:route4me-node~RequestCallback<Object>} [callback]
+	 * @return {Promise|undefined} The complete API response when promises are enabled
+	 */
+	addDepotsToHybrid(data, callback) {
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api/change_hybrid_optimization_depot.php",
+			body: data,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Create a new optimization
 	 *
 	 * @see {@link https://route4me.io/docs/#create-an-optimization}
