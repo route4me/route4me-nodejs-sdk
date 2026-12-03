@@ -38,7 +38,12 @@ describe("Optimization profile records", () => {
 			assert.strictEqual(req.url, baseUrl5 + "/api/v5.0/optimization-profiles/sample%2Fprofile")
 			assert.deepStrictEqual(req.query, {})
 			assert.strictEqual(req.headers.authorization, "Bearer example")
-			assert.deepStrictEqual(req.body, operation.verb === "put" ? body : null)
+			if (operation.verb === "put") {
+				assert.deepStrictEqual(req.body, body)
+			} else {
+				// The transport mock keeps an empty object when send() is omitted.
+				assert.deepStrictEqual(req.body, {})
+			}
 		})
 	}
 
