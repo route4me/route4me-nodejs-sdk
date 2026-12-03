@@ -12,6 +12,8 @@
 | `remove(id, callback)` | DELETE `/api.v4/address_book_group.php` | `group_id` in JSON body |
 | `search(data, options, callback)` | POST `/api.v4/address_book.php` | `fields`, `offset`, `limit`, `filter` in JSON body; optional `options.app_version` in query |
 | `getContacts(id, options, callback)` | POST `/api/address_book/get_search_group_addresses.php` | `group_id` and optional `options.fields` in JSON body |
+| `listV5(callback)` | GET `/api/v5.0/address-book/groups` on `baseUrl5` | No query parameters or body |
+| `filterContacts(data, options, callback)` | POST `/api/v5.0/address-book/groups/filter/all` on `baseUrl5` | Required `data.rules` tree in JSON body; optional `options.display` in query |
 
 Responses retain the API's group object, group array, contact search result,
 or removal status object. A failed removal reports an error. Pagination and
@@ -53,3 +55,49 @@ and [cURL group examples](https://github.com/route4me/route4me-curl/tree/c96af7d
 Contact retrieval uses the PHP and cURL JSON body contract. The legacy .NET
 implementation puts `group_id` in the query instead. Search results contain
 contacts matching the filter; `list` retrieves the group definitions.
+
+## V5 groups and matching contacts
+
+The V5 methods use the default `baseUrl5` of
+`https://wh.route4me.com/modules`. They send the API key in the
+`Authorization: Bearer ...` header and omit `api_key` from the query.
+`listV5` returns the full `{ results: [...] }` envelope, unlike the V4
+`list` method's array. It sends no request body.
+
+`filterContacts` returns **contacts matching rules**, not group definitions.
+Its response retains `results`, `total`, `fields` and any additional properties
+provided by the service. It does not unwrap or reorder rows. Supply `rules` as
+an object containing `condition` and `rules`; nested rule groups are supported.
+The SDK passes the supplied body through without rewriting the rule tree,
+field projection, ordering, bounding box or pagination. It checks that `rules`
+is an object; the service validates individual rule fields and operators.
+
+The optional `display` query accepts `all`, `routed` or `unrouted`. Omitting
+it leaves the server default (`all`) in effect. Other body options include
+`fields` (an ordered array of field names), `order_by` (field/direction pairs),
+`bounding_box` (all of `top`, `left`, `bottom`, `right`), `offset` and `limit`.
+Zero offsets and caller object contents are preserved.
+
+The separate [V5 example](address-book-groups-v5.js) exports two functions.
+Importing it does not create a client or make a request. To explicitly run
+the example with your own promise-enabled client:
+
+```javascript
+const Route4Me = require("route4me-nodejs-sdk").Route4Me
+const examples = require("./examples/AddressBookGroups/address-book-groups-v5")
+const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
+
+async function run() {
+  const groups = await examples.listGroups(client)
+  const contacts = await examples.findMainStreetContacts(client)
+  console.log({ groups: groups.results.length, matchingContacts: contacts.total })
+}
+
+run().catch(err => console.error(err.message))
+```
+
+Default clients can use `listV5(callback)` and
+`filterContacts(data, callback)` or `filterContacts(data, options, callback)`.
+These contracts follow the current public
+[Java V5 manager](https://github.com/route4me/route4me-java-sdk/blob/d6f1f41615321e592ec421671b29ddf943330351/src/main/java/com/route4me/sdk/services/addressbook/AddressBookManagerV5.java)
+and [published V5 group specification](https://github.com/route4me/route4me-json-schemas/blob/af8c169776ecf14fd9d565ba0ea411dcdae358a3/API5/address-book-group.json).

@@ -3,6 +3,7 @@
 const errors = require("../errors")
 
 const groupPath = "/api.v4/address_book_group.php"
+const groupPathV5 = "/api/v5.0/address-book/groups"
 
 function validateGroup(data) {
 	if (!data || "string" !== typeof data.group_id) {
@@ -99,6 +100,64 @@ class AddressBookGroups {
 			qs,
 			validationContext: validateGroups,
 		}, callbackOnly ? options : callback)
+	}
+
+	/**
+	 * List V5 group definitions. Returns the complete object containing results.
+	 * Uses baseUrl5 and sends the API key as a bearer token, with no request body.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listV5(callback) {
+		return this.r._makeRequest5({
+			method: "GET",
+			path: groupPathV5,
+			bearerAuth: true,
+			omitBody: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Find V5 contacts matching group rules, not group definitions.
+	 * Sends the supplied JSON body unchanged; returns the complete response
+	 * including results, total and fields when present.
+	 *
+	 * @param {Object} data - Contact filter payload
+	 * @param {Object} data.rules - Rule tree with condition and nested rules
+	 * @param {Object} [data.bounding_box] - Rectangle with top, left, bottom and right
+	 * @param {string[]} [data.fields] - Requested contact fields, in order
+	 * @param {Array[]} [data.order_by] - Field and direction pairs
+	 * @param {number} [data.offset] - Offset
+	 * @param {number} [data.limit] - Maximum contacts to return
+	 * @param {Object} [options] - Request options
+	 * @param {string} [options.display] - all, routed or unrouted; omitted by default
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	filterContacts(data, options, callback) {
+		const callbackOnly = "function" === typeof options
+		const cb = callbackOnly ? options : callback
+		const opt = callbackOnly ? {} : options || {}
+		if (!data || "object" !== typeof data || Array.isArray(data) ||
+			!data.rules || "object" !== typeof data.rules || Array.isArray(data.rules)) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"A contact filter with a rules object is required", data), cb)
+		}
+		if ("object" !== typeof opt || Array.isArray(opt) ||
+			(undefined !== opt.display && !["all", "routed", "unrouted"].includes(opt.display))) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"display must be all, routed or unrouted when provided", options), cb)
+		}
+		const qs = {}
+		if (undefined !== opt.display) { qs.display = opt.display }
+		return this.r._makeRequest5({
+			method: "POST",
+			path: groupPathV5 + "/filter/all",
+			bearerAuth: true,
+			qs,
+			body: Object.assign({}, data),
+			validationContext: null,
+		}, cb)
 	}
 
 	/**
