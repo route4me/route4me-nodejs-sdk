@@ -46,6 +46,53 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("list", () => {
+			[undefined, null].forEach((options) => {
+				it(`accepts ${options} options with a callback`, (done) => {
+					resource.list(1, options, (err) => {
+						expect(err).not.exist
+						helper.expectRequest(req, "GET",
+							route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+							{ states: "1" }, null)
+						done()
+					})
+				})
+			})
+
+			it("accepts a callback in place of options", (done) => {
+				resource.list([1, 2], (err) => {
+					expect(err).not.exist
+					helper.expectRequest(req, "GET",
+						route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+						{ states: "1,2" }, null)
+					done()
+				})
+			})
+
+			it("reports invalid states to the callback when options are omitted", (done) => {
+				resource.list(undefined, (err) => {
+					expect(err).to.be.an.instanceof(Error)
+					expect(req).to.be.null
+					done()
+				})
+			})
+
+			it("reports invalid options through the callback", (done) => {
+				resource.list(1, "invalid", (err) => {
+					expect(err).to.be.an.instanceof(Error)
+					expect(err.message).to.match(/options/)
+					expect(req).to.be.null
+					done()
+				})
+			})
+
+			it("accepts omitted options in promise mode", async () => {
+				const client = new route4me.Route4Me(testApiKey, { promise: true })
+				await client.Optimizations.list(1)
+				helper.expectRequest(req, "GET",
+					route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+					{ states: "1" }, null)
+			})
+
 			it("should call route4me", (done) => {
 				const options = {
 					limit: 100,
