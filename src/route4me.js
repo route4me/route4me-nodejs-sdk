@@ -4,6 +4,7 @@ const debug    = require("debug")("route4me")
 const platform = require("platform")
 
 const ActivityFeed         = require("./resources/activity-feed")
+const activityTypeEnum     = require("./activity-type-enum")
 const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
 const AddressBookV5        = require("./resources/address-book-v5")
@@ -279,6 +280,15 @@ class Route4Me {
 	 */
 	static get version() {
 		return packageJson.version
+	}
+
+	/**
+	 * Known activity types for filtering the activity feed.
+	 * @example
+	 * const type = Route4Me.ActivityTypeEnum.MarkDestinationVisited
+	 */
+	static get ActivityTypeEnum() {
+		return activityTypeEnum
 	}
 
 	/**
