@@ -65,6 +65,7 @@ class Account {
 		return this.r._makeRequest5({
 			method: "GET",
 			path: "/api/v5.0/profile-api",
+			bearerAuth: true,
 			validationContext: null,
 		}, callback)
 	}

@@ -58,9 +58,13 @@ describe(helper.toSuiteName(__filename), () => {
 				expect(err).not.exist
 				expect(result).to.deep.equal(response)
 				const baseUrl = tc.v5 ? client.baseUrl5() : client.baseUrl()
-				helper.expectRequest(req, tc.method, baseUrl + tc.path, tc.query || {}, tc.body || null)
 				if (tc.v5) {
 					expect(req.url).to.equal("https://wh.route4me.com/modules/api/v5.0/profile-api")
+					expect(req.method).to.equal("GET")
+					expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
+					expect(req.query).to.deep.equal({})
+				} else {
+					helper.expectRequest(req, tc.method, baseUrl + tc.path, tc.query || {}, tc.body || null)
 				}
 				expect(JSON.stringify(tc.args)).to.equal(before)
 				done()
@@ -93,8 +97,9 @@ describe(helper.toSuiteName(__filename), () => {
 		response = { member_id: 123, preferred_units: "km" }
 		const result = await promiseClient.Account.getProfile()
 		expect(result).to.deep.equal(response)
-		helper.expectRequest(req, "GET", "https://account.example.invalid/custom-prefix/api/v5.0/profile-api",
-			{}, null)
+		expect(req.url).to.equal("https://account.example.invalid/custom-prefix/api/v5.0/profile-api")
+		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
+		expect(req.query).to.deep.equal({})
 	})
 
 	it("preserves webinar response data in promise mode", async () => {
