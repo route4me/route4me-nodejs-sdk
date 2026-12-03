@@ -38,6 +38,37 @@ describe(helper.toSuiteName(__filename), () => {
 			})
 		})
 
+		describe("recomputeDirections", () => {
+			function checkRequest() {
+				helper.expectRequest(req, "PUT", route4meClient.baseUrl() + "/api.v4/route.php",
+					{ route_id: "route-1", recompute_directions: "1" }, {})
+				expect(req.query).not.to.have.property("reoptimize")
+			}
+
+			it("requests updated directions in callback mode", (done) => {
+				resource.recomputeDirections("route-1", (error, result) => {
+					expect(error).not.exist
+					expect(result).to.deep.equal({})
+					checkRequest()
+					done()
+				})
+			})
+
+			it("returns the route in promise mode", async () => {
+				const client = new route4me.Route4Me(testApiKey, { promise: true })
+				expect(await client.Routes.recomputeDirections("route-1")).to.deep.equal({})
+				checkRequest()
+			})
+
+			it("rejects a missing route ID before sending", (done) => {
+				resource.recomputeDirections("", (error) => {
+					expect(error).to.be.an.instanceof(Error)
+					expect(req).to.be.null
+					done()
+				})
+			})
+		})
+
 		describe("get", () => {
 			it("without options should call route4me", (done) => {
 				resource.get(3, (err, res) => {
