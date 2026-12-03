@@ -32,7 +32,6 @@ class Notes {
 	 * @see {@link https://route4me.io/docs/#add-a-note-file}
 	 * @since 0.1.9
 	 *
-	 * @todo TODO: improve documentation about file attaching
 	 * @todo TODO: parse response (it is the Note wrapped into an additional object)
 	 *
 	 * @param {Object}   data           - Note Data
@@ -42,7 +41,10 @@ class Notes {
 	 * @param {number}   data.deviceLongitude - Device longitude
 	 * @param {string}   data.deviceType      - Device type
 	 * @param {string}   data.note      - NOTE text
-	 * @param {blob}     data.file      - FILE to use as a note
+	 * @param {string|Buffer|Blob|ReadableStream} [data.file] - File path, buffer, browser file,
+	 * or readable stream to attach. May be combined with `data.note`.
+	 * @param {string}   [data.fileName] - Attachment filename. Unnamed buffers and blobs
+	 * default to `attachment`; paths, named files and file streams keep their filename.
 	 * @param {string}   data.type      - FILE/NOTE type. One of `DRIVER_IMG`,
 	 * `VEHICLE_IMG`, `ADDRESS_IMG`, `CSV_FILE`, `XLS_FILE`, `ANY_FILE`
 	 * @param {module:route4me-node~RequestCallback<jsonschema:Notes.NoteCreateResponse>} [callback]
@@ -58,23 +60,24 @@ class Notes {
 
 		qs["strUpdateType"] = data.type || "dropoff"
 
-		if (data.note) {
-			return this.r._makeRequest({
-				method: "POST",
-				path: "/actions/addRouteNotes.php",
-				qs,
-				form: { "strNoteContents": data.note },
-				validationContext: "Notes.NoteCreateResponse",
-			}, callback)
-		}
-
-		return this.r._makeRequest({
+		const options = {
 			method: "POST",
 			path: "/actions/addRouteNotes.php",
 			qs,
-			body: data.file,
+			form: data.note ? { "strNoteContents": data.note } : null,
 			validationContext: "Notes.NoteCreateResponse",
-		}, callback)
+		}
+
+		if (data.file) {
+			const hasFileName = "string" === typeof data.file || data.file.name || data.file.path
+			options.attachments = [{
+				name: "strFilename",
+				file: data.file,
+				filename: data.fileName || (hasFileName ? undefined : "attachment"),
+			}]
+		}
+
+		return this.r._makeRequest(options, callback)
 	}
 }
 

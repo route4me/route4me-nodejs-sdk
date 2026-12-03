@@ -2,6 +2,7 @@
 
 const request = require("superagent")
 const saMock  = require("superagent-mocker")(request)
+const sinon   = require("sinon")
 
 const helper  = require("./../helper")
 
@@ -74,6 +75,77 @@ describe(helper.toSuiteName(__filename), () => {
 						done()
 					})
 				})
+			})
+		})
+	})
+
+	describe("multipart attachment serialization", () => {
+		let endStub
+		let sentRequest
+
+		beforeEach(() => {
+			// No mock routes: exercise SuperAgent's real multipart encoder, stopping
+			// at end() before it can create an HTTP request.
+			saMock.clearRoutes()
+			sentRequest = null
+			endStub = sinon.stub(request.Request.prototype, "end").callsFake(function finish(callback) {
+				sentRequest = this
+				callback(null, { body: { status: true } })
+				return this
+			})
+		})
+
+		afterEach(() => {
+			endStub.restore()
+		})
+
+		it("sends text and file bytes together without changing caller input", (done) => {
+			const file = Buffer.from([0, 1, 2, 127, 128, 255])
+			const data = Object.freeze({
+				routeId: "241466F15515D67D3F951E2DA38DE76D",
+				addressId: 167899269,
+				note: "Delivery receipt",
+				file,
+				type: "ANY_FILE",
+			})
+			const client = new route4me.Route4Me(testApiKey)
+
+			client.Notes.create(data, (err, result) => {
+				expect(err).is.null
+				expect(result).to.deep.equal({ status: true })
+				const multipart = sentRequest._formData.getBuffer()
+				const text = multipart.toString("utf8")
+				expect(text).to.contain('name="strNoteContents"\r\n\r\nDelivery receipt\r\n')
+				expect(text).to.contain('name="strFilename"; filename="attachment"')
+				expect(multipart.includes(file)).is.true
+				expect(sentRequest.qs).to.include({
+					route_id: data.routeId,
+					address_id: data.addressId,
+					strUpdateType: "ANY_FILE",
+				})
+				expect(data.file).to.equal(file)
+				done()
+			})
+			expect(endStub.calledOnce).is.true
+		})
+
+		it("sends file-only notes with a supplied filename and supports promises", () => {
+			const file = Buffer.from("receipt contents")
+			const client = new route4me.Route4Me(testApiKey, { promise: true })
+
+			return client.Notes.create({
+				routeId: "241466F15515D67D3F951E2DA38DE76D",
+				addressId: 167899269,
+				file,
+				fileName: "receipt.txt",
+			}).then((result) => {
+				expect(result).to.deep.equal({ status: true })
+				const text = sentRequest._formData.getBuffer().toString("utf8")
+				expect(text).to.contain('name="strFilename"; filename="receipt.txt"')
+				expect(text).to.contain("receipt contents")
+				expect(text).not.to.contain('name="strNoteContents"')
+				expect(sentRequest.qs).to.include({ strUpdateType: "dropoff" })
+				expect(endStub.calledOnce).is.true
 			})
 		})
 	})
