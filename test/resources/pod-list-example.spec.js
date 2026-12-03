@@ -47,10 +47,11 @@ describe(helper.toSuiteName(__filename), () => {
 		const options = Object.freeze({ search_query: "Delivery & signature", order_by: orderBy })
 		const client = new Route4Me(apiKey, { promise: true })
 		return listWorkflows(client, options).then(() => {
+			// The mock exposes the SDK's pre-serialized query without URL-decoding it.
 			helper.expectRequest(req, "GET", client.baseUrl5() + "/api/v5.0/workflows", {
-				search_query: "Delivery & signature",
-				"order_by[0][0]": "title", "order_by[0][1]": "asc",
-				"order_by[1][0]": "last_updated_timestamp", "order_by[1][1]": "desc",
+				search_query: "Delivery%20%26%20signature",
+				"order_by%5B0%5D%5B0%5D": "title", "order_by%5B0%5D%5B1%5D": "asc",
+				"order_by%5B1%5D%5B0%5D": "last_updated_timestamp", "order_by%5B1%5D%5B1%5D": "desc",
 			}, null)
 			expect(options).not.to.have.property("api_key")
 			expect(options.order_by).to.deep.equal([["title", "asc"], ["last_updated_timestamp", "desc"]])
