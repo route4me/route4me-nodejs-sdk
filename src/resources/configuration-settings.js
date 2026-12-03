@@ -34,6 +34,37 @@ class ConfigurationSettings {
 	}
 
 	/**
+	 * Read the current member's V5 configuration settings.
+	 * @param {Object} [options] - Optional mcs and config_key string filters
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listMemberSettings(options, callback) {
+		const callbackOnly = typeof options === "function"
+		const cb = callbackOnly ? options : callback
+		const filters = callbackOnly || options == null ? {} : options
+		if (typeof filters !== "object" || Array.isArray(filters)) {
+			return this.r._makeError(new TypeError("Expected an object of member settings filters."), cb)
+		}
+		const qs = {}
+		for (const key of Object.keys(filters)) {
+			if (key !== "mcs" && key !== "config_key") {
+				return this.r._makeError(new TypeError("Use mcs or config_key to filter member settings."), cb)
+			}
+			if (filters[key] != null) {
+				if (typeof filters[key] !== "string") {
+					return this.r._makeError(new TypeError("Member settings filters must be strings."), cb)
+				}
+				qs[key] = filters[key]
+			}
+		}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/member-configuration-settings",
+			qs, bearerAuth: true, validationContext: null,
+		}, cb)
+	}
+
+	/**
 	 * Create a member configuration key-value pair.
 	 *
 	 * @param {string} key - Configuration key
