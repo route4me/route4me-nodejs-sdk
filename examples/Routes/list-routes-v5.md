@@ -36,7 +36,7 @@ const page = await client.Routes.listV5({
 
 Other request fields supported by the public contract include `search_query`, `filters`, `exclude_ids`, `exist_fields`, `timezone` and `group_by`. All fields are optional; an omitted or null request sends `{}`. The SDK preserves caller-owned objects and forwards fields without renaming them. The API validates field-specific values.
 
-The response is returned unchanged, including `data`, `links` and `meta` when supplied. An empty `data` array and extra response fields are preserved. The method does not follow pagination links automatically. Callback clients can call `client.Routes.listV5(data, callback)` or `client.Routes.listV5(callback)`; promise clients receive the same response or error. A custom response validator receives a null schema context because the bundled legacy route schemas do not describe this page envelope.
+The response is returned unchanged, including `data`, `links` and `meta` when supplied. An empty `data` array and extra response fields are preserved. The method does not follow pagination links automatically. Callback clients can call `client.Routes.listV5(data, callback)` or `client.Routes.listV5(callback)`; promise clients receive the same response or error. A custom response validator receives a null schema context because the existing legacy route validation context does not describe this page envelope.
 
 The configured `baseUrl5` is used; its default already includes `/modules`. The resource appends `/api/v5.0/routes/list`.
 
