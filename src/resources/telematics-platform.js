@@ -10,6 +10,14 @@ function vehiclesPath(connectionToken) {
 	return `/connections/${encodeURIComponent(connectionToken)}/vehicles`
 }
 
+function vehicleInfoPath(vehicleId) {
+	if ("string" !== typeof vehicleId || "" === vehicleId.trim()
+		|| "." === vehicleId || ".." === vehicleId) {
+		throw new Route4MeError("Telematics vehicle ID is required")
+	}
+	return `/info/vehicle/${encodeURIComponent(vehicleId)}`
+}
+
 /**
  * Connections and errors on production-api-telematics.route4me.com.
  * Each request requires a telematics API token, separate from the SDK API key.
@@ -83,6 +91,38 @@ class TelematicsPlatform {
 		if (undefined !== pagination.page) qs.page = pagination.page
 		if (undefined !== pagination.limit) qs.limit = pagination.limit
 		return this.r._makeTelematicsRequest({ path: "/errors", apiToken, qs }, cb)
+	}
+
+	/**
+	 * Get information for all vehicles available to the telematics token.
+	 *
+	 * @param {String} apiToken Telematics API token.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listVehicles(apiToken, callback) {
+		return this.r._makeTelematicsRequest({ path: "/info/vehicles", apiToken }, callback)
+	}
+
+	/**
+	 * Get information for one telematics vehicle.
+	 *
+	 * @param {String} apiToken Telematics API token.
+	 * @param {String} vehicleId Telematics vehicle ID.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getVehicle(apiToken, vehicleId, callback) {
+		return this.r._makeTelematicsRequest({ path: vehicleInfoPath(vehicleId), apiToken }, callback)
+	}
+
+	/**
+	 * Get the tracking information for one telematics vehicle.
+	 *
+	 * @param {String} apiToken Telematics API token.
+	 * @param {String} vehicleId Telematics vehicle ID.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getVehicleTracking(apiToken, vehicleId, callback) {
+		return this.r._makeTelematicsRequest({ path: vehicleInfoPath(vehicleId) + "/track", apiToken }, callback)
 	}
 }
 
