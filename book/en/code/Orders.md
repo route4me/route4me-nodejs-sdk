@@ -138,14 +138,24 @@ Update an Order
 
 Search Orders
 
+For a response containing `results` and `total`, this method returns only the
+`results` array. Row values and their order are preserved. The response's `fields`
+and `total` metadata are not included in the callback result or resolved promise.
+A single object with a numeric `order_id` is returned as a one-element array.
+
+`options.fields` is forwarded to the API. The SDK does not convert projected rows
+into named objects or infer scalar types. The return annotation is deliberately
+`Array<*>`: the [public multiple-order schema](https://github.com/route4me/route4me-json-schemas/blob/af8c169776ecf14fd9d565ba0ea411dcdae358a3/Orders_response.json)
+describes object records but does not establish an alternative positional-row
+contract for V4 order projections. Do not apply the address-book projection
+schema to orders. Strong V4 projection typing remains open in
+[#38](https://github.com/route4me/route4me-nodejs-sdk/issues/38).
+
 **See**: [https://route4me.io/docs/#search-orders](https://route4me.io/docs/#search-orders)  
 **Since**: 0.1.11  
 **Todo**
 
-- [ ] TODO: Parse response
 - [ ] TODO: Test timezone for this method [https://github.com/route4me/route4me-nodejs-sdk/issues/42](https://github.com/route4me/route4me-nodejs-sdk/issues/42)
-- [ ] TODO: Handle the diffrerent format of the output (when fields are set,
-see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 
 
 | Param | Type | Description |
@@ -157,7 +167,8 @@ see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 | [options] | <code>Object</code> | List-parameters |
 | [options.limit] | <code>number</code> | List limit |
 | [options.offset] | <code>number</code> | List offset |
-| [callback] | <code>module:route4me-node~RequestCallback.&lt;jsonschema:Orders.Orders&gt;</code> |  |
+| [options.fields] | <code>string</code> | Comma-separated fields, forwarded to the API |
+| [callback] | <code>module:route4me-node~RequestCallback.&lt;Array.&lt;*&gt;&gt;</code> | Receives rows only |
 
 <a id="Orders+createOrderCustomFields" name="Orders+createOrderCustomFields"></a>
 
