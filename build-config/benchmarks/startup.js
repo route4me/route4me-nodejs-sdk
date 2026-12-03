@@ -38,29 +38,37 @@ function main(args) {
 	if (!Number.isSafeInteger(pairs) || pairs < 20) throw new Error("Use at least 20 pairs for p95.")
 	const targets = { baseline: input(args[0], args[1]), candidate: input(args[2], args[3]) }
 	const observations = []
-	for (let i = 0; i < pairs; i++) {
+	let failure = null
+	for (let i = 0; i < pairs && !failure; i++) {
 		const order = i % 2 === 0 ? ["baseline", "candidate"] : ["candidate", "baseline"]
 		for (const role of order) {
-			observations.push({ pair: i + 1, role, ...sample(targets[role]) })
+			try {
+				observations.push({ pair: i + 1, role, ...sample(targets[role]) })
+			} catch (error) {
+				failure = { pair: i + 1, role, code: error.code || error.name, status: error.status, signal: error.signal }
+				break
+			}
 		}
 	}
 
 	const summary = {}
 	const packages = {}
 	for (const role of ["baseline", "candidate"]) {
+		const { revision, version, entry } = targets[role]
+		packages[role] = { revision, version, entry }
+		if (failure) continue
 		const rows = observations.filter(row => row.role === role)
 		summary[role] = {
 			loadWallMs: summarize(rows.map(row => row.load.wallMs)),
 			firstClientWallMs: summarize(rows.map(row => row.firstClient.wallMs)),
 			peakRssKiB: summarize(rows.map(row => row.peakRssKiB)),
 		}
-		const { revision, version, entry } = targets[role]
-		packages[role] = { revision, version, entry }
 	}
 	console.log(JSON.stringify({
 		node: process.version, v8: process.versions.v8, platform: process.platform, architecture: process.arch,
-		osRelease: os.release(), cpuModel: os.cpus()[0].model, pairs, packages, summary, observations,
+		osRelease: os.release(), cpuModel: os.cpus()[0].model, pairs, packages, summary, observations, failure,
 	}, null, 2))
+	if (failure) process.exitCode = 1
 }
 
 if (require.main === module) main(process.argv.slice(2))

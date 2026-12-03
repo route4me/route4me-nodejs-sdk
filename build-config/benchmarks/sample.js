@@ -11,7 +11,7 @@ function measure(operation) {
 }
 
 function run(packageRoot) {
-	require("../../test/offline-guard")
+	const guard = require("../../test/offline-guard")
 	const key = "0".repeat(32)
 	const before = Object.keys(require.cache).length
 	const sdk = measure(() => require(packageRoot))
@@ -19,14 +19,20 @@ function run(packageRoot) {
 
 	if (!firstClient.value.Routes) throw new Error("The package did not construct a Routes client.")
 
-	process.stdout.write(JSON.stringify({
+	const observation = {
 		pid: process.pid,
 		load: sdk.timing,
 		firstClient: firstClient.timing,
 		addedModules: Object.keys(require.cache).length - before,
 		memoryAfter: process.memoryUsage(),
 		peakRssKiB: process.resourceUsage().maxRSS,
-	}))
+	}
+
+	process.once("beforeExit", () => {
+		const connectionAttempts = guard.getConnectionAttempts()
+		if (connectionAttempts) throw new Error("The SDK attempted an outbound connection during startup.")
+		process.stdout.write(JSON.stringify({ ...observation, connectionAttempts }))
+	})
 }
 
 if (require.main === module) run(process.argv[2])
