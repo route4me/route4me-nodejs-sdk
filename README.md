@@ -19,6 +19,8 @@ Access Route4Me's logistics-as-a-service API using our Node.js SDK
 
 # Installation
 
+Custom note types: [usage and runnable examples](examples/Notes/custom-note-types.md).
+
 ```
 $ git clone https://github.com/route4me/route4me-nodejs-sdk.git
 $ cd route4me-nodejs-sdk
