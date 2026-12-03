@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "host": "wh.route4me.com",
+    "path": "/modules/api/v5.0/routes?limit=10&offset=0",
+    "body": "{}"
+  },
+  "array": [{ "route_id": "route-123", "route_name": "Morning" }],
+  "envelope": {
+    "data": [{ "route_id": "route-123", "route_name": "Morning" }],
+    "links": { "next": "next-batch" },
+    "meta": { "total": 25 },
+    "additional_field": { "preserved": true }
+  }
+}
