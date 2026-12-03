@@ -73,3 +73,13 @@ Remove a OptimizationProfiles.
 | data.items.id | <code>string</code> | ID |
 | [callback] | <code>OptimizationProfiles.ResponseRemove</code> |  |
 
+## Single-profile records
+
+`getById(profileId)`, `updateById(profileId, profile)`, and `removeById(profileId)` retrieve, update, and delete a single profile. Each accepts an optional callback as its final argument. The methods use the V5 bearer header and return the full API reply.
+
+```javascript
+const profile = await client.OptimizationProfiles.getById(profileId)
+await client.OptimizationProfiles.updateById(profileId, { name: "Morning deliveries" })
+```
+
+`removeById` deletes the selected profile. The existing `remove(data)` operates on profile entities.
