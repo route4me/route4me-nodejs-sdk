@@ -26,6 +26,48 @@ status and facility type filters are integers. Status values are 1 (active),
 2 (inactive), and 3 (in review). Search text is a string. API response bodies,
 including list pagination, are returned unchanged.
 
+## Create a facility
+
+`Facilities.create(data, callback)` sends `POST /facilities` under the production
+V5 base URL and returns the response unchanged. With `promise: true`, omit the
+callback and await the returned promise. It uses the configured API key as a
+bearer header, without an `api_key` query parameter.
+
+| Field | Create payload |
+| --- | --- |
+| `facility_alias` | Required string: facility name |
+| `address` | Required string: facility address |
+| `coordinates` | Required object with numeric `lat` and `lng` |
+| `facility_types` | Required array of type assignments |
+| `facility_types[].facility_type_id` | Integer facility type ID, obtained from `listTypes` |
+| `facility_types[].is_default` | Optional boolean; `false` is preserved |
+| `status` | Optional integer: 1 active, 2 inactive, 3 in review |
+
+The SDK checks that the payload is an object and its four required fields are
+present. The API validates field values and account-specific type IDs. The SDK
+does not add defaults, coerce values or mutate the supplied payload.
+
+```js
+const created = await require("./create")(client, {
+  facility_alias: "Main depot",
+  address: facilityAddress,
+  coordinates: { lat: latitude, lng: longitude },
+  facility_types: [{ facility_type_id: facilityTypeId, is_default: true }],
+  status: 1,
+})
+```
+
+This call creates account data; use the returned facility ID for subsequent
+lookups or updates. The example performs no automatic cleanup.
+
+The create payload is defined independently in the current
+[Java FacilityCreateRequest](https://github.com/route4me/route4me-java-sdk/blob/d6f1f41615321e592ec421671b29ddf943330351/src/main/java/com/route4me/sdk/services/facilities/FacilityCreateRequest.java)
+and [.NET FacilityCreateRequest](https://github.com/route4me/route4me-net-core/blob/8e08f8eb8253a8473cc7f340e1ea148041ed237a/route4me-csharp-sdk/Route4MeSDKLibrary/QueryTypes/V5/Facilities/FacilityCreateRequest.cs).
+The [Java FacilityManager](https://github.com/route4me/route4me-java-sdk/blob/d6f1f41615321e592ec421671b29ddf943330351/src/main/java/com/route4me/sdk/services/facilities/FacilityManager.java)
+confirms the POST endpoint, required fields and bearer authentication.
+
+## Update and remove facilities
+
 The update example writes to the supplied facility ID using PUT. Supply all four
 required fields: `facility_alias`, `address`, `coordinates`, and `facility_types`.
 Coordinates are numeric `{lat, lng}` values. Each type assignment contains an
