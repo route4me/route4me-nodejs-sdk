@@ -34,4 +34,11 @@ jobs:
       - run: 
           name: Run offline regression tests
           command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
+      - run:
+          name: Verify packed SDK webpack consumers offline
+          command: |
+            set -euo pipefail
+            mkdir -p tmp/webpack-consumer
+            npm pack --offline --ignore-scripts --json > tmp/webpack-consumer/pack.json
+            node --require ./test/offline-guard.js ./build-config/webpack-consumer/verify.js
 
