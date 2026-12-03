@@ -252,10 +252,13 @@ class Orders {
 	 * @see {@link https://route4me.io/docs/#search-orders}
 	 * @since 0.1.11
 	 *
-	 * @todo TODO: Parse response
+	 * For an API envelope with results and total, returns only the results array.
+	 * The returned rows are not converted, and the envelope's fields/total metadata
+	 * is not included. A single object with a numeric order_id is wrapped in an array.
+	 * This does not establish the provider's per-field projection types.
+	 *
 	 * @todo TODO: Test timezone for this method {@link https://github.com/route4me/route4me-nodejs-sdk/issues/42}
-	 * @todo TODO: Handle the diffrerent format of the output (when fields are set,
-	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
+	 * @todo Strong V4 projection types remain unresolved in issue #38.
 	 *
 	 * @param {string|Object} criteria            - Searched text or searching criteria
 	 * @param {Date}         [criteria.byAddDate]       - Date order was inserted
@@ -265,7 +268,9 @@ class Orders {
 	 * @param {Object} [options]        - List-parameters
 	 * @param {number} [options.limit]  - List limit
 	 * @param {number} [options.offset] - List offset
-	 * @param {module:route4me-node~RequestCallback<jsonschema:Orders.Orders>} [callback]
+	 * @param {string} [options.fields] - Comma-separated fields, forwarded to the API
+	 * @param {module:route4me-node~RequestCallback<Array<*>>} [callback] - Receives rows only
+	 * @returns {Promise<Array<*>>|undefined} Rows in promise mode; undefined in callback mode
 	 */
 	search(criteria, options, callback) {
 		const qs = {

@@ -3,6 +3,19 @@
 const utils = require("./../utils")
 
 /**
+ * Successful V4 address-book search response with the default validator.
+ * A result is a contact object or a projected row of values. For a projected
+ * row, value i corresponds to the returned fields[i]. Values are not coerced.
+ *
+ * @typedef {Object} AddressBookSearchEnvelope
+ * @property {Array<Object|Array<*>>} [results] - Contact objects or projected rows
+ * @property {number} [total] - Total reported by the API
+ * @property {Array<string>} [fields] - Returned column names, in row-value order
+ * @property {string} [index_query] - Query reported by the API
+ * @category AddressBook
+ */
+
+/**
  * @deprecated since version 1.0.25
  * @see {@link AddressBookV5.html AddressBookV5}
  *
@@ -129,9 +142,11 @@ class AddressBook {
 	 * @see {@link https://route4me.io/docs/#location-search}
 	 * @since 0.1.8
 	 *
-	 * @todo TODO: Parse response
-	 * @todo TODO: Handle the diffrerent format of the output (when fields are set,
-	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
+	 * With the default validator, returns the complete search envelope unchanged.
+	 * Projected rows retain their order and values; use the returned fields array
+	 * to interpret each position. No per-field scalar type is inferred.
+	 *
+	 * @todo Strong per-field types remain unresolved in issue #38.
 	 *
 	 * @param {string} query            - Searched text
 	 * @param {Object}	[options]			- List-parameters
@@ -139,8 +154,9 @@ class AddressBook {
 	 * @param {Number}	[options.limit]		- List limit
 	 * @param {String}	[options.fields]	- String of comma separated fields to return
 	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
-	 * @param {module:route4me-node~RequestCallback<jsonschema:
-	 * AddressBook.AddressBookSearchResult>} [callback]
+	 * @param {module:route4me-node~RequestCallback<AddressBookSearchEnvelope>} [callback]
+	 * @returns {Promise<AddressBookSearchEnvelope>|undefined} Envelope in promise mode;
+	 * undefined in callback mode
 	 */
 	search(query, options, callback) {
 		const qs = {}
