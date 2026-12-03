@@ -36,7 +36,7 @@ const page = await client.Routes.searchV51({
 
 The public request model also includes `search_query`; the nested `filters` object supports route-specific criteria such as IDs, dates, route status and execution approval. The SDK requires an object and passes fields through without renaming them or modifying caller-owned input. An empty object is allowed; the API determines the default search and validates field-specific values.
 
-The entire response is returned, including `data`, `links`, `meta`, optional `route_ids` and additional fields when supplied. No pages are followed automatically. Callback clients use `client.Routes.searchV51(data, callback)`; promise clients receive the same response or error. A custom response validator receives a null schema context because the bundled legacy route schemas do not describe this response.
+The entire response is returned, including `data`, `links`, `meta`, optional `route_ids` and additional fields when supplied. No pages are followed automatically. Callback clients use `client.Routes.searchV51(data, callback)`; promise clients receive the same response or error. A custom response validator receives a null schema context because the existing legacy route validation context does not describe this response.
 
 The resource uses `baseUrl5`, whose default is `https://wh.route4me.com/modules`, and appends `/api/v5.1/routes`. It does not add another `/modules` segment. CLI errors set a nonzero exit code and print a short message without request details or credentials.
 
