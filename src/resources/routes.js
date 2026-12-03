@@ -768,6 +768,35 @@ class Routes {
 	}
 
 	/**
+	 * Find routes where a new destination can be inserted, without changing them.
+	 *
+	 * @param {Object} data - V5 lookup request, using API field names
+	 * @param {number} data.lat - Destination latitude
+	 * @param {number} data.lng - Destination longitude
+	 * @param {string} [data.scheduled_for] - Route date (YYYY-MM-DD), unless route_ids are supplied
+	 * @param {string[]} [data.route_ids] - Routes to consider instead of a date
+	 * @param {string} [data.insert_mode] - optimal_anywhere, optimal_after_last_visited,
+	 * beginning_of_route or end_of_route
+	 * @param {string} [data.recommend_by] - distance or duration
+	 * @param {number} [data.lookup_results_limit] - Maximum number of matching routes
+	 * @param {module:route4me-node~RequestCallback<Array<Object>>} [callback]
+	 */
+	lookupForNewDestination(data, callback) {
+		if (!data || typeof data !== "object" || Array.isArray(data)
+			|| !Number.isFinite(data.lat) || !Number.isFinite(data.lng)) {
+			return this.r._makeError(new TypeError("Expected a lookup object with finite numeric lat and lng."), callback)
+		}
+		const body = Object.assign({ route_info_server: "v5" }, data)
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/routes/lookup-for-new-destination",
+			body,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Route reoptimization.
 	 *
 	 * @since 0.1.21
