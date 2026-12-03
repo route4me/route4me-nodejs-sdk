@@ -295,6 +295,26 @@ class ActivityFeed {
 			validationContext: "ActivityFeed.logcustomactivity",
 		}, callback)
 	}
+
+	/**
+	 * Retrieve account activities from the V5 activity feed.
+	 * Returns the complete response, including its results and total count.
+	 *
+	 * @param {object} [parameters] - Pagination parameters
+	 * @param {number} [parameters.offset] - First activity offset
+	 * @param {number} [parameters.limit] - Maximum number of activities
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the feed response
+	 */
+	getFeedV5(parameters, callback) {
+		const cb = "function" === typeof parameters ? parameters : callback
+		const query = "function" === typeof parameters ? {} : parameters || {}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/activity/feed",
+			qs: Object.assign({}, query),
+			validationContext: null,
+		}, cb)
+	}
 }
 
 module.exports = ActivityFeed
