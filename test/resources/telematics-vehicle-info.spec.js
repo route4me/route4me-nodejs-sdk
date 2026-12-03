@@ -77,7 +77,7 @@ describe(helper.toSuiteName(__filename), () => {
 		}))
 
 	it("requires a vehicle ID for information and tracking requests", () => {
-		;[undefined, null, "", " ", ".", ".."].forEach((id) => {
+		;[undefined, null, "", " ", ".", "..", sdkKey].forEach((id) => {
 			expect(() => client.TelematicsPlatform.getVehicle(apiToken, id)).to.throw(Route4MeError)
 			expect(() => client.TelematicsPlatform.getVehicleTracking(apiToken, id)).to.throw(Route4MeError)
 		})

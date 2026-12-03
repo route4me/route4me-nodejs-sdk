@@ -168,9 +168,9 @@ class RequestManager {
 		if (options.apiToken === this._apiKey) {
 			throw new errors.Route4MeError("A separate telematics API token is required")
 		}
-		const connection = options.path.match(/^\/connections\/([^/]+)\//)
-		if (connection && connection[1] === encodeURIComponent(this._apiKey)) {
-			throw new errors.Route4MeError("A separate telematics connection token is required")
+		const identifier = options.path.match(/^\/(?:connections|info\/vehicle)\/([^/]+)(?:\/|$)/)
+		if (identifier && identifier[1] === encodeURIComponent(this._apiKey)) {
+			throw new errors.Route4MeError("A separate telematics identifier is required")
 		}
 		const baseUrl = "https://production-api-telematics.route4me.com/api"
 		const qs = Object.assign({}, options.qs, { api_token: options.apiToken })
