@@ -12,6 +12,7 @@ Optimization profiles
 * [OptimizationProfiles](#OptimizationProfiles) ℗
     * [new OptimizationProfiles(requestManager)](#new_OptimizationProfiles_new)
     * [.list([callback])](#OptimizationProfiles+list)
+    * [.create(profile, [callback])](#OptimizationProfiles+create)
     * [.save(data, [callback])](#OptimizationProfiles+save)
     * [.remove(data, [callback])](#OptimizationProfiles+remove)
 
@@ -72,6 +73,33 @@ Remove a OptimizationProfiles.
 | data.items | <code>Array.&lt;object&gt;</code> | array of objects to remove |
 | data.items.id | <code>string</code> | ID |
 | [callback] | <code>OptimizationProfiles.ResponseRemove</code> |  |
+
+<a id="OptimizationProfiles+create" name="OptimizationProfiles+create"></a>
+
+### optimizationProfiles.create(profile, [callback])
+
+Create one profile with `POST https://wh.route4me.com/modules/api/v5.0/optimization-profiles`.
+The API key is sent in the bearer header. The configured `baseUrl5` is honored.
+
+Pass the profile settings as a flat object with a non-empty `profile_name` string.
+Optional fields, including `is_default`, `optimization_type`, `route_end_mode`, and
+`avoid_tolls`, are sent as supplied. The input is not changed, and the complete JSON
+response is returned. Both callbacks and promise mode are supported.
+
+```javascript
+const result = await client.OptimizationProfiles.create({
+    profile_name: "Morning deliveries",
+    is_default: false,
+    optimization_type: "multi",
+    route_end_mode: "rt",
+    avoid_tolls: true
+})
+```
+
+The exported example in `code-examples/optimization-profile-create.js` accepts an
+explicit client and profile object and does nothing when imported. The existing
+`save(data)` method continues to save the `items`/`parts` entity structure through
+`/save-entities`.
 
 ## Single-profile records
 
