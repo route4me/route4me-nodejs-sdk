@@ -10,6 +10,7 @@ const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
+const DriverReviews        = require("./resources/driver-reviews")
 const Geocoding            = require("./resources/geocoding")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
@@ -46,6 +47,7 @@ const RequestManager  = require("./request-manager")
  * * [AddressBarcodes     ]{@link AddressBarcodes}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
+ * * [DriverReviews       ]{@link DriverReviews}
  * * [Geocoding           ]{@link Geocoding}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
@@ -129,6 +131,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Driver reviews and account review-page settings
+		 * @type {DriverReviews}
+		 */
+		this.DriverReviews = new DriverReviews(req)
 
 		/**
 		 * **ActivityFeed** related API calls
