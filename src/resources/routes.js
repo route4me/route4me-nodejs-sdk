@@ -386,6 +386,42 @@ class Routes {
 	}
 
 	/**
+	 * Delete the supplied destination IDs from their routes in one action request.
+	 * Uses the singular route_destination_id field in a URL-encoded form. Returns
+	 * the complete decoded JSON response without assuming a success schema.
+	 * Does not follow redirects, retry or fall back to another deletion endpoint.
+	 *
+	 * @param {Array<number|string>} destinationIds Positive integer destination IDs.
+	 * Numbers must be safe integers; decimal strings preserve larger IDs exactly.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	deleteDestinations(destinationIds, callback) {
+		const ids = []
+		if (!Array.isArray(destinationIds) || 0 === destinationIds.length) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"A nonempty array of destination IDs is required", destinationIds), callback)
+		}
+		for (const id of destinationIds) {
+			const validNumber = "number" === typeof id && Number.isSafeInteger(id) && id > 0
+			const validString = "string" === typeof id && !/[^0-9]/.test(id) && /[1-9]/.test(id)
+			if (!validNumber && !validString) {
+				return this.r._makeError(new errors.Route4MeValidationError(
+					"Destination IDs must be positive safe integers or decimal strings", destinationIds), callback)
+			}
+			ids.push(String(id))
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/actions/route/delete_route_destination.php",
+			qs: { format: "json" },
+			form: { route_destination_id: ids.join(",") },
+			urlEncodedForm: true,
+			redirects: 0,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Duplicates the route. More information - on Route4Me API-doc site (see links section).
 	 *
 	 * @see {@link https://route4me.io/docs/#duplicate-a-route}

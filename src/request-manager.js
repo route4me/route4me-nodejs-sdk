@@ -165,6 +165,9 @@ class RequestManager {
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
 	 * @param {object} [options.body]       Body
+	 * @param {object} [options.form]       Form fields; multipart by default
+	 * @param {boolean} [options.urlEncodedForm=false] Send form fields as URL-encoded data
+	 * @param {number} [options.redirects=1000] Maximum redirects to follow
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
 	 * * `string` is threated as the name of JSON Schema
@@ -245,13 +248,16 @@ class RequestManager {
 		const req = request[method](apiUrl)
 			.set("Route4Me-User-Agent", this._userAgent)
 			.timeout(timeouts)
-			.redirects(1000)	// unlimited number of redirects
+			.redirects(undefined === options.redirects ? 1000 : options.redirects)
 			.accept("application/json")
 			.query(options.indices ? qstr.stringify(qs, { arrayFormat: "indices" }) : qs)
 
 		if (form) {
-			req.type("multipart/form-data")
-				.field(form)
+			if (true === options.urlEncodedForm) {
+				req.type("form").send(form)
+			} else {
+				req.type("multipart/form-data").field(form)
+			}
 		} else {
 			req.type("application/json")
 				.send(body)
