@@ -1,6 +1,6 @@
 "use strict"
 
-const run = require("./run")
+const run = require("../run-vehicle-profile")
 
 async function updateProfile(vehicles, args) {
 	const [id, name] = args
