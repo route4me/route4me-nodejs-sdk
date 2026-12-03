@@ -13,14 +13,14 @@ node examples/AddressBook/search-contacts.js
 
 | File | Existing SDK method | Behavior |
 | --- | --- | --- |
-| [get-contacts.js](get-contacts.js) | `list()` | No caller-supplied filters; the SDK sends an empty `address_id` value |
+| [get-contacts.js](get-contacts.js) | `list([])` | No selected IDs or caller-supplied filters; the SDK sends an empty `address_id` value |
 | [get-paginated-contacts.js](get-paginated-contacts.js) | `list(ids, options)` | One page, optionally narrowed to supplied IDs and a display choice |
-| [get-routed-contacts.js](get-routed-contacts.js) | `list(undefined, options)` | One page of routed contacts |
+| [get-routed-contacts.js](get-routed-contacts.js) | `list([], options)` | One page of routed contacts |
 | [search-contacts.js](search-contacts.js) | `search(query, options)` | Query, selected fields, pagination and optional display filtering |
 | [update-contact.js](update-contact.js) | `update(id, data)` | PUT a patch with the explicit `address_id` in the body |
 | [delete-contacts.js](delete-contacts.js) | `remove(ids)` | DELETE a body containing `address_ids` |
 
-Pagination defaults to `ROUTE4ME_OFFSET=0` and `ROUTE4ME_LIMIT=10`. `get-paginated-contacts.js` accepts optional `ROUTE4ME_ADDRESS_IDS`, a comma-separated list of positive integer IDs. The same script covers both pagination alone and pagination with IDs.
+Pagination defaults to `ROUTE4ME_OFFSET=0` and `ROUTE4ME_LIMIT=10`. `get-paginated-contacts.js` accepts optional `ROUTE4ME_ADDRESS_IDS`, a comma-separated list of positive integer IDs. The same script covers both pagination alone and pagination with IDs. The existing `list` method requires its first argument, so these examples pass an empty array when no IDs are selected; calling `list()` without that argument is not supported.
 
 `ROUTE4ME_ADDRESS_DISPLAY` accepts `all` (default), `routed` or `unrouted` in the pagination and search examples. The existing SDK uses the boolean `routed` option: `true` becomes `display=routed`, `false` becomes `display=unrouted`, and omitting it leaves the service's all-records default. The dedicated routed example always requests routed contacts.
 
