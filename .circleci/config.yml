@@ -34,4 +34,10 @@ jobs:
       - run: 
           name: Run offline regression tests
           command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
+      - run:
+          name: Check order search dates across host timezones
+          command: |
+            set -euo pipefail
+            TZ=Pacific/Honolulu ./node_modules/.bin/mocha --no-config --no-package --require ./test/bootstrap.js --require ./test/offline-guard.js test/resources/order-search-timezone.spec.js
+            TZ=Pacific/Kiritimati ./node_modules/.bin/mocha --no-config --no-package --require ./test/bootstrap.js --require ./test/offline-guard.js test/resources/order-search-timezone.spec.js
 

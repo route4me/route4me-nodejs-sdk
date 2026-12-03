@@ -138,12 +138,25 @@ Update an Order
 
 Search Orders
 
+The `byAddDate` and `byScheduledDate` filters use the **UTC calendar date** of each `Date`, formatted as `YYYY-MM-DD`. They do not use the machine's local calendar date. For example, `new Date("2024-03-10T23:30:00-04:00")` sends `2024-03-11`; `new Date("2024-03-01T00:30:00+14:00")` sends `2024-02-29`.
+
+To select a specific calendar date, construct it in UTC. JavaScript months are zero-based:
+
+```javascript
+const criteria = {
+  byAddDate: new Date(Date.UTC(2024, 2, 10)),
+  byScheduledDate: new Date(Date.UTC(2024, 2, 11))
+}
+client.Orders.search(criteria, callback)
+```
+
+This sends `day_added_YYMMDD=2024-03-10` and `scheduled_for_YYMMDD=2024-03-11`. The SDK sends no timezone parameter and does not convert the dates to an account timezone. This describes the SDK's request serialization; it does not establish how the server stores or interprets an order's dates. The same conversion applies to callback and promise clients, and the caller's dates are unchanged.
+
 **See**: [https://route4me.io/docs/#search-orders](https://route4me.io/docs/#search-orders)  
 **Since**: 0.1.11  
 **Todo**
 
 - [ ] TODO: Parse response
-- [ ] TODO: Test timezone for this method [https://github.com/route4me/route4me-nodejs-sdk/issues/42](https://github.com/route4me/route4me-nodejs-sdk/issues/42)
 - [ ] TODO: Handle the diffrerent format of the output (when fields are set,
 see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 
@@ -151,8 +164,8 @@ see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 | Param | Type | Description |
 | --- | --- | --- |
 | criteria | <code>string</code> \| <code>Object</code> | Searched text or searching criteria |
-| [criteria.byAddDate] | <code>Date</code> | Date order was inserted |
-| [criteria.byScheduledDate] | <code>Date</code> | Date order was scheduled for |
+| [criteria.byAddDate] | <code>Date</code> | Date order was inserted, serialized as its UTC date |
+| [criteria.byScheduledDate] | <code>Date</code> | Date order was scheduled for, serialized as its UTC date |
 | [criteria.query] | <code>string</code> | The text searched for |
 | [options] | <code>Object</code> | List-parameters |
 | [options.limit] | <code>number</code> | List limit |
