@@ -389,7 +389,8 @@ class Routes {
 	 * Delete the supplied destination IDs from their routes in one action request.
 	 * Uses the singular route_destination_id field in a URL-encoded form. Returns
 	 * the complete decoded JSON response without assuming a success schema.
-	 * Does not follow redirects, retry or fall back to another deletion endpoint.
+	 * Does not retry or fall back to another deletion endpoint. The Node HTTP
+	 * transport does not follow redirects; browser redirects are controlled by the browser.
 	 *
 	 * @param {Array<number|string>} destinationIds Positive integer destination IDs.
 	 * Numbers must be safe integers; decimal strings preserve larger IDs exactly.

@@ -14,7 +14,9 @@ singular field `route_destination_id`, holding the IDs separated by commas.
 It returns the complete decoded JSON response. The response schema is not
 established, so the SDK does not turn it into a boolean or claim that an HTTP
 200 proves every requested deletion succeeded. HTTP and transport errors follow
-the normal callback or promise error path, with no redirects, retry or alternate endpoint.
+the normal callback or promise error path, with no SDK retry or alternate endpoint.
+The Node HTTP transport does not follow redirects. Browser XMLHttpRequest
+controls redirects itself, so this setting cannot prevent browser redirects.
 
 This is an additional batch operation. `Routes.unlinkAddress(routeId, addressId)`
 continues to use its existing single-destination V4 DELETE endpoint.
