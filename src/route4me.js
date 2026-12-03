@@ -20,6 +20,7 @@ const Routes               = require("./resources/routes")
 const Schedules            = require("./resources/schedules")
 const TeamManagement       = require("./resources/team-management")
 const Territories          = require("./resources/territories")
+const TerritoriesV5        = require("./resources/territories-v5")
 const Tracking             = require("./resources/tracking")
 const Vehicles             = require("./resources/vehicles")
 const VehiclesV5           = require("./resources/vehicles-v5")
@@ -57,6 +58,7 @@ const RequestManager  = require("./request-manager")
  * * [Schedules           ]{@link Schedules}
  * * [TeamManagement      ]{@link TeamManagement}
  * * [Territories         ]{@link Territories}
+ * * [TerritoriesV5       ]{@link TerritoriesV5}
  * * [Tracking            ]{@link Tracking}
  * * [Vehicles            ]{@link Vehicles}
  * * [VehiclesV5          ]{@link VehiclesV5}
@@ -129,6 +131,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Territory listing and related address/order filters through API V5
+		 * @type {TerritoriesV5}
+		 */
+		this.TerritoriesV5 = new TerritoriesV5(req)
 
 		/**
 		 * **ActivityFeed** related API calls
