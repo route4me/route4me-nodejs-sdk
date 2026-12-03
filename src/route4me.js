@@ -10,6 +10,7 @@ const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
+const AvoidanceZonesV5     = require("./resources/avoidance-zones-v5")
 const Geocoding            = require("./resources/geocoding")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
@@ -47,6 +48,7 @@ const RequestManager  = require("./request-manager")
  * * [AddressBarcodes     ]{@link AddressBarcodes}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
+ * * [AvoidanceZonesV5    ]{@link AvoidanceZonesV5}
  * * [Geocoding           ]{@link Geocoding}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
@@ -131,6 +133,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Avoidance zone listing through API V5
+		 * @type {AvoidanceZonesV5}
+		 */
+		this.AvoidanceZonesV5 = new AvoidanceZonesV5(req)
 
 		/**
 		 * Current telematics vendor catalog
