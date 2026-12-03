@@ -13,6 +13,12 @@ const update = Object.freeze({
 	facility_types: Object.freeze([Object.freeze({ facility_type_id: 1, is_default: true })]),
 	status: 2,
 })
+const create = Object.freeze({
+	facility_alias: "New depot", address: "Example address",
+	coordinates: Object.freeze({ lat: 0, lng: 0 }),
+	facility_types: Object.freeze([Object.freeze({ facility_type_id: 1, is_default: false })]),
+	status: 1,
+})
 
 describe(helper.toSuiteName(__filename), () => {
 	let req
@@ -22,7 +28,7 @@ describe(helper.toSuiteName(__filename), () => {
 		req = null
 		status = 200
 		response = { data: [facility], current_page: 1 }
-		const verbs = ["get", "put", "del"]
+		const verbs = ["get", "post", "put", "del"]
 		verbs.forEach((verb) => {
 			saMock[verb]("*", (r) => {
 				req = r
@@ -44,6 +50,7 @@ describe(helper.toSuiteName(__filename), () => {
 	}
 
 	const operations = [
+		{ name: "create", method: "POST", suffix: "", args: [create], body: create, response: facility },
 		{ name: "list", method: "GET", suffix: "", args: [], response: { data: [facility], current_page: 1 } },
 		{ name: "get", method: "GET", suffix: "/facility-123", args: ["facility-123"], response: facility },
 		{ name: "update", method: "PUT", suffix: "/facility-123", args: ["facility-123", update], body: update, response: facility },
@@ -72,6 +79,61 @@ describe(helper.toSuiteName(__filename), () => {
 					})
 				}
 			})
+		})
+	})
+
+	it("preserves a frozen creation payload and the configured V5 base URL", () => {
+		const original = JSON.stringify(create)
+		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
+		return client.Facilities.create(create).then(() => {
+			expectFacilityRequest(client, "POST", "", {}, create)
+			expect(JSON.stringify(create)).to.equal(original)
+			expect(create).not.to.have.property("api_key")
+		})
+	})
+
+	it("omits optional creation status and default-type flags without inventing defaults", () => {
+		const data = Object.freeze({
+			facility_alias: "New depot", address: "Example address",
+			coordinates: Object.freeze({ lat: 0, lng: 0 }),
+			facility_types: Object.freeze([Object.freeze({ facility_type_id: 1 })]),
+		})
+		const client = new Route4Me(apiKey, { promise: true })
+		return client.Facilities.create(data).then(() => {
+			expectFacilityRequest(client, "POST", "", {}, data)
+			expect(req.body).not.to.have.property("status")
+			expect(req.body.facility_types[0]).not.to.have.property("is_default")
+		})
+	})
+
+	const creationFields = ["facility_alias", "address", "coordinates", "facility_types"]
+	creationFields.forEach((field) => {
+		it(`rejects a creation payload missing ${field} without sending`, () => {
+			const data = Object.assign({}, create)
+			delete data[field]
+			return new Route4Me(apiKey, { promise: true }).Facilities.create(data).then(() => {
+				throw new Error("Expected missing creation field to reject")
+			}, (error) => {
+				expect(error.message).to.contain(field)
+				expect(req).to.be.null
+			})
+		})
+	})
+
+	it("rejects an absent creation payload through the callback", (done) => {
+		new Route4Me(apiKey).Facilities.create(undefined, (error) => {
+			expect(error).to.be.an.instanceof(Error)
+			expect(req).to.be.null
+			done()
+		})
+	})
+
+	it("rejects an array creation payload through the promise", () => {
+		return new Route4Me(apiKey, { promise: true }).Facilities.create([create]).then(() => {
+			throw new Error("Expected an object payload")
+		}, (error) => {
+			expect(error).to.be.an.instanceof(Error)
+			expect(req).to.be.null
 		})
 	})
 
@@ -162,6 +224,19 @@ describe(helper.toSuiteName(__filename), () => {
 
 	const modes = [false, true]
 	modes.forEach((promise) => {
+		it(`propagates creation errors in ${promise ? "promise" : "callback"} mode`, (done) => {
+			status = 422
+			response = { message: "Invalid facility type" }
+			const client = new Route4Me(apiKey, { promise })
+			const check = (error) => {
+				expect(error.name).to.equal("Route4MeApiError")
+				expectFacilityRequest(client, "POST", "", {}, create)
+				done()
+			}
+			if (promise) client.Facilities.create(create).then(() => done(new Error("Expected API error")), check).catch(done)
+			else client.Facilities.create(create, check)
+		})
+
 		it(`propagates API errors in ${promise ? "promise" : "callback"} mode`, (done) => {
 			status = 404
 			response = { message: "Facility not found" }

@@ -37,7 +37,7 @@ function listQuery(filters) {
 	return query
 }
 
-function updateBody(data) {
+function facilityBody(data) {
 	requireObject(data, "Facility data")
 	const fields = ["facility_alias", "address", "coordinates", "facility_types"]
 	fields.forEach((field) => {
@@ -53,6 +53,22 @@ class Facilities {
 	/** @private @param {RequestManager} requestManager */
 	constructor(requestManager) {
 		this.r = requestManager
+	}
+
+	/**
+	 * Create a facility with a JSON body; return the API response unchanged.
+	 * @param {Object} data Facility creation payload
+	 * @param {string} data.facility_alias Facility name
+	 * @param {string} data.address Facility address
+	 * @param {Object} data.coordinates Numeric lat and lng coordinates
+	 * @param {Object[]} data.facility_types Facility type assignments
+	 * @param {number} data.facility_types[].facility_type_id Integer facility type ID
+	 * @param {boolean} [data.facility_types[].is_default] Whether this type is the default
+	 * @param {number} [data.status] 1 active, 2 inactive, 3 in review
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	create(data, callback) {
+		return this._send({ method: "POST", body: data }, callback)
 	}
 
 	/**
@@ -135,7 +151,7 @@ class Facilities {
 				path += "/" + facilityId(options.id)
 			}
 			if (Object.prototype.hasOwnProperty.call(options, "filters")) qs = listQuery(options.filters)
-			if (Object.prototype.hasOwnProperty.call(options, "body")) body = updateBody(options.body)
+			if (Object.prototype.hasOwnProperty.call(options, "body")) body = facilityBody(options.body)
 		} catch (error) {
 			return this.r._makeError(error, callback)
 		}
