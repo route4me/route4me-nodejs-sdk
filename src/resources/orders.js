@@ -332,6 +332,63 @@ class Orders {
 		}, cb)
 	}
 
+	/** Filter orders using a JSON body and optional limit/offset query parameters. */
+	filter(filters, options, callback) {
+		const callbackOnly = typeof options === "function"
+		const cb = callbackOnly ? options : callback
+		const page = callbackOnly || options == null ? {} : options
+		if (!filters || typeof filters !== "object" || Array.isArray(filters)) {
+			return this.r._makeError(new TypeError("Expected an order filter object."), cb)
+		}
+		if (typeof page !== "object" || Array.isArray(page)) {
+			return this.r._makeError(new TypeError("Expected pagination options."), cb)
+		}
+		const qs = {}
+		for (const key of ["limit", "offset"]) {
+			if (page[key] != null) {
+				if (!Number.isSafeInteger(page[key]) || page[key] < 0) {
+					return this.r._makeError(new TypeError("Expected a non-negative " + key + "."), cb)
+				}
+				qs[key] = page[key]
+			}
+		}
+		return this.r._makeRequest({
+			method: "POST", path: "/api.v4/order.php",
+			body: filters, qs, validationContext: null,
+		}, cb)
+	}
+
+	/** Get order changes since the given Unix timestamp in seconds. */
+	getChanges(lastKnownTimestamp, callback) {
+		const callbackOnly = typeof lastKnownTimestamp === "function"
+		const cb = callbackOnly ? lastKnownTimestamp : callback
+		const qs = {}
+		if (!callbackOnly && lastKnownTimestamp != null) {
+			if (!Number.isSafeInteger(lastKnownTimestamp) || lastKnownTimestamp < 0) {
+				return this.r._makeError(new TypeError("Expected a non-negative Unix timestamp."), cb)
+			}
+			qs.last_known_ts = lastKnownTimestamp
+		}
+		return this.r._makeRequest({
+			method: "GET", path: "/api.v4/orders/changes.php",
+			qs, validationContext: null,
+		}, cb)
+	}
+
+	/** List order groups for a pair of scheduled dates and the requested statuses. */
+	getGroups(scheduledForRange, statuses, callback) {
+		if (!Array.isArray(scheduledForRange) || scheduledForRange.length !== 2
+			|| !scheduledForRange.every(date => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date))
+			|| !Array.isArray(statuses)) {
+			return this.r._makeError(new TypeError("Expected two YYYY-MM-DD dates and an array of statuses."), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST", path: "/api/v5.0/orders/aggregation/combined",
+			body: { filters: { scheduled_for_range: scheduledForRange, statuses } },
+			bearerAuth: true, validationContext: null,
+		}, callback)
+	}
+
 	/**
 	 * Create an OrderCustomFields
 	 *
