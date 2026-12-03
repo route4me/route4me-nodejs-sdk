@@ -386,7 +386,7 @@ class AddressBookV5 {
 			method: "POST",
 			path: "/api/v5.0/address-book/addresses/index/pagination",
 			body: opt,
-			validationContext: "AddressBookV5.RequestBodyPagination",
+			validationContext: "AddressBookV5.ResponsePagination",
 		}, cb)
 	}
 

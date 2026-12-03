@@ -66,7 +66,7 @@ class Territories {
 			return this.r._makeRequest({
 				method: "GET",
 				path: "/api.v4/territory.php",
-				validationContext: "Territories.Territory"
+				validationContext: "Territories.Territories"
 			}, id)
 		}
 
