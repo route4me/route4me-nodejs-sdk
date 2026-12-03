@@ -35,6 +35,37 @@ class OptimizationProfiles {
 		}, callback)
 	}
 
+	/** Retrieve a single profile by its ID. */
+	getById(profileId, callback) {
+		return this._requestById("GET", profileId, null, callback)
+	}
+
+	/** Update a single profile with its name, parameters or other profile fields. */
+	updateById(profileId, profile, callback) {
+		if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
+			return this.r._makeError(new TypeError("Expected a profile object."), callback)
+		}
+		return this._requestById("PUT", profileId, profile, callback)
+	}
+
+	/** Delete the selected profile and return its API response. */
+	removeById(profileId, callback) {
+		return this._requestById("DELETE", profileId, null, callback)
+	}
+
+	_requestById(method, profileId, body, callback) {
+		if (typeof profileId !== "string" || !profileId.trim() || profileId === "." || profileId === "..") {
+			return this.r._makeError(new TypeError("Expected a profile ID."), callback)
+		}
+		return this.r._makeRequest5({
+			method,
+			path: "/api/v5.0/optimization-profiles/" + encodeURIComponent(profileId),
+			body,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
 	/**
 	 * Save a OptimizationProfiles.
 	 *

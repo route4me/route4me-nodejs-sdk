@@ -10,14 +10,28 @@ jobs:
     docker: 
       - image: cimg/node:14.18
     steps:
-      - checkout
+      - run:
+          name: Check out the public repository over HTTPS
+          command: |
+            set -euo pipefail
+            export GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=https
+            [[ "$CIRCLE_SHA1" =~ ^[0-9a-f]{40}$ ]]
+            git init .
+            git remote add origin "https://github.com/${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}.git"
+            if ! git -c credential.helper= fetch --no-tags --depth=1 origin "$CIRCLE_SHA1"; then
+              # GitHub exposes fork PR heads in the base repository's pull refs.
+              [[ "${CIRCLE_PR_NUMBER:-}" =~ ^[1-9][0-9]*$ ]]
+              git -c credential.helper= fetch --no-tags --depth=1 origin "refs/pull/${CIRCLE_PR_NUMBER}/head"
+            fi
+            test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = "$CIRCLE_SHA1"
+            git checkout --detach "$CIRCLE_SHA1"
       - run: 
           name: Install dependencies
-          command: npm install 
+          command: npm install --no-audit --no-fund
       - run: 
           name: Build Project
           command: npm run build 
       - run: 
-          name: Run Tests
-          command: npm run test
+          name: Run offline regression tests
+          command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
 
