@@ -77,7 +77,9 @@ class Addresses {
 	}
 
 	/**
-	 * Update custom data of the address (as a route destination).
+	 * Update attributes on a route destination. The third argument is the JSON
+	 * request body. Use top-level keys such as `alias` or `is_visited` for
+	 * destination attributes and `custom_fields` for named custom values.
 	 *
 	 * @see {@link https://route4me.io/docs/#update-a-route}
 	 * @tag Routes
@@ -86,8 +88,16 @@ class Addresses {
 	 *
 	 * @param {number} id       - Address ID
 	 * @param {string} routeId  - Route ID
-	 * @param {Object<string, string>} customFields - Any string dictionary
+	 * @param {Object} customFields - Destination attributes to update
 	 * @param {module:route4me-node~RequestCallback<jsonschema:Addresses.Address>} [callback]
+	 * @example
+	 * const updated = await client.Addresses.updateCustomData(destinationId, routeId, {
+	 *     alias: "Service entrance", custom_fields: { gate_code: "1234" }
+	 * })
+	 * @example
+	 * await client.Addresses.updateCustomData(destinationId, routeId, {
+	 *     is_visited: true, is_departed: false
+	 * })
 	 */
 	updateCustomData(id, routeId, customFields, callback) {
 		return this.r._makeRequest({
