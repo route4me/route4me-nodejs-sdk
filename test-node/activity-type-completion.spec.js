@@ -10,6 +10,7 @@ describe("Editor completion for activity types", () => {
 		const file = path.join(__dirname, "activity-type-consumer.js")
 		const source = 'const { ActivityTypeEnum } = require("..");\nActivityTypeEnum.'
 		const host = Object.assign({}, ts.sys, {
+			useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
 			getScriptFileNames: () => [file],
 			getScriptVersion: () => "0",
 			getScriptSnapshot(name) {
