@@ -10,6 +10,7 @@ const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
+const ConfigurationSettings = require("./resources/configuration-settings")
 const Geocoding            = require("./resources/geocoding")
 const Members              = require("./resources/members")
 const Notes                = require("./resources/notes")
@@ -46,6 +47,7 @@ const RequestManager  = require("./request-manager")
  * * [AddressBarcodes     ]{@link AddressBarcodes}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
+ * * [ConfigurationSettings]{@link ConfigurationSettings}
  * * [Geocoding           ]{@link Geocoding}
  * * [Members             ]{@link Members}
  * * [Notes               ]{@link Notes}
@@ -172,6 +174,11 @@ class Route4Me {
 		 * @since 0.1.8
 		 */
 		this.AvoidanceZones = new AvoidanceZones(req)
+		/**
+		 * Member configuration key-value settings
+		 * @type {ConfigurationSettings}
+		 */
+		this.ConfigurationSettings = new ConfigurationSettings(req)
 		/**
 		 * **Geocoding** related API calls
 		 * @type {Geocoding}
