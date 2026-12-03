@@ -599,7 +599,7 @@ class Routes {
 		return this.r._makeRequest({
 			method: "GET",
 			path: "/api/schedule_calendar_data.php",
-			body: param,
+			qs: Object.assign({}, param),
 			validationContext: "Routes.get_schedule_calendar",
 		}, callback)
 	}

@@ -111,12 +111,11 @@ class AddressBook {
 			opt = {}
 		}
 
-		if ("address_id" in opt) {
-			opt["address_id"] = utils.toIntArray(opt["ids"]).concat(utils.toIntArray(ids))
-		} else {
-			opt["address_id"] = utils.toIntArray(ids)
+		let addressIds = utils.toIntArray(ids)
+		if (opt.address_id != null) {
+			addressIds = utils.toIntArray(opt.address_id).concat(addressIds)
 		}
-		return this.search(undefined, opt, cb)
+		return this.search(undefined, Object.assign({}, opt, { address_id: addressIds }), cb)
 	}
 
 	/**
