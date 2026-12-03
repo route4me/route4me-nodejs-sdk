@@ -21,6 +21,7 @@
   * [AddressBook](code/AddressBook.md)
   * [Addresses](code/Addresses.md)
   * [AvoidanceZones](code/AvoidanceZones.md)
+  * [ConfigurationSettings](code/ConfigurationSettings.md)
   * [Geocoding](code/Geocoding.md)
   * [Members](code/Members.md)
   * [Notes](code/Notes.md)
