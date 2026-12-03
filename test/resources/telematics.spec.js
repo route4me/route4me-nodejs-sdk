@@ -81,15 +81,21 @@ describe("telematics gateway", () => {
 				r4m_telematics_gateway_connection_id: 12,
 				r4m_telematics_gateway_vehicle_id: 34,
 			})
-			const syncClient = new Route4Me("dummy-api-key", { promise })
+			response = { vehicle_id: payload.vehicle_id, vehicle_alias: "Delivery van" }
+			let validationContext
+			const syncClient = new Route4Me("dummy-api-key", {
+				promise,
+				validate: (body, context) => { validationContext = context; return body },
+			})
 			const check = result => {
 				expect(result).to.deep.equal(response)
+				expect(validationContext).to.equal("Vehicles.ResponseVehicle200")
 				helper.expectRequest(req, "POST", syncClient.baseUrl5() + "/api/v5.0/vehicles/sync/pending", null, payload)
 			}
 			if (promise) {
-				syncClient.VehiclesV5.syncPendingTelematics(payload).then(result => { check(result); done() }).catch(done)
+				syncClient.VehiclesV5.syncPending(payload).then(result => { check(result); done() }).catch(done)
 			} else {
-				syncClient.VehiclesV5.syncPendingTelematics(payload, (err, result) => {
+				syncClient.VehiclesV5.syncPending(payload, (err, result) => {
 					expect(err).to.equal(null)
 					check(result)
 					done()

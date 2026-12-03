@@ -44,12 +44,12 @@ and [Python telematics resource](https://github.com/route4me/route4me-python-sdk
 
 ## Synchronize pending vehicle data
 
-`client.VehiclesV5.syncPendingTelematics(data, callback)` posts a vehicle payload
+The existing `client.VehiclesV5.syncPending(data, callback)` posts a vehicle payload
 to `/api/v5.0/vehicles/sync/pending` on the client's configured V5 base URL and
 returns the updated vehicle response. With a promise-enabled client:
 
 ```javascript
-const vehicle = await client.VehiclesV5.syncPendingTelematics({
+const vehicle = await client.VehiclesV5.syncPending({
   vehicle_id: "YOUR_VEHICLE_ID",
   r4m_telematics_gateway_connection_id: 12,
   r4m_telematics_gateway_vehicle_id: 34,

@@ -10,23 +10,6 @@ const utils = require("./../utils")
  */
 class VehiclesV5 {
 	/**
-	 * Synchronize pending telematics data for a vehicle.
-	 *
-	 * @param {Object} data - Vehicle fields and telematics identifiers
-	 * @param {number} [data.r4m_telematics_gateway_connection_id] - Gateway connection ID
-	 * @param {number} [data.r4m_telematics_gateway_vehicle_id] - Gateway vehicle ID
-	 * @param {module:route4me-node~RequestCallback} [callback]
-	 */
-	syncPendingTelematics(data, callback) {
-		return this.r._makeRequest5({
-			method: "POST",
-			path: "/api/v5.0/vehicles/sync/pending",
-			body: data,
-			validationContext: "Vehicles.ResponseVehicles200",
-		}, callback)
-	}
-
-	/**
 	 * Constructor
 	 *
 	 * @see {@link https://route4me.io/docs/#vehicles}
