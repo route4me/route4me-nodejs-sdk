@@ -8,6 +8,7 @@ const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
 const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
+const AuthHistory          = require("./resources/auth-history")
 const AutomaticTerritories = require("./resources/automatic-territories")
 const AvoidanceZones       = require("./resources/avoidance-zones")
 const Geocoding            = require("./resources/geocoding")
@@ -45,6 +46,7 @@ const RequestManager  = require("./request-manager")
  * * [AddressBook         ]{@link AddressBook}
  * * [AddressBookV5       ]{@link AddressBookV5}
  * * [AddressBarcodes     ]{@link AddressBarcodes}
+ * * [AuthHistory         ]{@link AuthHistory}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
  * * [AvoidanceZones      ]{@link AvoidanceZones}
  * * [Geocoding           ]{@link Geocoding}
@@ -131,6 +133,12 @@ class Route4Me {
 		const req = new RequestManager(apiKey, opt)
 
 		this._logger = opt["logger"]
+
+		/**
+		 * Authentication history API configuration
+		 * @type {AuthHistory}
+		 */
+		this.AuthHistory = new AuthHistory(req)
 
 		/**
 		 * Current telematics vendor catalog
