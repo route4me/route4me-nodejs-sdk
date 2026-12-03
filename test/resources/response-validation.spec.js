@@ -76,6 +76,79 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
+	describe("batch address updates", () => {
+		// Batch create and update share inline_response_200_1 in the public contract:
+		// https://github.com/route4me/route4me-json-schemas/blob/e050bf4101aa27336a69f1fcf2c259b69ece9d36/API5/address-book.json
+		const response = { results: [{ address_id: 123 }, { address_id: 456 }] }
+		const update = { address_ids: [123, 456], address_group: "North" }
+
+		function validateMultipleAddresses(data, context) {
+			if ("AddressBookV5.ResponseMultipleAddress" !== context) {
+				return new Error(`Unexpected batch address response context: ${context}`)
+			}
+			return data
+		}
+
+		beforeEach(() => {
+			saMock.post("*", () => ({ body: response }))
+			saMock.put("*", () => ({ body: response }))
+		})
+
+		it("uses the existing batch-create response context without unwrapping results", (done) => {
+			const client = new route4me.Route4Me(testApiKey, { validate: validateMultipleAddresses })
+			client.AddressBookV5.addMultipleAddresses([], (createError, createResult) => {
+				expect(createError).to.be.null
+				expect(createResult).to.deep.equal(response)
+				client.AddressBookV5.updateAddressesByIds(update, (error, result) => {
+					expect(error).to.be.null
+					expect(result).to.deep.equal(createResult)
+					done()
+				})
+			})
+		})
+
+		it("validates batch-update responses in promise mode", () => {
+			const client = new route4me.Route4Me(testApiKey, {
+				promise: true,
+				validate: validateMultipleAddresses,
+			})
+			return client.AddressBookV5.updateAddressesByIds(update).then((result) => {
+				expect(result).to.deep.equal(response)
+			})
+		})
+
+		it("preserves errors returned by the batch response validator", (done) => {
+			const validationError = new Error("Invalid batch address response")
+			const client = new route4me.Route4Me(testApiKey, {
+				validate(data, context) {
+					expect(context).to.equal("AddressBookV5.ResponseMultipleAddress")
+					return validationError
+				},
+			})
+			client.AddressBookV5.updateAddressesByIds(update, (error, result) => {
+				expect(error).to.equal(validationError)
+				expect(result).to.be.undefined
+				done()
+			})
+		})
+
+		it("keeps the single-address response context for an update by ID", (done) => {
+			const address = { address_id: 123 }
+			saMock.put("*", () => ({ body: address }))
+			const client = new route4me.Route4Me(testApiKey, {
+				validate(data, context) {
+					expect(context).to.equal("AddressBookV5.ResponseAddress")
+					return data
+				},
+			})
+			client.AddressBookV5.updateAddressById(address.address_id, { address_group: "North" }, (error, result) => {
+				expect(error).to.be.null
+				expect(result).to.deep.equal(address)
+				done()
+			})
+		})
+	})
+
 	describe("territories", () => {
 		const territory = { territory_id: "123", territory_name: "Delivery area" }
 
