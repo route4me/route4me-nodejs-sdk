@@ -802,7 +802,7 @@ class Routes {
 				|| Object.values(data).some(value => typeof value !== "string")) {
 				return this.r._makeError(new errors.Route4MeValidationError("Custom data must be a dictionary of strings", data), callback)
 			}
-			options.body = { ...data }
+			options.body = JSON.stringify(data)
 		} else {
 			options.omitBody = true
 		}
