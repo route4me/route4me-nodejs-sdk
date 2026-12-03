@@ -251,7 +251,7 @@ class Optimizations {
 		return this.r._makeRequest({
 			method: "GET",
 			path: "/api.v4/hybrid_date_optimization.php",
-			qs: options,
+			qs: Object.assign({}, options),
 			validationContext: "Optimizations.Optimization",
 		}, callback)
 	}
