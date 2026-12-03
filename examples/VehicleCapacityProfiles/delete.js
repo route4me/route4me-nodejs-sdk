@@ -1,6 +1,6 @@
 "use strict"
 
-const run = require("./run")
+const run = require("../run-vehicle-profile")
 
 async function deleteProfile(vehicles, args) {
 	const [id] = args
