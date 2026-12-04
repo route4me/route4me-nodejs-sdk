@@ -93,3 +93,90 @@ inventory/lock, exact package and harness identities, worker and runtime setting
 Predeclare decision thresholds and large-input limits before measuring. This
 workload is one deliverable for #219/#220; measurements, profiling, optimization
 decisions and the remaining workplan acceptance criteria remain outstanding.
+
+## JSON request preparation workload
+
+`json-serialization.js` contributes one workload to
+[#222](https://github.com/route4me/route4me-nodejs-sdk/issues/222). It calls the
+staged SDK's `Routes.update` method with synthetic data, retaining the real
+RequestManager and SuperAgent JSON preparation. Only Node's `https.request` is
+replaced with an in-memory byte sink. The socket guard remains active. Neither
+a provider request nor account credentials are used.
+
+On a separately authorized, network-isolated Linux measurement worker, stage
+the two built SDK packages with matched dependency inventories. From the
+checkout containing this harness, invoke:
+
+```sh
+node build-config/benchmarks/json-serialization.js "$BASELINE_DIR" "$BASELINE_REVISION" "$CANDIDATE_DIR" "$CANDIDATE_REVISION" 20 222 > json-serialization.json
+```
+
+As with the other workloads, this is manual-only. Do not run it locally or in
+hosted regression CI. The command does not provision a worker or authorize
+spending. The existing `build-config/` npm exclusion covers every harness file.
+No SDK serializer, dependency or public interface is changed.
+
+The seeded nested payloads have exact UTF-8 JSON sizes of 1,024, 102,400 and
+10,485,760 bytes (1 KiB, 100 KiB and 10 MiB). They contain Unicode including
+astral characters, quotes/newlines/backslashes, null, false, zero, empty strings,
+empty arrays/objects, numeric-string IDs above the safe-integer limit, large
+finite numbers and an undefined property that JSON omits. Destination records
+fill the payload; a short ASCII padding field fills the remaining bytes. These
+are serialization fixtures, not statements that the API accepts their values.
+
+| Payload | Warm-up operations | Measured repeated operations |
+| --- | ---: | ---: |
+| 1 KiB | 20 | 100 |
+| 100 KiB | 10 | 100 |
+| 10 MiB | 1 | 3 |
+
+Each fresh child also performs one separately recorded first call. These bounds
+limit the largest child to five 10 MiB byte captures; they do not impose a
+process-memory ceiling. Only the latest request is retained, with no capture
+history. Fixed warm-up counts, especially one large call, do not establish JIT
+stability. The child timeout remains 30 seconds. Worker runtime and memory
+limits must be established separately before authorizing execution.
+
+Each operation's CPU/wall interval starts before `Routes.update` and ends after
+the SDK call returns with a complete synchronous byte capture. It includes SDK
+request options, query/header setup, SuperAgent JSON preparation, timer/listener
+setup, UTF-8 conversion and the fake sink's buffer allocation/copying. It is
+**request preparation plus byte capture**, not isolated `JSON.stringify` time,
+socket latency or complete request latency. Body chunks are checked against the
+size limit before capture; a candidate producing different bytes fails instead
+of yielding a successful comparison.
+
+After timing stops, the fake delivers a small JSON response. The callback must
+complete, and an event-loop turn is drained before the next operation. Synthetic
+response delivery/parsing, callbacks, fixture generation, expected JSON,
+assertions and digest calculation are outside the operation intervals. Repeated
+timings sum individual preparation intervals, excluding the gaps used to process
+responses. CPU/wall measurement and sink bookkeeping overhead remain included;
+garbage collection may occur in either timed intervals or untimed gaps.
+
+After each phase the child verifies the method, host, query placement,
+content type, content length, exact body bytes, decoded JSON and caller-owned
+input, including the undefined property. It checks the total native request
+count and denies any TCP/TLS connection. Expected JSON is built outside timing;
+the measured calls always enter through the SDK rather than invoking a
+dependency serializer directly. Captured-body digests must match across each
+baseline/candidate pair.
+
+Raw output records setup/first/warm-up/repeated CPU and elapsed times, actual
+serialized bytes, address count, CPU per byte, bytes per second, memory snapshots
+including Buffer/ArrayBuffer memory where the runtime provides it, peak RSS,
+runtime/heap settings and repetition counts. Snapshot and peak memory include
+the SDK, expected and original fixtures, byte sink, response processing and
+verification; they do not identify serializer-only peak heap, retained memory,
+temporary allocation volume or GC cost. Median/p95 and paired differences use
+the same shared driver as the collection workload. The collection command,
+sampling policy and output fields are preserved. A p95 of per-child batch means
+is not per-request tail latency.
+
+Keep exact package/harness revisions, dependency inventories and worker settings
+with at least five independent raw batches. This addition has received manual
+source review only; the normal hosted SDK regression suite does not execute
+these files. No baseline measurement, runtime verification of the workload or
+speedup is claimed. Query encoding workloads, multipart setup, response parsing,
+allocation/GC profiling and the remaining #219/#222 acceptance criteria remain
+open.
