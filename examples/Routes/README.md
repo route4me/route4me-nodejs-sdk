@@ -31,20 +31,16 @@ The single-route example returns the complete route. The optional `--compressed`
 flag asks for `route_path_output=Points` and `compress_path_points=1` and preserves
 the encoded `path` and `path_to_next` strings in the response.
 
-The resequencing and optimization commands change the selected route. Supply your
-own route and destination IDs and the intended positions; these examples do not
-create a sample route or select destinations for you. Positions start at 1.
-Resequencing requires explicit `DESTINATION_ID:POSITION` pairs and rejects invalid
-numbers, duplicate destination IDs and duplicate positions before sending a request.
-It sends the supplied assignments without requiring them to form a complete route.
+Resequencing, optimizing, reoptimizing and updating all change the selected
+route. For resequencing, pass each destination ID once with its intended
+position, starting at 1. For example, `21:2 34:1` assigns destination 21 to
+position 2 and destination 34 to position 1. Each position must be distinct.
 
-Both criterion-based filenames call `Routes.optimize` and require one of the
-SDK's case-sensitive criteria: `Distance`, `Time`, `TimeWithTraffic`, or
-`NoneOptimize`. Their successful result is the SDK's boolean `true`, not a route
-object. Ordinary reoptimization sends `reoptimize=true`; remaining-stop
-reoptimization also sends `remaining=true`. The latter keeps the existing
-`reoptimizationRemainigStop` method and filename spelling. Resequencing and both
-reoptimization commands return the complete SDK route response. Each command
-waits for completion and reports failures through the shared runner.
+Both criterion-based commands call `Routes.optimize` and return `true` on
+success. Accepted values are `Distance`, `Time`, `TimeWithTraffic` and
+`NoneOptimize`. Capitalization matters.
 
-The update command changes the route you specify. Pass a JSON object containing only the route parameters you want to change.
+Resequencing and both reoptimization commands return the route response.
+The remaining-stops command sends both `reoptimize=true` and `remaining=true`.
+To rename or otherwise update a route, pass a JSON object containing only the
+route parameters you want to change.
