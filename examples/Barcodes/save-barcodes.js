@@ -1,50 +1,27 @@
 "use strict"
 
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const run = require("../run-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-        
-		const data = {
-			barcodes: [{
-				barcode: "some barcode",
-				lat: 1,
-				lng: 2,
-				timestamp_date: 3,
-				timestamp_utc: 4,
-				scanned_at: "2022-03-17 00:01:02",
-				scan_type: "QR-code"
-			}, { 
-				barcode: "ye some barcode",
-				lat: 5,
-				lng: 6,
-				timestamp_date: 7,
-				timestamp_utc: 8,
-				scanned_at: "2022-03-18 01:02:03",
-				scan_type: "QR-code"
-			}],
-			route_destination_id: 1,
-			route_id: "C50594BD37618FA8B28EE6A86FEFD9D1"
-		};
+// Usage: node examples/Barcodes/save-barcodes.js ROUTE_ID DESTINATION_ID BARCODES_JSON
+// Save the supplied barcode records to the selected route destination.
+async function saveBarcodes(client, [routeId, destinationId, barcodesJson, ...extra]) {
+	if (extra.length) throw new RangeError("Supply the route ID, destination ID and one JSON array of barcodes.")
+	if (typeof routeId !== "string" || !routeId.trim()) throw new RangeError("Supply a route ID.")
+	const destination = Number(destinationId)
+	if (typeof destinationId !== "string" || !/^\d+$/.test(destinationId) || !Number.isSafeInteger(destination) || destination < 1) {
+		throw new RangeError("Supply a positive integer destination ID.")
+	}
+	let barcodes
+	try {
+		barcodes = JSON.parse(barcodesJson)
+	} catch (error) {
+		throw new RangeError("Supply a JSON array of barcode objects.")
+	}
+	if (!Array.isArray(barcodes) || barcodes.some(barcode => !barcode || typeof barcode !== "object" || Array.isArray(barcode))) {
+		throw new RangeError("Supply a JSON array of barcode objects.")
+	}
+	return client.AddressBarcodes.save({ route_id: routeId.trim(), route_destination_id: destination, barcodes })
+}
 
-		route4me.AddressBarcodes.save(data, (err, res) => {
-			debug("error  ", err)
-			debug("result ", res)
-			expect(err).is.null
-			expect(res).exist
-			console.log(res)
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(saveBarcodes)
+module.exports = saveBarcodes
