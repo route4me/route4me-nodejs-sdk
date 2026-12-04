@@ -244,3 +244,61 @@ measurements. Long-lived churn, order fixtures, allocation-site/rate profiling,
 post-GC retention, event-loop delay and the remaining #219/#221 acceptance
 criteria remain open. Keep instrumented evidence separate from uninstrumented
 timings and collect at least five independent batches before drawing conclusions.
+
+## Debug disabled/enabled comparison
+
+`debug-collections.js` adds one focused
+[#224](https://github.com/route4me/route4me-nodejs-sdk/issues/224) case using the
+existing route-resequencing workload, fixtures and paired driver. The actual SDK
+`Routes.resequence` method constructs its debug message before calling the
+`route4me` debug namespace. Both modes retain the real conditional/debug path;
+neither replaces that SDK call with a dependency-only microbenchmark.
+
+On a separately authorized, network-isolated Linux measurement worker, with the
+staged packages and evidence requirements described above, run manually:
+
+```sh
+node build-config/benchmarks/debug-collections.js "$BASELINE_DIR" "$BASELINE_REVISION" "$CANDIDATE_DIR" "$CANDIDATE_REVISION" 20 220 > collection-debug.json
+```
+
+The two scenarios are `route-resequence-debug-off` and
+`route-resequence-debug-on`, each at 1/100/10,000 records with the existing
+per-size warm-up and repetition policy. Each scenario gets separate fresh
+baseline/candidate children. The shared summaries compare staged versions
+within each mode; the raw observations also let readers examine the two modes
+for the same version. They do not automatically calculate a paired on-minus-off
+effect or establish that any difference exceeds noise.
+
+After SDK construction and fixture setup, the harness resolves `debug` from the
+staged package and explicitly disables all namespaces or enables exactly
+`route4me`. The SDK and the dependency's formatting backend remain intact.
+Final writes to `process.stderr.write` are counted in memory and discarded;
+the namespace configuration and writer are restored afterward, including on
+workload failure. The sink retains counters only, with no log history or text
+in the result. It checks the known resequencing message and the absence of the
+synthetic account key. This narrow check does not establish SDK-wide redaction.
+
+CPU/wall intervals still measure the SDK's address mapping and request capture.
+Disabled mode includes message construction and the disabled-debug check. Enabled
+mode additionally includes the real debug formatter and the sink's byte counting,
+message/key checks and callback bookkeeping. It excludes terminal/file writes,
+backpressure and any logging service. This is a bounded in-memory comparison,
+not a measurement of production log I/O or the separate `ILogger` interface.
+The current message formats the body object as a short string; larger record
+counts increase mapping work, not the amount of payload text in that message.
+
+Each mode checks the same exact prepared request and unchanged caller data.
+Disabled mode must emit no writes; enabled mode must emit the expected one
+resequencing message per operation. Output adds the debug dependency version,
+mode, write count, total emitted bytes and largest write size. Byte totals cover
+first, warm-up and repeated calls, including the dependency's prefixes/timestamps.
+Timing summaries remain per-child batch means, not per-request tail percentiles.
+Other collection/JSON/GC commands retain their command and output formats.
+
+This opt-in workload is npm-excluded and must not run locally or in hosted
+regression CI. Separate execution authorization is required; no worker or spend
+is authorized by this command. Source review and ordinary SDK regression checks
+do not establish workload runtime correctness, a measured baseline or a speedup.
+Validation/context dispatch, valid/invalid requests, absent optional arguments,
+error contracts, long-string formatting, allocation profiling and event-loop
+delay remain open in #219/#224. No runtime optimization is proposed.
