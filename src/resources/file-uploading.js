@@ -3,7 +3,7 @@
 const errors = require("../errors")
 
 /**
- * Upload CSV/XLS files, preview them, and start geocoding an uploaded file.
+ * Upload files to team storage or upload, preview and geocode CSV/XLS files.
  *
  * @category FileUploading
  */
@@ -40,6 +40,49 @@ class FileUploading {
 				file,
 				filename: opt.fileName || (hasFileName ? undefined : "attachment"),
 			}],
+			validationContext: null,
+		}, cb)
+	}
+
+	/**
+	 * Upload a binary file to V5 team storage using bearer authentication.
+	 * Preserves the decoded JSON response (a string in the published contract;
+	 * historical examples also return a metadata object).
+	 *
+	 * @param {string|Buffer|Blob|ReadableStream} file - File path, buffer, browser file or stream
+	 * @param {Object} [options] - Upload options
+	 * @param {string} [options.fileName] - Filename override; unnamed files default to attachment
+	 * @param {string} [options.tags] - Tags text, sent unchanged; null omits this part
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	uploadTeamFile(file, options, callback) {
+		const cb = "function" === typeof options ? options : callback
+		const opt = "function" === typeof options || null == options ? {} : options
+		const isPath = "string" === typeof file && !!file.trim()
+		const isBuffer = "undefined" !== typeof Buffer && Buffer.isBuffer(file)
+		const isBlob = "undefined" !== typeof Blob && file instanceof Blob
+		const isStream = file && "function" === typeof file.pipe
+		if (!isPath && !isBuffer && !isBlob && !isStream) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"A file path, buffer, Blob or readable stream is required", file), cb)
+		}
+		if ("object" !== typeof opt || Array.isArray(opt)
+			|| (null != opt.tags && "string" !== typeof opt.tags)
+			|| (undefined !== opt.fileName && ("string" !== typeof opt.fileName || !opt.fileName.trim()
+				|| /[\x00-\x1f\x7f"]/.test(opt.fileName)))) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"Upload options must contain a tags string and a valid filename when provided", options), cb)
+		}
+		const form = {}
+		if (null != opt.tags) form.tags = opt.tags
+		const hasFileName = isPath || file.name || file.path
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/team/files",
+			bearerAuth: true,
+			form,
+			attachments: [{ name: "upload_file", file,
+				filename: opt.fileName || (hasFileName ? undefined : "attachment") }],
 			validationContext: null,
 		}, cb)
 	}
