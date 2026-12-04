@@ -19,6 +19,7 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 | Run the same criterion-based optimization through the legacy filename | `node examples/Routes/resequence-reoptimize-route.js ROUTE_ID Distance` |
 | Reoptimize a route | `node examples/Routes/route-reoptimization.js ROUTE_ID` |
 | Reoptimize the remaining stops | `node examples/Routes/route-reoptimization-remainig-stop.js ROUTE_ID` |
+| Rename a route | `node examples/Routes/update-a-route.js ROUTE_ID '{"route_name":"Afternoon deliveries"}'` |
 | Delete the routes you specify | `node examples/Routes/remove-routes.js ROUTE_ID [ANOTHER_ROUTE_ID ...]` |
 
 The list example uses the V4 route list endpoint. The delete example removes the listed routes from your account.
@@ -45,3 +46,5 @@ reoptimization also sends `remaining=true`. The latter keeps the existing
 `reoptimizationRemainigStop` method and filename spelling. Resequencing and both
 reoptimization commands return the complete SDK route response. Each command
 waits for completion and reports failures through the shared runner.
+
+The update command changes the route you specify. Pass a JSON object containing only the route parameters you want to change.

@@ -8,6 +8,7 @@ const Route4Me = require("../..")
 const getRoute = require("../../examples/Routes/get-a-route")
 const getRoutesFromDateRange = require("../../examples/Routes/get-routes-from-date-range")
 const searchRoutes = require("../../examples/Routes/search-routes-for-text")
+const updateRoute = require("../../examples/Routes/update-a-route")
 const destination = require("../../examples/Routes/get-destination")
 const notes = require("../../examples/Routes/get-destination-notes")
 const tracking = require("../../examples/Tracking/get-route-tracking-data")
@@ -121,6 +122,43 @@ describe("Route and destination examples", () => {
 			const client = { Routes: { list: reject, search: reject } }
 			await assert.rejects(getRoutesFromDateRange(client, ["2024-01-01", "2024-01-31"]), err => err === failure)
 			await assert.rejects(searchRoutes(client, ["Main"]), err => err === failure)
+		})
+	})
+
+	describe("updating route parameters", () => {
+		afterEach(() => saMock.clearRoutes())
+
+		it("renames the route with only the supplied parameters and returns the route", async () => {
+			const client = new Route4Me("offline-route-example-key", { promise: true })
+			const route = { route_id: "my-route", parameters: { route_name: "Afternoon deliveries" } }
+			let captured
+			saMock.put("*", req => {
+				captured = req
+				captured.method = "PUT"
+				return { body: route }
+			})
+			assert.deepStrictEqual(await updateRoute(client, ["my-route", JSON.stringify(route.parameters)]), route)
+			helper.expectRequest(captured, "PUT", client.baseUrl() + "/api.v4/route.php",
+				{ route_id: "my-route" }, { parameters: route.parameters })
+		})
+
+		it("passes all explicitly supplied parameters through and propagates update failures", async () => {
+			const failure = new Error("The route update failed")
+			const parameters = { route_name: "Afternoon deliveries", optimize: "Distance", route_max_duration: "82400" }
+			const client = { Routes: { update: async (id, body) => {
+				assert.strictEqual(id, "my-route")
+				assert.deepStrictEqual(body, { parameters })
+				throw failure
+			} } }
+			await assert.rejects(updateRoute(client, ["my-route", JSON.stringify(parameters)]), err => err === failure)
+		})
+
+		it("rejects missing IDs and invalid parameter objects before an update", async () => {
+			const client = {}
+			for (const args of [[], ["", "{}"], ["my-route"], ["my-route", "{"], ["my-route", "null"],
+				["my-route", "[]"], ["my-route", "{}"], ["my-route", '{"route_name":"Name"}', "extra"]]) {
+				await assert.rejects(updateRoute(client, args), RangeError)
+			}
 		})
 	})
 
