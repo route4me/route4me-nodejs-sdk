@@ -1,47 +1,26 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
+const { run, requireRouteId } = require("./route-example")
 
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
-const chai = require("chai")
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const addresses = [
-			{
-				"address": "Cabo Rojo, Cabo Rojo 00623, Puerto Rico",
-				"alias": "",
-				"lat": 18.086627,
-				"lng": -67.145735,
-				"curbside_lat": 18.086627,
-				"curbside_lng": -67.145735,
-				"contact_id": null,
-				"sequence_no": 14,
-				"is_departed": false,
-				"is_visited": false
-			}
-		]
-		const options = {
-			optimalPosition: true,
-		}
+// Changes the selected route. Usage: ROUTE_ID ADDRESSES_JSON [--optimal-position=false]
+// The SDK chooses optimal positions by default; the flag explicitly disables that option.
+async function linkAddresses(client, [routeId, addressesJson, option, ...extra]) {
+	const id = requireRouteId(routeId)
+	if (extra.length || (option !== undefined && option !== "--optimal-position=false")) {
+		throw new RangeError("Usage: ROUTE_ID ADDRESSES_JSON [--optimal-position=false]")
+	}
+	let addresses
+	try { addresses = JSON.parse(addressesJson) } catch (error) {
+		throw new RangeError("Supply the addresses as a JSON array of objects.")
+	}
+	if (!Array.isArray(addresses) || addresses.some(address => !address || typeof address !== "object" || Array.isArray(address))) {
+		throw new RangeError("Supply the addresses as a JSON array of objects.")
+	}
+	if (option === "--optimal-position=false") {
+		return client.Routes.linkAddress(id, addresses, { optimalPosition: false })
+	}
+	return client.Routes.linkAddress(id, addresses)
+}
 
-		route4me.Routes.linkAddress("5C15E83A4BE005BCD1537955D28D51D7", addresses, options, (err, routes) => {
-			debug("error  ", err)
-			debug("result ", routes)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(routes).exist
-			
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(linkAddresses)
+module.exports = linkAddresses

@@ -9,6 +9,8 @@ const getRoute = require("../../examples/Routes/get-a-route")
 const getRoutesFromDateRange = require("../../examples/Routes/get-routes-from-date-range")
 const searchRoutes = require("../../examples/Routes/search-routes-for-text")
 const updateRoute = require("../../examples/Routes/update-a-route")
+const updateDestination = require("../../examples/Routes/update-route-destination")
+const updateDestinationCustomFields = require("../../examples/Routes/update-route-custom-data")
 const destination = require("../../examples/Routes/get-destination")
 const notes = require("../../examples/Routes/get-destination-notes")
 const tracking = require("../../examples/Tracking/get-route-tracking-data")
@@ -160,6 +162,48 @@ describe("Route and destination examples", () => {
 				await assert.rejects(updateRoute(client, args), RangeError)
 			}
 		})
+	})
+
+	describe("updating a route destination", () => {
+		const id = "my-route"
+		const destinationId = "42"
+		const fields = { gate_code: "0012" }
+		const attributes = { alias: "Rear gate", is_departed: false, custom_fields: fields }
+		const updatedAddress = { route_destination_id: 42, alias: "Rear gate", is_departed: false, custom_fields: fields }
+		const examples = [
+			{ example: updateDestination, input: attributes, body: attributes },
+			{ example: updateDestinationCustomFields, input: fields, body: { custom_fields: fields } },
+		]
+		afterEach(() => saMock.clearRoutes())
+
+		for (const { example, input, body } of examples) {
+			it(example.name + " targets the address and returns the updated destination", async () => {
+				const client = new Route4Me("offline-route-example-key", { promise: true })
+				let captured
+				saMock.put("*", req => {
+					captured = req
+					captured.method = "PUT"
+					return { body: updatedAddress }
+				})
+				assert.deepStrictEqual(await example(client, [id, destinationId, JSON.stringify(input)]), updatedAddress)
+				helper.expectRequest(captured, "PUT", client.baseUrl() + "/api.v4/address.php",
+					{ route_id: id, route_destination_id: destinationId }, body)
+			})
+
+			it(example.name + " propagates a failed update", async () => {
+				const failure = new Error("Updating the destination failed")
+				const client = { Addresses: { updateCustomData: async () => { throw failure } } }
+				await assert.rejects(example(client, [id, destinationId, JSON.stringify(input)]), err => err === failure)
+			})
+
+			it(example.name + " rejects invalid identifiers and input before the request", async () => {
+				for (const args of [["", destinationId, "{}"], [id, "not-a-destination", '{"a":1}'],
+					[id, destinationId], [id, destinationId, "{"], [id, destinationId, "[]"],
+					[id, destinationId, "{}"], [id, destinationId, '{"a":1}', "extra"]]) {
+					await assert.rejects(example({}, args), RangeError)
+				}
+			})
+		}
 	})
 
 	const tests = [

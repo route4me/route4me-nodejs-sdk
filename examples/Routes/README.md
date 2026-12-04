@@ -19,6 +19,14 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 | Run the same criterion-based optimization through the legacy filename | `node examples/Routes/resequence-reoptimize-route.js ROUTE_ID Distance` |
 | Reoptimize a route | `node examples/Routes/route-reoptimization.js ROUTE_ID` |
 | Reoptimize the remaining stops | `node examples/Routes/route-reoptimization-remainig-stop.js ROUTE_ID` |
+| Duplicate a route | `node examples/Routes/duplicate-route.js ROUTE_ID` |
+| Merge routes | `node examples/Routes/merge-route.js ROUTE_ID ANOTHER_ROUTE_ID [MORE_ROUTE_IDS ...]` |
+| Share a route by email | `node examples/Routes/share-routes.js ROUTE_ID RECIPIENT_EMAIL` |
+| Add destinations to a route | `node examples/Routes/link-addresses.js ROUTE_ID '[{"address":"100 Main St","lat":38.9,"lng":-77.0}]'` |
+| Remove a destination from a route | `node examples/Routes/unlink-addresses.js ROUTE_ID DESTINATION_ID` |
+| Move a destination to a target route | `node examples/Routes/pull-addresses.js TARGET_ROUTE_ID DESTINATION_ID [AFTER_DESTINATION_ID]` |
+| Update destination attributes | `node examples/Routes/update-route-destination.js ROUTE_ID DESTINATION_ID '{"alias":"Rear gate","is_departed":false}'` |
+| Update custom fields on one destination | `node examples/Routes/update-route-custom-data.js ROUTE_ID DESTINATION_ID '{"gate_code":"0012"}'` |
 | Rename a route | `node examples/Routes/update-a-route.js ROUTE_ID '{"route_name":"Afternoon deliveries"}'` |
 | Delete the routes you specify | `node examples/Routes/remove-routes.js ROUTE_ID [ANOTHER_ROUTE_ID ...]` |
 
@@ -44,3 +52,16 @@ Resequencing and both reoptimization commands return the route response.
 The remaining-stops command sends both `reoptimize=true` and `remaining=true`.
 To rename or otherwise update a route, pass a JSON object containing only the
 route parameters you want to change.
+
+Duplicating or merging returns the server's optimization ID. Sharing sends an
+email to the recipient you supply and returns `true` on success.
+
+The add-destinations command accepts an array of addresses and returns the
+updated route. By default the SDK requests optimal placement. Append
+`--optimal-position=false` to turn it off. Removing and moving destinations
+return `true` on success. To place a moved destination after a particular stop
+on the target route, supply that stop's destination ID as the last argument.
+
+Both destination update commands return the updated address. The historical
+`update-route-custom-data.js` filename refers to the custom fields of one
+destination. Pass the field dictionary directly, as in the table above.
