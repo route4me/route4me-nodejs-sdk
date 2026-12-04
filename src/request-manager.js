@@ -167,6 +167,8 @@ class RequestManager {
 	 * @param {object} [options.body]       Body
 	 * @param {boolean} [options.bearerAuth=false] Send the API key as a bearer header
 	 * instead of a query parameter
+	 * @param {boolean} [options.omitAuth=false] Omit the API key for a public endpoint
+	 * @param {boolean} [options.omitBody=false] Skip JSON body serialization
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
 	 * * `string` is threated as the name of JSON Schema
@@ -184,7 +186,8 @@ class RequestManager {
 	 * @param {module:route4me-node~RequestCallback}    [callback]
 	 */
 	_makeRequest(options, callback) {
-		const qs = true === options.bearerAuth ? Object.assign({}, options.qs) : options.qs || {}
+		const qs = true === options.bearerAuth || true === options.omitAuth
+			? Object.assign({}, options.qs) : options.qs || {}
 		const body = options.body || null
 		const form = options.form || null
 		const timeouts = {
@@ -209,7 +212,7 @@ class RequestManager {
 			apiUrl = (options["v5"] ? `${this._baseUrl5}${options.path}` : `${this._baseUrl}${options.path}`)
 		}
 
-		if (true === options.bearerAuth) {
+		if (true === options.bearerAuth || true === options.omitAuth) {
 			delete qs["api_key"]
 		} else {
 			qs["api_key"] = this._apiKey
@@ -255,7 +258,7 @@ class RequestManager {
 			.accept("application/json")
 			.query(options.indices ? qstr.stringify(qs, { arrayFormat: "indices" }) : qs)
 
-		if (true === options.bearerAuth) {
+		if (true === options.bearerAuth && true !== options.omitAuth) {
 			req.set("Authorization", `Bearer ${this._apiKey}`)
 		}
 
@@ -264,7 +267,7 @@ class RequestManager {
 				.field(form)
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))
