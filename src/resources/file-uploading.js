@@ -3,7 +3,7 @@
 const errors = require("../errors")
 
 /**
-	 * Upload files to team storage or upload, preview and geocode CSV/XLS files.
+ * Upload files to team storage or upload, preview and geocode CSV/XLS files.
  *
  * @category FileUploading
  */
