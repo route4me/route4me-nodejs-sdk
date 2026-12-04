@@ -4,6 +4,7 @@ const request = require("superagent")
 const saMock = require("superagent-mocker")(request)
 const helper = require("../helper")
 const route4me = require("../../dist")
+const { getOwnerPreferredUnit } = require("../../examples/Account/account")
 
 const testApiKey = "11111111111111111111111111111111"
 
@@ -108,5 +109,63 @@ describe(helper.toSuiteName(__filename), () => {
 		const result = await promiseClient.Account.registerForWebinar(webinar)
 		expect(result).to.deep.equal(response)
 		helper.expectRequest(req, "POST", client.baseUrl() + "/actions/webinar_register.php", {}, webinar)
+	})
+
+	it("reads the root owner's units when the signed-in member has a different preference", async () => {
+		saMock.clearRoutes()
+		const requests = []
+		saMock.get("*", r => {
+			requests.push(r)
+			if (requests.length === 1) {
+				return { body: { member_id: 23, root_member_id: 17, preferred_units: "mi" } }
+			}
+			return { body: { member_id: 17, preferred_units: "km" } }
+		})
+		const promiseClient = new route4me.Route4Me(testApiKey, { promise: true })
+		expect(await getOwnerPreferredUnit(promiseClient)).to.equal("km")
+		expect(requests).to.have.length(2)
+		expect(requests[0].url).to.equal(promiseClient.baseUrl5() + "/api/v5.0/profile-api")
+		expect(requests[0].headers.authorization).to.equal("Bearer " + testApiKey)
+		expect(requests[1].url).to.equal(promiseClient.baseUrl() + "/api.v4/user.php")
+		expect(String(requests[1].query.member_id)).to.equal("17")
+	})
+
+	it("stops after the profile lookup if a root member ID is unavailable", async () => {
+		const client = {
+			Account: { getProfile: async () => ({ member_id: 23, preferred_units: "mi" }) },
+			Members: { get() { throw new Error("Unexpected member request") } },
+		}
+		let error
+		try { await getOwnerPreferredUnit(client) } catch (err) { error = err }
+		expect(error).to.be.an.instanceof(Error)
+		expect(error.message).to.equal("The profile has no valid root member ID")
+	})
+
+	it("preserves a decimal owner ID and propagates failure to read the owner", async () => {
+		const id = "9007199254740993"
+		const denied = new Error("Owner lookup denied")
+		const client = {
+			Account: { getProfile: async () => ({ root_member_id: id, preferred_units: "mi" }) },
+			Members: {
+				async get(value) {
+					expect(value).to.equal(id)
+					throw denied
+				},
+			},
+		}
+		let error
+		try { await getOwnerPreferredUnit(client) } catch (err) { error = err }
+		expect(error).to.equal(denied)
+	})
+
+	it("reports a missing owner preference without substituting the sub-user's units", async () => {
+		const client = {
+			Account: { getProfile: async () => ({ root_member_id: 17, preferred_units: "mi" }) },
+			Members: { get: async () => ({ member_id: 17 }) },
+		}
+		let error
+		try { await getOwnerPreferredUnit(client) } catch (err) { error = err }
+		expect(error).to.be.an.instanceof(Error)
+		expect(error.message).to.equal("The account owner has no preferred unit")
 	})
 })

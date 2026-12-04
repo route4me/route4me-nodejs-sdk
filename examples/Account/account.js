@@ -6,19 +6,37 @@ const Route4Me = require("../../src").Route4Me
 // node examples/Account/account.js capabilities
 // node examples/Account/account.js users
 // node examples/Account/account.js profile
+// node examples/Account/account.js owner-unit
 // For license and webinar, set ROUTE4ME_REQUEST_JSON to the documented payload.
 // Payloads can contain session or purchase credentials; keep them out of arguments and logs.
+async function getOwnerPreferredUnit(client) {
+	const profile = await client.Account.getProfile()
+	const ownerId = profile && profile.root_member_id
+	if (!(Number.isSafeInteger(ownerId) && ownerId > 0)
+		&& !(typeof ownerId === "string" && /^[1-9]\d*$/.test(ownerId))) {
+		throw new Error("The profile has no valid root member ID")
+	}
+	const owner = await client.Members.get(ownerId)
+	if (!owner || typeof owner.preferred_units !== "string" || !owner.preferred_units.trim()) {
+		throw new Error("The account owner has no preferred unit")
+	}
+	return owner.preferred_units
+}
+
 async function main() {
 	const operation = process.argv[2]
-	if (!["capabilities", "users", "profile", "license", "webinar"].includes(operation)) {
-		throw new Error("Choose capabilities, users, profile, license or webinar")
+	if (!["capabilities", "users", "profile", "owner-unit", "license", "webinar"].includes(operation)) {
+		throw new Error("Choose capabilities, users, profile, owner-unit, license or webinar")
 	}
 	const apiKey = process.env.ROUTE4ME_API_KEY
 	if (!apiKey) {
 		throw new Error("Set ROUTE4ME_API_KEY before running this example")
 	}
-	const resource = new Route4Me(apiKey, { promise: true }).Account
-	if ("profile" === operation) {
+	const client = new Route4Me(apiKey, { promise: true })
+	const resource = client.Account
+	if ("owner-unit" === operation) {
+		console.log(await getOwnerPreferredUnit(client))
+	} else if ("profile" === operation) {
 		const profile = await resource.getProfile()
 		console.log(JSON.stringify({ member_id: profile.member_id,
 			root_member_id: profile.root_member_id, preferred_units: profile.preferred_units }, null, 2))
@@ -51,3 +69,5 @@ if (require.main === module) {
 		process.exitCode = 1
 	})
 }
+
+module.exports = { getOwnerPreferredUnit }
