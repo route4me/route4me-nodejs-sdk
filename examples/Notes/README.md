@@ -11,10 +11,10 @@ node examples/Notes/add-route-notes.js ROUTE_ID DESTINATION_ID "NOTE TEXT" DEVIC
 Supply your route and destination IDs, device type and actual device coordinates.
 Quote note text and paths containing spaces. Latitude must be between -90 and 90,
 and longitude between -180 and 180. The destination ID must be a positive safe
-integer. The command uses the SDK's default note type, `dropoff`.
+integer. The command uses the historical example's activity type, `web`.
 
 Omit `FILE_PATH` for a text-only note. When supplied, the path is passed to
-`Notes.create` as `file`; the SDK sends the text and file together and retains the
+`Notes.create` as `file`. The SDK sends the text and file together and retains the
 file's name. No file is selected automatically.
 
 The command waits for completion and prints the full response body as JSON.

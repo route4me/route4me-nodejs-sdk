@@ -30,6 +30,7 @@ async function addRouteNote(client, [routeId, destinationId, note, deviceType, l
 		deviceType: requireText(deviceType, "the device type").trim(),
 		deviceLatitude: coordinate(latitude, 90, "latitude"),
 		deviceLongitude: coordinate(longitude, 180, "longitude"),
+		type: "web",
 	}
 	if (file !== undefined) data.file = requireText(file, "an attachment path")
 	return client.Notes.create(data)

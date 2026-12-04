@@ -7,7 +7,7 @@ describe("Standalone route note example", () => {
 	const args = [" synthetic-route ", "17", " Delivery receipt & details ", "android_phone", "0", "-73.5"]
 	const expected = {
 		routeId: "synthetic-route", addressId: 17, note: " Delivery receipt & details ",
-		deviceType: "android_phone", deviceLatitude: 0, deviceLongitude: -73.5,
+		deviceType: "android_phone", deviceLatitude: 0, deviceLongitude: -73.5, type: "web",
 	}
 	const response = { status: true, note: { note_id: 42, custom_data: { code: "0001", missing: null } } }
 
