@@ -134,6 +134,32 @@ describe("AddressBook.createForMember wire requests", () => {
 		expect(outgoing).to.have.length(0)
 	})
 
+	it("preserves own prototype-named fields without changing root ownership", async () => {
+		const nested = Object.freeze({ toJSON: () => ({ member_id: 99 }) })
+		const input = Object.create(null)
+		input.address_1 = "Synthetic location"
+		input.cached_lat = 0
+		input.cached_lng = 0
+		input.__proto__ = nested
+		Object.freeze(input)
+		await client.AddressBook.createForMember(17, input)
+		const expected = JSON.parse('{"address_1":"Synthetic location","cached_lat":0,"cached_lng":0,"__proto__":{"member_id":99},"member_id":17}')
+		expectWire(17, expected)
+		expect(Object.getPrototypeOf(input)).to.equal(null)
+		expect(input.__proto__).to.equal(nested)
+		expect(input).not.to.have.property("member_id")
+	})
+
+	it("delivers contact serialization failures without sending a request", async () => {
+		const input = { address_1: "Synthetic location" }
+		input.circular = input
+		Object.freeze(input)
+		await client.AddressBook.createForMember(17, input).then(() => { throw new Error("Expected rejection") },
+			error => expect(error).to.be.instanceOf(Route4MeValidationError))
+		expect(outgoing).to.have.length(0)
+		expect(input.circular).to.equal(input)
+	})
+
 	it("delivers validation errors asynchronously to callbacks", done => {
 		let returned = false
 		new Route4Me(apiKey).AddressBook.createForMember(18, contact, error => {

@@ -72,11 +72,18 @@ class AddressBook {
 			&& data.member_id !== undefined && data.member_id !== memberId) {
 			return this.r._makeError(new errors.Route4MeValidationError("data.member_id must match memberId"), callback)
 		}
+		let body
+		try {
+			// Preserve own JSON keys without invoking object prototype setters in copies.
+			body = JSON.stringify(Object.assign(Object.create(null), data, { member_id: memberId }))
+		} catch (error) {
+			return this.r._makeError(new errors.Route4MeValidationError("data must contain JSON-serializable contact fields"), callback)
+		}
 		return this.r._makeRequest({
 			method: "POST",
 			path: "/api.v4/address_book.php",
 			qs: { member_id: memberId },
-			body: Object.assign({}, data, { member_id: memberId }),
+			body,
 			validationContext: "AddressBook.AddressBook",
 		}, callback)
 	}

@@ -12,7 +12,9 @@ its acceptance and meaning are determined by the service. Unsafe numbers,
 fractions and strings are rejected rather than rounded. The contact must be a
 plain object without a custom `toJSON` function. If its own `member_id` is
 defined, it must be the same numeric ID. Caller objects are not changed; the
-method copies the contact before adding the owner field.
+method copies and JSON-encodes the contact before sending it. Fields must be
+JSON-serializable; serialization failures are delivered through the same
+callback or promise error interface.
 
 The existing `AddressBook.create(data, callback?)` still sends its original JSON
 body with no member query selector. V5 `AddressBookV5.addAddress` also retains
