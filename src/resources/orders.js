@@ -390,6 +390,25 @@ class Orders {
 	}
 
 	/**
+	 * List custom field definitions through the root V5 custom-field endpoint.
+	 * The documented GET takes no selectors and returns the full JSON response.
+	 * This is distinct from V4 custom fields and the orders-platform resource.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listCustomFieldsV5(callback) {
+		if (callback != null && typeof callback !== "function") {
+			return this.r._makeError(new errors.Route4MeValidationError("listCustomFieldsV5 accepts only an optional callback"))
+		}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/order-custom-user-fields",
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Create an OrderCustomFields
 	 *
 	 * @example <caption>Sample input</caption>
