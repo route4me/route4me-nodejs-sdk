@@ -6,6 +6,8 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 | --- | --- |
 | Get the complete route response | `node examples/Routes/get-a-route.js ROUTE_ID` |
 | Get the complete route with compressed path points | `node examples/Routes/get-a-route.js ROUTE_ID --compressed` |
+| List the first ten routes in a date range | `node examples/Routes/get-routes-from-date-range.js 2024-06-01 2024-06-30` |
+| Search routes for a phrase | `node examples/Routes/search-routes-for-text.js "Depot & Main"` |
 | List the first ten route IDs | `node examples/Routes/list-routes.js` |
 | Get an address belonging to a route | `node examples/Routes/get-destination.js ROUTE_ID DESTINATION_ID` |
 | Get the address notes | `node examples/Routes/get-destination-notes.js ROUTE_ID DESTINATION_ID` |
@@ -16,16 +18,9 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 
 The list example uses the V4 route list endpoint. The delete example removes the listed routes from your account.
 
-`get-a-route.js` waits for the request to finish and prints the full route as JSON.
-The ordinary command uses `Routes.get(routeId)` with its default options.
-`--compressed` sets both `includeRoutePath` and `compressPathPoints`, sending
-`route_path_output=Points` and `compress_path_points=1` to the same V4 GET endpoint.
-Both modes preserve the full response, including any encoded `path` or
-`path_to_next` strings; the example does not decode or reshape path data.
-The flag follows the route ID. Unknown flags and extra arguments are rejected.
+The date-range example accepts two calendar dates in `YYYY-MM-DD` format and
+returns up to ten routes. Quote a multiword search phrase to pass it as one argument.
 
-Importing the file returns its async operation without running a request. Supply
-a client configured with `{ promise: true }` and an argument array, for example
-`await getRoute(client, [routeId, "--compressed"])`. The command-line runner reads
-`ROUTE4ME_API_KEY`, reports failures and sets a nonzero exit status. Run the mocked
-regressions through the normal test suite; this example is not a Mocha test.
+The single-route example returns the complete route. The optional `--compressed`
+flag asks for `route_path_output=Points` and `compress_path_points=1` and preserves
+the encoded `path` and `path_to_next` strings in the response.

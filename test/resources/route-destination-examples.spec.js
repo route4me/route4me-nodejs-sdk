@@ -6,6 +6,8 @@ const saMock = require("superagent-mocker")(request)
 const helper = require("../helper")
 const Route4Me = require("../..")
 const getRoute = require("../../examples/Routes/get-a-route")
+const getRoutesFromDateRange = require("../../examples/Routes/get-routes-from-date-range")
+const searchRoutes = require("../../examples/Routes/search-routes-for-text")
 const destination = require("../../examples/Routes/get-destination")
 const notes = require("../../examples/Routes/get-destination-notes")
 const tracking = require("../../examples/Tracking/get-route-tracking-data")
@@ -71,6 +73,54 @@ describe("Route and destination examples", () => {
 				["synthetic-route", "--compressed", "extra"]]) {
 				await assert.rejects(getRoute(client, args), RangeError)
 			}
+		})
+	})
+
+	describe("route date and text filters", () => {
+		const cases = [
+			{
+				name: "sends both date bounds, including a leap day",
+				example: getRoutesFromDateRange, args: ["2024-02-29", "2024-03-01"],
+				query: { start_date: "2024-02-29", end_date: "2024-03-01", offset: "0", limit: "10" },
+			},
+			{
+				name: "sends the complete search phrase",
+				example: searchRoutes, args: ["Depot & Main"], query: { query: "Depot & Main" },
+			},
+		]
+		afterEach(() => saMock.clearRoutes())
+		for (const { name, example, args, query } of cases) {
+			it(name, async () => {
+				const client = new Route4Me("offline-route-example-key", { promise: true })
+				const routes = [{ route_id: "0001", other_field: false }]
+				let captured
+				saMock.get("*", req => {
+					captured = req
+					captured.method = "GET"
+					return { body: routes }
+				})
+				assert.deepStrictEqual(await example(client, args), routes)
+				helper.expectRequest(captured, "GET", client.baseUrl() + "/api.v4/route.php", query, null)
+			})
+		}
+
+		it("rejects invalid dates and search arguments before sending a request", async () => {
+			const client = {}
+			for (const args of [[], ["2024-01-01"], ["2023-02-29", "2023-03-01"],
+				["2024-02-01", "2024-01-31"], ["2024-01-01", "2024-01-02", "extra"]]) {
+				await assert.rejects(getRoutesFromDateRange(client, args), RangeError)
+			}
+			for (const args of [[], ["  "], ["two", "words"]]) {
+				await assert.rejects(searchRoutes(client, args), RangeError)
+			}
+		})
+
+		it("propagates failures from both filtered reads", async () => {
+			const failure = new Error("Reading the routes failed")
+			const reject = async () => { throw failure }
+			const client = { Routes: { list: reject, search: reject } }
+			await assert.rejects(getRoutesFromDateRange(client, ["2024-01-01", "2024-01-31"]), err => err === failure)
+			await assert.rejects(searchRoutes(client, ["Main"]), err => err === failure)
 		})
 	})
 
