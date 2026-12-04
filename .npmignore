@@ -48,6 +48,7 @@ appveyor.yml
 
 .github/
 test/
+/test-node/
 CONTRIBUTING.md
 CHANGELOG.md
 README.md
