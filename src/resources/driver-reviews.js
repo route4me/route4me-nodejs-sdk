@@ -112,6 +112,25 @@ class DriverReviews {
 	}
 
 	/**
+	 * Get public review-page settings for a tracking number.
+	 * Uses the configured V5 base URL without sending the client's API key.
+	 * Returns the complete decoded response, including the settings data.
+	 * @param {string} trackingNumber Nonempty tracking number, sent unchanged
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getSettingsByTrackingNumber(trackingNumber, callback) {
+		if ("string" !== typeof trackingNumber || !trackingNumber.trim()) {
+			return this.r._makeError(new errors.Route4MeValidationError(
+				"A tracking number is required", trackingNumber), callback)
+		}
+		return this.r._makeRequest5({
+			method: "GET", path: endpoint + "/settings/get",
+			qs: { tracking_number: trackingNumber },
+			omitAuth: true, omitBody: true, validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Upload review-page settings as JSON. logo_picture is Base64 image data, not a filename.
 	 * @param {Object} data Settings body (logo_picture, question, logo_background_color)
 	 * @param {module:route4me-node~RequestCallback} [callback]

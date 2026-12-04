@@ -9,8 +9,9 @@ const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
 ```
 
 Set the API key in the environment and use the following calls inside an async
-function. The account needs the driver rating module. Requests use bearer
+function. The authenticated operations need the driver rating module and use bearer
 authentication at `https://wh.route4me.com/modules/api/v5.0/driver-reviews`.
+The public tracking-number settings lookup below sends no account credentials.
 API responses are returned unchanged, including pagination fields.
 
 ```js
@@ -51,9 +52,29 @@ const stored = await require("./upload-settings")(client, {
 ```
 
 Settings uploads use JSON. `logo_picture` is Base64 image data, not a local path or
-multipart file. `getSettingsByMember` uses the authenticated account; the public
-tracking-number review-page lookup is a separate endpoint and is not implemented
-here.
+multipart file. `getSettingsByMember` uses the authenticated account.
+
+To retrieve the public review-page settings for a tracking number, use the same
+configured client:
+
+```js
+const publicSettings = await require("./get-settings-by-tracking-number")(client, trackingNumber)
+```
+
+`getSettingsByTrackingNumber(trackingNumber, callback)` sends a bodyless GET to
+`/api/v5.0/driver-reviews/settings/get` under the configured `baseUrl5`. Its only
+query parameter is `tracking_number`; no API key or Authorization header is sent.
+The tracking number must be a nonempty string and is encoded without trimming or
+changing it. The complete decoded response is returned, including `data` and any
+additional fields. Existing client construction and authenticated methods are
+unchanged. The example also accepts a callback and sends no requests on import.
+
+The current [Java manager](https://github.com/route4me/route4me-java-sdk/blob/d6f1f41615321e592ec421671b29ddf943330351/src/main/java/com/route4me/sdk/services/driverreview/DriverReviewManager.java)
+documents this endpoint's public, no-key behavior. The official
+[cURL example](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/API_5/Linux/DriverRating/DriverReviewSettings/get_driver_review_settings.sh)
+and its adjacent JSON response demonstrate the path, tracking-number query and
+settings envelope. Although that historical script also supplies an API key,
+this public lookup follows the current Java documentation and omits credentials.
 
 All examples also accept a final callback when the client is configured without
 `promise: true`:
