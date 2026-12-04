@@ -1,6 +1,11 @@
 "use strict"
 
 const assert = require("assert")
+const request = require("superagent")
+const saMock = require("superagent-mocker")(request)
+const helper = require("../helper")
+const Route4Me = require("../..")
+const getRoute = require("../../examples/Routes/get-a-route")
 const destination = require("../../examples/Routes/get-destination")
 const notes = require("../../examples/Routes/get-destination-notes")
 const tracking = require("../../examples/Tracking/get-route-tracking-data")
@@ -12,6 +17,63 @@ const remove = require("../../examples/Routes/remove-routes")
 describe("Route and destination examples", () => {
 	const address = { route_destination_id: 42, address: "Office", notes: [{ contents: "Lobby", activity_type: "dropoff" }] }
 	const route = { addresses: [address], tracking_history: [{ lat: 0 }], directions: ["Turn left"] }
+	describe("standalone route read", () => {
+		const fullRoute = {
+			route_id: "synthetic-route",
+			parameters: { route_name: "Synthetic route", route_time: 0 },
+			path: "_p~iF~ps|U_ulLnnqC_mqNvxq`@",
+			addresses: [{ route_destination_id: 17, path_to_next: "encoded-next-path", is_visited: false }],
+			custom_data: { missing: null, code: "0001" },
+		}
+		afterEach(() => saMock.clearRoutes())
+
+		for (const compressed of [false, true]) {
+			const args = Object.freeze(compressed ? ["synthetic-route", "--compressed"] : ["synthetic-route"])
+			const mode = compressed ? "compressed" : "ordinary"
+			it("requests and preserves the full " + mode + " route", async () => {
+				const client = new Route4Me("offline-route-example-key", { promise: true })
+				let captured
+				saMock.get("*", req => {
+					captured = req
+					captured.method = "GET"
+					return { body: fullRoute }
+				})
+				assert.deepStrictEqual(await getRoute(client, args), fullRoute)
+				const query = { route_id: "synthetic-route" }
+				if (compressed) {
+					query.route_path_output = "Points"
+					query.compress_path_points = "1"
+				}
+				helper.expectRequest(captured, "GET", client.baseUrl() + "/api.v4/route.php", query, null)
+			})
+
+			it("waits for the " + mode + " read to complete", async () => {
+				let complete
+				let settled = false
+				const client = { Routes: { get: () => new Promise(resolve => { complete = resolve }) } }
+				const pending = getRoute(client, args).then(result => { settled = true; return result })
+				await Promise.resolve()
+				assert.strictEqual(settled, false)
+				complete(fullRoute)
+				assert.strictEqual(await pending, fullRoute)
+			})
+
+			it("preserves " + mode + " read failures", async () => {
+				const failure = new Error("Offline route read failed")
+				const client = { Routes: { get: () => Promise.reject(failure) } }
+				await assert.rejects(getRoute(client, args), error => error === failure)
+			})
+		}
+
+		it("rejects missing IDs, unknown flags and extra arguments before requesting", async () => {
+			const client = { Routes: { get: () => { throw new Error("Unexpected request") } } }
+			for (const args of [[], ["  "], ["--compressed"], ["--unknown"], ["synthetic-route", "--unknown"],
+				["synthetic-route", "--compressed", "extra"]]) {
+				await assert.rejects(getRoute(client, args), RangeError)
+			}
+		})
+	})
+
 	const tests = [
 		[destination, ["route", "42"], "Addresses", "get", [42, "route"], address, { id: 42, address: "Office" }],
 		[notes, ["route", "42"], "Addresses", "get", [42, "route", { includeNotes: true }], address, address.notes],
