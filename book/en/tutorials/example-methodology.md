@@ -37,8 +37,7 @@ The [address book pagination page](../examples/address-book-pagination.md) embed
 that example's complete source between `example-source` markers. The small
 `build-config/sync-example-docs.js` utility reads the source as text; it does not
 import or execute the example. It replaces only the marked block, normalizes
-line endings, and preserves the surrounding explanation. There is one explicit
-source-to-document mapping, so unrelated legacy examples are not collected.
+line endings, and preserves the surrounding explanation. The source-to-page pairs in the script specify which examples appear in the book.
 
 After editing the source, refresh the embedded block with:
 
@@ -59,10 +58,8 @@ navigation without a documentation server or an external publishing step.
 
 ## Remaining coverage
 
-This establishes the convention and one tested source inclusion. It does not
-convert the historical integration-style examples or replace the existing
-`examples/all.md` collection. Other resource examples should be adopted only
-after their inputs, API support and offline tests are verified. The existing
-JSDoc/GitBook build remains separate, and external website sample publishing
-requires its own destination and workflow. These portions of issue #32 remain
-open.
+The book includes tested examples for paginating address book contacts and
+creating an order custom field. The existing JSDoc/GitBook build and
+`examples/all.md` collection continue to serve the rest of the book.
+Issue #32 also tracks adoption across the historical example catalog and
+publication to the external website.
