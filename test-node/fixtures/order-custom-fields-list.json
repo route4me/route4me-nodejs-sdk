@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "order_custom_field_id": 42,
+      "order_custom_field_name": "gate",
+      "order_custom_field_label": "Gate code",
+      "order_custom_field_type": "text",
+      "root_owner_member_id": 1001,
+      "order_custom_field_type_info": [],
+      "additional_field": { "preserved": true }
+    }
+  ],
+  "metadata": { "preserved": true }
+}
