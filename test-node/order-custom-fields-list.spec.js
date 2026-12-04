@@ -155,6 +155,7 @@ describe("Orders.listCustomFieldsV5 wire requests", () => {
 		expect(req.options.host).to.equal("api.route4me.com")
 		expect(req.options.path).to.equal("/api.v4/order_custom_user_fields.php?order_id=42&api_key=" + apiKey)
 		expect(req.headers).not.to.have.property("authorization")
+		expect(req.body).to.equal("null")
 	})
 
 	it("imports the example without requests and returns its complete response", async () => {

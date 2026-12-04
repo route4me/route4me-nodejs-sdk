@@ -404,6 +404,7 @@ class Orders {
 			method: "GET",
 			path: "/api/v5.0/order-custom-user-fields",
 			bearerAuth: true,
+			omitBody: true,
 			validationContext: null,
 		}, callback)
 	}
