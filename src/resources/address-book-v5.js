@@ -17,6 +17,7 @@ function getContactJob(requestManager, operation, jobId, callback) {
 		path: `/api/v5.0/address-book/job-tracker/${operation}/${segment}`,
 		bearerAuth: true,
 		omitBody: true,
+		validationContext: null,
 	}, callback)
 }
 
