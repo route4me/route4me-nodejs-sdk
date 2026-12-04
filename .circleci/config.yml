@@ -34,4 +34,7 @@ jobs:
       - run: 
           name: Run offline regression tests
           command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
+      - run:
+          name: Check tested example documentation is synchronized
+          command: node --require ./test/offline-guard.js ./build-config/sync-example-docs.js --check
 

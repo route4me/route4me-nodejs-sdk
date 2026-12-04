@@ -10,6 +10,7 @@
 ## Tutorials
 
 * [API vs SDK](tutorials/api-vs-sdk.md)
+* [Writing testable examples](tutorials/example-methodology.md)
 
 ## Code
 
@@ -50,6 +51,8 @@
 ## Examples
 
 * [All in one page](examples/all.md)
+* [Address book pagination](examples/address-book-pagination.md)
+* [Create an order custom field](examples/create-order-custom-field.md)
 
 ----
 

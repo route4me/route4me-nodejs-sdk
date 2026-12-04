@@ -1,30 +1,12 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai");
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { run, requireOrderId } = require("./order-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	var expect = chai.expect;
-	it(path.basename(__filename), (done) => {
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const orderId = "2662207"
-		route4me.Orders.get(orderId, (err, orderResult) => {
-			debug("error  ", err)
-			debug("result ", orderResult)
+async function getOrder(client, [orderId, ...extra]) {
+	if (extra.length) throw new RangeError("Supply exactly one order ID.")
+	const id = requireOrderId(orderId)
+	return client.Orders.get(id)
+}
 
-			// Expectations about result
-			expect(err).is.null
-			expect(orderResult).exist			
-			console.log(orderResult);
-			//expect(noteResult).has.property("order")
-
-		})
-		done()
-	})
-})
+if (require.main === module) run(getOrder)
+module.exports = getOrder
