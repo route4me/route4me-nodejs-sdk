@@ -165,6 +165,7 @@ class RequestManager {
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
 	 * @param {object} [options.body]       Body
+	 * @param {boolean} [options.omitBody=false] Skip JSON body serialization
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
 	 * * `string` is threated as the name of JSON Schema
@@ -254,7 +255,7 @@ class RequestManager {
 				.field(form)
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))
