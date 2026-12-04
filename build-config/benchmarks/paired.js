@@ -8,7 +8,7 @@ const { input, summarize } = require("./startup")
 function sample(target, workload, size, seed, config) {
 	const { warmup, iterations } = config.repetitions(size)
 	const output = execFileSync(process.execPath, [path.join(__dirname, config.child),
-		target.root, workload, String(size), String(seed), String(warmup), String(iterations)], {
+		target.root, workload, String(size), String(seed), String(warmup), String(iterations), ...(config.childArgs || [])], {
 		cwd: target.root, env: {}, encoding: "utf8", timeout: 30000,
 	})
 	return JSON.parse(output)

@@ -8,8 +8,9 @@ const { names, build } = require("./collection-workloads")
 
 function run(args) {
 	const [packageRoot, workload, sizeText, seedText, warmupText, iterationsText] = args
+	const observeGc = args.length === 7 && args[6] === "observe-gc"
 	const [size, seed, warmup, iterations] = [sizeText, seedText, warmupText, iterationsText].map(Number)
-	if (args.length !== 6 || !names.includes(workload)
+	if ((!observeGc && args.length !== 6) || !names.includes(workload)
 		|| ![size, seed, warmup, iterations].every(Number.isSafeInteger)
 		|| size < 1 || size > 10000 || seed < 0 || seed > 0xffffffff || warmup < 1 || iterations < 1) {
 		throw new Error("Invalid collection sample arguments")
@@ -43,18 +44,24 @@ function run(args) {
 		for (let index = 0; index < count; index++) operation()
 	}
 
+	const gcObserver = observeGc ? require("./gc-observer").start() : null
+	if (gcObserver) gcObserver.snapshot("before")
 	const memoryBefore = process.memoryUsage()
 	const first = measure(operation)
 	assert.strictEqual(first.value, captured)
 	first.value = undefined
 	verify()
 	const memoryAfterFirst = process.memoryUsage()
+	if (gcObserver) gcObserver.snapshot("after-first")
 	const warming = measure(() => repeat(warmup))
 	verify()
+	if (gcObserver) gcObserver.snapshot("after-warmup")
 	const repeated = measure(() => repeat(iterations))
 	const memoryAfterRepeated = process.memoryUsage()
 	verify()
 	assert.strictEqual(preparations, 1 + warmup + iterations)
+	if (gcObserver) gcObserver.snapshot("after-repeated")
+	const gcResult = gcObserver ? gcObserver.finish() : null
 	const cpuMs = repeated.timing.userCpuMs + repeated.timing.systemCpuMs
 	const observation = {
 		pid: process.pid, workload, inputRecords: size, outputRecords: fixture.outputRecords, seed,
@@ -69,11 +76,29 @@ function run(args) {
 		node: process.version, v8: process.versions.v8, execArgv: process.execArgv,
 		heapSizeLimitBytes: v8.getHeapStatistics().heap_size_limit,
 	}
-	process.once("beforeExit", () => {
-		const connectionAttempts = guard.getConnectionAttempts()
-		if (connectionAttempts) throw new Error("The SDK attempted an outbound connection during the collection sample")
-		process.stdout.write(JSON.stringify({ ...observation, connectionAttempts }))
-	})
+	function publish(result) {
+		process.once("beforeExit", () => {
+			const connectionAttempts = guard.getConnectionAttempts()
+			if (connectionAttempts) throw new Error("The SDK attempted an outbound connection during the collection sample")
+			process.stdout.write(JSON.stringify({ ...result, connectionAttempts }))
+		})
+	}
+	if (gcResult) return gcResult.then(gc => publish({
+		observationMode: "instrumented-gc", timingComparable: false,
+		pid: observation.pid, workload, inputRecords: size, outputRecords: fixture.outputRecords, seed,
+		warmupOperations: warmup, measuredOperations: iterations, capturedRequestPreparations: preparations,
+		gcCount: gc.count, gcDurationMs: gc.durationMs, gc,
+		peakRssKiB: process.resourceUsage().maxRSS, requestDigest: observation.requestDigest,
+		node: observation.node, v8: observation.v8, execArgv: observation.execArgv,
+		heapSizeLimitBytes: observation.heapSizeLimitBytes,
+	}))
+	publish(observation)
 }
 
-if (require.main === module) run(process.argv.slice(2))
+if (require.main === module) {
+	const pending = run(process.argv.slice(2))
+	if (pending) pending.catch(error => {
+		process.stderr.write(`GC observation failed: ${error.name}\n`)
+		process.exitCode = 1
+	})
+}

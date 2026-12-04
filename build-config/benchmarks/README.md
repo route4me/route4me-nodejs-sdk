@@ -180,3 +180,67 @@ these files. No baseline measurement, runtime verification of the workload or
 speedup is claimed. Query encoding workloads, multipart setup, response parsing,
 allocation/GC profiling and the remaining #219/#222 acceptance criteria remain
 open.
+
+## Separate GC observation pass
+
+`gc-collections.js` reuses the collection fixtures, SDK paths and paired driver
+for an instrumented observation pass contributing to
+[#221](https://github.com/route4me/route4me-nodejs-sdk/issues/221). It covers 1,
+100 and 10,000 records with the same seed and per-size call counts as
+`collections.js`. It adds no SDK behavior, dependency or forced-GC requirement.
+
+Only on a separately authorized, network-isolated Linux measurement worker,
+with the staged packages and evidence requirements described above:
+
+```sh
+node build-config/benchmarks/gc-collections.js "$BASELINE_DIR" "$BASELINE_REVISION" "$CANDIDATE_DIR" "$CANDIDATE_REVISION" 20 220 > collection-gc.json
+```
+
+Collect uninstrumented timing data separately using the existing `collections.js`
+command, the same staged packages, seed and worker settings. Compare the matching
+1/100/10,000 cases. The new pass is marked `observationMode: "instrumented-gc"`
+and `timingComparable: false`; it publishes no request CPU, latency or throughput
+results. The existing internal timing calls still occur, but their results are
+discarded in this mode. The ordinary collection and JSON commands retain their
+CLI and output fields and do not install the GC observer.
+
+The observation window starts after SDK construction and fixture preparation,
+immediately before the first operation. It ends after repeated calls and their
+compatibility checks. It includes the capture harness, timing calls, assertions
+and memory-snapshot overhead, so it does not isolate SDK-only garbage collection.
+Four snapshots (before, after first, after warm-up, after repeated calls) record
+`process.memoryUsage()` and `v8.getHeapSpaceStatistics()`. These include heap,
+external and Buffer/ArrayBuffer memory where available, as well as the loaded
+SDK and still-live fixture/expected/output objects. Space names and fields vary
+with V8 and must be interpreted with the recorded runtime version.
+
+The built-in `PerformanceObserver` aggregates GC count, total reported duration
+and maximum reported duration, including bounded buckets by GC kind. It keeps
+no per-event history. After the window closes, two event-loop turns deliver
+buffered notifications; pending observer records are also drained on runtimes
+that provide `takeRecords()`. The observer is then disconnected. Only completed
+entries wholly within the window are counted; boundary-crossing or later entries
+are excluded. The recorded window duration supports interpreting count/frequency,
+not request-latency comparisons. Native GC notification behavior is runtime
+dependent, and reported durations do not establish stop-the-world pause times.
+
+The shared paired summaries cover GC count, GC duration and process-lifetime
+peak RSS. A zero observed count can be normal for a short workload; it does not
+mean zero allocation. Lower GC counts alone do not demonstrate an improvement,
+and heap snapshot differences are not allocation rates or retained-object counts.
+No `global.gc()`, `--expose-gc`, heap dump or allocation profiler is used. This
+does not establish post-collection retained memory or long-lived-process behavior.
+
+The APIs used for the minimum declared runtime are documented in the
+[Node 12.19 performance hooks](https://nodejs.org/download/release/v12.19.0/docs/api/perf_hooks.html)
+and [V8 counters](https://nodejs.org/download/release/v12.19.0/docs/api/v8.html).
+No runtime matrix or workload execution is claimed by this source addition.
+As with the other workloads, it is npm-excluded and must not run locally or in
+hosted regression CI; separate execution authorization and spending limits apply.
+
+This is a prepared observation mode, not a measured baseline or optimization.
+Manual source review and the ordinary SDK regressions do not verify its runtime
+measurements. Long-lived churn, order fixtures, allocation-site/rate profiling,
+post-GC retention, event-loop delay and the remaining #219/#221 acceptance
+criteria remain open. Keep instrumented evidence separate from uninstrumented
+timings and collect at least five independent batches before drawing conclusions.
