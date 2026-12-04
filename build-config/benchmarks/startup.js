@@ -71,4 +71,6 @@ function main(args) {
 	if (failure) process.exitCode = 1
 }
 
+module.exports = { input, summarize }
+
 if (require.main === module) main(process.argv.slice(2))

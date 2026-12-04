@@ -35,4 +35,6 @@ function run(packageRoot) {
 	})
 }
 
+module.exports = { measure }
+
 if (require.main === module) run(process.argv[2])
