@@ -42,6 +42,46 @@ The request contracts follow the public
 [Java telematics manager](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/telematics/TelematicsManager.java)
 and [Python telematics resource](https://github.com/route4me/route4me-python-sdk/blob/ba72e2f1bc3a0e63f921b3ab6212cccac027b6fc/route4me/telematics.py).
 
+## List V5 connections
+
+`client.Telematics.listConnectionsV5(options, callback)` sends a bodyless GET to
+`/api/v5.0/telematics/connections` under the configured `baseUrl5` (by default,
+`https://wh.route4me.com/modules`). It authenticates using the client's Route4Me
+API key in the `api_key` query parameter. No separate telematics API token is
+required. The existing V4 `listConnections(apiToken, callback)` remains available.
+
+The optional filters are `connection_token` (string), `page` (integer >= 1) and
+`per_page` (integer from 1 to 100). Values are encoded as query parameters without
+modifying the supplied options. Omitting pagination leaves it to the API; the SDK
+makes one request and does not fetch subsequent pages. The full decoded response
+is returned, including an empty array. A connection-token filter still returns
+the API's collection, rather than extracting its first entry.
+
+```javascript
+const connections = await client.Telematics.listConnectionsV5({ page: 1, per_page: 20 })
+client.Telematics.listConnectionsV5({ connection_token: "YOUR_CONNECTION_TOKEN" }, callback)
+client.Telematics.listConnectionsV5(callback)
+```
+
+Use a promise-enabled client for the first line and a callback client for the
+other calls. The [runnable example](list-connections-v5.js) requires
+`ROUTE4ME_API_KEY`; optional `ROUTE4ME_CONNECTION_TOKEN`, `ROUTE4ME_PAGE` and
+`ROUTE4ME_PER_PAGE` set those filters:
+
+```text
+node examples/Telematics/list-connections-v5.js
+```
+
+Importing the example sends no requests. It can also be called with a supplied
+promise-enabled client and options. Connection responses can contain vendor
+credentials, so the command reports completion without printing the response.
+
+This operation follows the current official
+[List Telematics Connections reference](https://integrate.route4me.com/reference/list-telematics-connections)
+and the production [cURL example](https://github.com/route4me/route4me-curl/blob/643121fcc1fec191296281da8d972f9c5e432346/API_5/Linux/Telematics/get_connections.sh).
+It lists connection accounts; it does not retrieve their vehicles or use the
+historical SwaggerHub staging endpoint.
+
 ## Synchronize pending vehicle data
 
 The existing `client.VehiclesV5.syncPending(data, callback)` posts a vehicle payload
