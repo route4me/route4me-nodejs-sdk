@@ -1,6 +1,7 @@
 "use strict"
 
 const utils = require("./../utils")
+const errors = require("../errors")
 
 /**
  * @deprecated since version 1.0.25
@@ -46,6 +47,43 @@ class AddressBook {
 			method: "POST",
 			path: "/api.v4/address_book.php",
 			body: data,
+			validationContext: "AddressBook.AddressBook",
+		}, callback)
+	}
+
+	/**
+	 * Create a legacy V4 contact with an explicit owner in the query and body.
+	 * The existing create method retains its body-only request contract.
+	 *
+	 * @param {number} memberId - Nonnegative safe-integer member ID
+	 * @param {Object} data - Contact fields; an optional member_id must match
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	createForMember(memberId, data, callback) {
+		if (!Number.isSafeInteger(memberId) || memberId < 0) {
+			return this.r._makeError(new errors.Route4MeValidationError("memberId must be a nonnegative safe integer"), callback)
+		}
+		if (!data || typeof data !== "object" || Array.isArray(data)
+			|| (Object.getPrototypeOf(data) !== Object.prototype && Object.getPrototypeOf(data) !== null)
+			|| typeof data.toJSON === "function") {
+			return this.r._makeError(new errors.Route4MeValidationError("data must be a contact object without a custom JSON serializer"), callback)
+		}
+		if (Object.prototype.hasOwnProperty.call(data, "member_id")
+			&& data.member_id !== undefined && data.member_id !== memberId) {
+			return this.r._makeError(new errors.Route4MeValidationError("data.member_id must match memberId"), callback)
+		}
+		let body
+		try {
+			// Preserve own JSON keys without invoking object prototype setters in copies.
+			body = JSON.stringify(Object.assign(Object.create(null), data, { member_id: memberId }))
+		} catch (error) {
+			return this.r._makeError(new errors.Route4MeValidationError("data must contain JSON-serializable contact fields"), callback)
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api.v4/address_book.php",
+			qs: { member_id: memberId },
+			body,
 			validationContext: "AddressBook.AddressBook",
 		}, callback)
 	}
