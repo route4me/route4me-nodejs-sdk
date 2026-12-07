@@ -7,6 +7,7 @@ const sinon = require("sinon")
 const request = require("superagent")
 const saMock = require("superagent-mocker")(request)
 const { Route4Me, Route4MeApiError } = require("../src")
+const Tracking = require("../src/resources/tracking")
 
 const environment = { ROUTE4ME_API_KEY: "11111111111111111111111111111111", ROUTE4ME_ROUTE_ID: "route-123" }
 const response = { data: [{ lat: 40.7, lng: -73.9 }] }
@@ -101,6 +102,54 @@ describe("standalone tracking history examples", () => {
 			expect(url.searchParams.get("start_date")).to.equal("1796083200")
 			expect(url.searchParams.get("end_date")).to.equal("1796169600")
 		})
+	})
+
+	it("accepts valid leap-day date-only bounds", () => {
+		const main = require("../examples/Tracking/get-history-between-dates")
+		return main(Object.assign({}, environment, {
+			ROUTE4ME_START_DATE: "2024-02-29", ROUTE4ME_END_DATE: "2024-03-01",
+		})).then((result) => {
+			const url = historyURL()
+			expect(url.searchParams.get("time_period")).to.equal("custom")
+			expect(url.searchParams.get("start_date")).to.equal(String(Date.UTC(2024, 1, 29) / 1000))
+			expect(url.searchParams.get("end_date")).to.equal(String(Date.UTC(2024, 2, 1) / 1000))
+			expect(result).to.deep.equal(response)
+		})
+	})
+
+	it("accepts leap-day timestamps whose offsets cross UTC midnight in either direction", () => {
+		const main = require("../examples/Tracking/get-history-between-dates")
+		return main(Object.assign({}, environment, {
+			ROUTE4ME_START_DATE: "2024-02-29T00:30:00.250+02:00",
+			ROUTE4ME_END_DATE: "2024-02-29T23:30:00-02:00",
+		})).then((result) => {
+			const url = historyURL()
+			expect(url.searchParams.get("time_period")).to.equal("custom")
+			expect(url.searchParams.get("start_date")).to.equal(String(Date.UTC(2024, 1, 28, 22, 30) / 1000))
+			expect(url.searchParams.get("end_date")).to.equal(String(Date.UTC(2024, 2, 1, 1, 30) / 1000))
+			expect(result).to.deep.equal(response)
+		})
+	})
+
+	it("rejects impossible timestamp dates before calling the tracking resource", async () => {
+		const main = require("../examples/Tracking/get-history-between-dates")
+		const history = sinon.spy(Tracking.prototype, "getRouteTrackingHistory")
+		try {
+			for (const name of ["ROUTE4ME_START_DATE", "ROUTE4ME_END_DATE"]) {
+				for (const value of ["2025-02-30T00:00:00Z", "2025-02-29T23:30:00-02:00", "2026-04-31T12:00:00+05:30"]) {
+					const settings = Object.assign({}, environment, {
+						ROUTE4ME_START_DATE: "2024-01-01", ROUTE4ME_END_DATE: "2027-12-31", [name]: value,
+					})
+					await main(settings).then(() => {
+						throw new Error("Expected an invalid calendar date")
+					}, error => expect(error.message).to.equal(`${name} must contain a valid date`))
+				}
+			}
+			expect(history.callCount).to.equal(0)
+			expect(outgoing).to.have.length(0)
+		} finally {
+			history.restore()
+		}
 	})
 
 	it("does not change the SDK's default history path", () => {

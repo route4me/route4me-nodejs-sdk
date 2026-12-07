@@ -36,8 +36,11 @@ function date(environment, name) {
 	if (!dateOnly && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
 		throw new Error(`${name} must be YYYY-MM-DD or an ISO timestamp with Z or a UTC offset`)
 	}
-	const parsed = new Date(dateOnly ? `${value}T00:00:00Z` : value)
-	if (!Number.isFinite(parsed.valueOf()) || (dateOnly && parsed.toISOString().slice(0, 10) !== value)) {
+	const calendarDay = value.slice(0, 10)
+	const calendarDate = new Date(`${calendarDay}T00:00:00Z`)
+	const parsed = dateOnly ? calendarDate : new Date(value)
+	if (!Number.isFinite(parsed.valueOf()) || !Number.isFinite(calendarDate.valueOf())
+		|| calendarDate.toISOString().slice(0, 10) !== calendarDay) {
 		throw new Error(`${name} must contain a valid date`)
 	}
 	return parsed
