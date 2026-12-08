@@ -1,27 +1,12 @@
 "use strict"
 
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const run = require("../run-example")
+const routeDate = require("./route-date")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-        
-        const today = new Date()
-        var tomorrow = new Date(today)
-        tomorrow.setDate(tomorrow.getDate() + 1)
-        var origintime = new Date(1970, 1, 1, 0, 0, 0, 0)
-        if (tomorrow < origintime)
-            tomorrow = new Date(1970, 1, 1, tomorrow.getUTCHours(), tomorrow.getUTCMinutes(), tomorrow.getUTCSeconds())
-        var diffspan = Math.floor((tomorrow.getTime() - origintime.getTime())/ 1000)
+// Creates the sample optimization. Run with no arguments.
+async function createBundledAddresses(client, args = []) {
+	if (args.length) throw new RangeError("This example takes no arguments.")
+	const today = new Date()
 
 		const optParam = {			
 			"addresses": [
@@ -150,7 +135,7 @@ helper.describeIntegration(helper.toSuiteName(__filename), function T() {
 			"parameters": {
 				"algorithm_type": 1,
                 "route_name": "SD Multiple TW Address Bundling " + today.toUTCString(),
-                "route_date": diffspan,
+                "route_date": routeDate(1),
                 "route_time": 5 * 3600 + 30 * 60,
                 "optimize": "Distance",
                 "distance_unit": "mi",
@@ -158,15 +143,9 @@ helper.describeIntegration(helper.toSuiteName(__filename), function T() {
 				"bundling": {"mode": 1, "merge_mode": 1, "service_time_rules": {"first_item_mode": 1, "additional_items_mode": 1}}
 			}
 		}
-		
-		route4me.Routes.routeexamples_optiomization(optParam, (err, route) => {
-			debug("error  ", err)
-			debug("result ", route)
-			expect(err).is.null
-			expect(route).exist
-			console.log(route)
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+
+	return client.Routes.routeexamples_optiomization(optParam)
+}
+
+if (require.main === module) run(createBundledAddresses)
+module.exports = createBundledAddresses
