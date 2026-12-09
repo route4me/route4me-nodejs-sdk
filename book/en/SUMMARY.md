@@ -53,6 +53,7 @@
 * [All in one page](examples/all.md)
 * [Address book pagination](examples/address-book-pagination.md)
 * [Create an order custom field](examples/create-order-custom-field.md)
+* [Create and remove a proof-of-delivery workflow](examples/proof-of-delivery-workflow.md)
 
 ----
 

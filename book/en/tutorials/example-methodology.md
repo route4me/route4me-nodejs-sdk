@@ -62,8 +62,9 @@ navigation without a documentation server or an external publishing step.
 
 ## Remaining coverage
 
-The book includes tested examples for paginating address book contacts and
-creating an order custom field. The [combined examples page](../examples/all.md)
+The book includes tested examples for paginating address book contacts, creating
+an order custom field and [working with a proof-of-delivery workflow](../examples/proof-of-delivery-workflow.md).
+The [combined examples page](../examples/all.md)
 also includes the native and Bluebird forward-geocoding examples from their
 tested sources.
 Issue #32 also tracks adoption across the historical example catalog and

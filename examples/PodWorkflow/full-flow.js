@@ -1,91 +1,69 @@
 "use strict"
 
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const run = require("../run-example")
+const { createData, updateData, createdGuid, combinedError } = require("./full-flow-common")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
+// Usage: node examples/PodWorkflow/full-flow.js UNUSED_WORKFLOW_ID
+// Creates, reads, updates and deletes a disabled, nondefault workflow using callbacks.
+function fullFlowCallbacks(client, args = []) {
+	return new Promise((resolve, reject) => {
+		const data = createData(args)
+		const workflows = client.PodWorkflow
+		let created
+		let guid
+		let read
 
-		function cleanup(err, cleanup_guid) {
-			debug("error  ", err)
-			expect(err).exist
-
-			if(cleanup_guid) {
-				route4me.PodWorkflow.deleteByGUID(cleanup_guid, (err, res) => {
-					debug("error  ", err)
-					if(err) {
-						console.log("Error: cleanup, " + err);
-						return;
-					}
-					console.log(`PodWorkflow with GUID=${updated_pw.data.workflow_guid} was cleaned up successful.`);
-				});
-			} 
+		function cleanup(operationError) {
+			try {
+				workflows.deleteByGUID(guid, cleanupError => {
+					reject(cleanupError ? combinedError(operationError, cleanupError) : operationError)
+				})
+			} catch (cleanupError) {
+				reject(combinedError(operationError, cleanupError))
+			}
 		}
 
-		const data = {
-			workflow_id: "workflow_super_ID", 
-			is_enabled: false, 
-			is_default: false, 
-			title: "Super title from 15",
-			done_actions: [{
-				"title": "Signee Name",
-				"type": "signeeName",
-				"required": true
-			}],
-			failed_actions: [{
-				"title": "Signee Name Failed",
-				"type": "signeeName",
-				"required": false
-			}]
-		};
-
-		// create
-		route4me.PodWorkflow.addPodWorkflow(data, (err, new_pw) => {
-			debug("error  ", err)
-			expect(err).is.null
-			expect(res).exist
-
-			if(err) {
-				cleanup(err);
-				return;
+		function onUpdated(error, updated) {
+			if (error) return cleanup(error)
+			try {
+				workflows.deleteByGUID(guid, (deleteError, deleted) => {
+					if (deleteError) return reject(deleteError)
+					resolve({ created, read, updated, deleted })
+				})
+			} catch (deleteError) {
+				reject(deleteError)
 			}
-			console.log(`Create PodWorkflow with GUID=${new_pw.data.workflow_guid}.`);
+		}
 
-			// read
-			route4me.PodWorkflow.getByGUID(new_pw.data.workflow_guid, (err, get_pw) => {	
-				if(err) {
-					cleanup(err, new_pw.data.workflow_guid);
-					return;
-				}
+		function onRead(error, result) {
+			if (error) return cleanup(error)
+			read = result
+			try {
+				workflows.updateByGUID(guid, updateData(data), onUpdated)
+			} catch (updateError) {
+				cleanup(updateError)
+			}
+		}
 
-				// update
-				data.title = "A new Super title from 15";
-				route4me.PodWorkflow.updateByGUID(get_pw.data.workflow_guid, data, (err, updated_pw) => {
-					if(err) {
-						cleanup(err, get_pw.data.workflow_guid);
-						return;
-					}
-
-					//delete
-					route4me.PodWorkflow.deleteByGUID(updated_pw.data.workflow_guid, (err, res) => {
-						if(err) {
-							cleanup(err);
-							return;
-						}
-						console.log(`PodWorkflow with GUID=${updated_pw.data.workflow_guid} was deleted successful.`);
-					});
-				});
-			});
-		});
-		// TODO: remove `done` call from examples
-		done()
+		workflows.addPodWorkflow(data, (error, result) => {
+			if (error) return reject(error)
+			created = result
+			try {
+				guid = createdGuid(created)
+			} catch (guidError) {
+				return reject(guidError)
+			}
+			try {
+				workflows.getByGUID(guid, onRead)
+			} catch (readError) {
+				cleanup(readError)
+			}
+		})
 	})
+}
+
+if (require.main === module) run(fullFlowCallbacks, {
+	promise: false,
+	failureMessage: "Workflow lifecycle failed. Check whether the supplied workflow ID still exists before retrying.",
 })
+module.exports = fullFlowCallbacks

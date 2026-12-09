@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, "..")
 const pages = {
 	"book/en/examples/address-book-pagination.md": [["examples/AddressBookV5/get-paginated-addresses.js"]],
 	"book/en/examples/create-order-custom-field.md": [["examples/Orders/add-order-custom-fields.js"]],
+	"book/en/examples/proof-of-delivery-workflow.md": [["examples/PodWorkflow/full-flow-sync.js"]],
 	"book/en/examples/all.md": [
 		["examples/Geocoding/forward-geocode-address.js", "forward-geocoding"],
 		["examples/Route4Me/options-promise-bluebird.js", "bluebird-geocoding"],
