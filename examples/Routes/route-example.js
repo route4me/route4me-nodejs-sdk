@@ -15,6 +15,19 @@ function requireDestinationId(id) {
 	return number
 }
 
+function requireJsonObject(input) {
+	let value
+	try {
+		value = JSON.parse(input)
+	} catch (error) {
+		throw new RangeError("Supply valid JSON for the fields to update.")
+	}
+	if (!value || typeof value !== "object" || Array.isArray(value) || !Object.keys(value).length) {
+		throw new RangeError("Supply at least one field in a JSON object.")
+	}
+	return value
+}
+
 async function run(operation) {
 	const apiKey = process.env.ROUTE4ME_API_KEY
 	if (!apiKey) {
@@ -32,4 +45,4 @@ async function run(operation) {
 	}
 }
 
-module.exports = { run, requireRouteId, requireDestinationId }
+module.exports = { run, requireRouteId, requireDestinationId, requireJsonObject }

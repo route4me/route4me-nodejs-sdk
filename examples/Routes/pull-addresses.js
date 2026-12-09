@@ -1,34 +1,19 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { run, requireRouteId, requireDestinationId } = require("./route-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const id = "5C15E83A4BE005BCD1537955D28D51D7"
-		const addressId = 167899269
-		const afterAddressId = 167899270
+// Moves a destination into the target route; no source route ID is needed.
+// Usage: TARGET_ROUTE_ID DESTINATION_ID [AFTER_DESTINATION_ID]
+// The optional predecessor is a destination in the target route.
+async function pullAddress(client, [targetRouteId, destinationId, afterDestinationId, ...extra]) {
+	const id = requireRouteId(targetRouteId)
+	const addressId = requireDestinationId(destinationId)
+	if (extra.length) throw new RangeError("Usage: TARGET_ROUTE_ID DESTINATION_ID [AFTER_DESTINATION_ID]")
+	if (afterDestinationId !== undefined) {
+		return client.Routes.pullAddress(id, addressId, requireDestinationId(afterDestinationId))
+	}
+	return client.Routes.pullAddress(id, addressId)
+}
 
-		route4me.Routes.pullAddress(id, addressId, afterAddressId, (err, routes) => {
-			debug("error  ", err)
-			debug("result ", routes)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(routes).exist
-
-		})
-		
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(pullAddress)
+module.exports = pullAddress

@@ -1,32 +1,13 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
+const { run } = require("./route-example")
 
-require("../init-examples-suite")
-const helper  = require("./../../test/helper")
+async function searchRoutes(client, [query, ...extra]) {
+	if (typeof query !== "string" || !query.trim() || extra.length) {
+		throw new RangeError("Supply one search phrase. Put a multiword phrase in quotes.")
+	}
+	return client.Routes.search(query)
+}
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-
-		const query = "The text to search for"
-		route4me.Routes.search(query, (err, routes) => {
-			debug("error  ", err)
-			debug("result ", routes)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(routes).is.an("array")
-
-		})
-		
-		done()
-	})
-})
+if (require.main === module) run(searchRoutes)
+module.exports = searchRoutes

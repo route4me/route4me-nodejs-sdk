@@ -1,32 +1,14 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { run, requireRouteId, requireDestinationId } = require("./route-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const id = 153
-		const addressId = 1777
+// Removes the chosen destination from the route. Usage: ROUTE_ID DESTINATION_ID
+async function unlinkAddress(client, [routeId, destinationId, ...extra]) {
+	const id = requireRouteId(routeId)
+	const addressId = requireDestinationId(destinationId)
+	if (extra.length) throw new RangeError("Supply only the route ID and destination ID.")
+	return client.Routes.unlinkAddress(id, addressId)
+}
 
-		route4me.Routes.unlinkAddress(id, addressId, (err, routes) => {
-			debug("error  ", err)
-			debug("result ", routes)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(routes).exist
-
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(unlinkAddress)
+module.exports = unlinkAddress

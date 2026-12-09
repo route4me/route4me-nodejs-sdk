@@ -1,32 +1,17 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("./../../test/helper")
+const { run, requireRouteId } = require("./route-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
+async function getRoute(client, [routeId, mode, ...extra]) {
+	const id = requireRouteId(routeId)
+	if (id.startsWith("--") || extra.length || (mode !== undefined && mode !== "--compressed")) {
+		throw new RangeError("Usage: node examples/Routes/get-a-route.js ROUTE_ID [--compressed]")
+	}
+	if (mode === "--compressed") {
+		return client.Routes.get(id, { includeRoutePath: true, compressPathPoints: true })
+	}
+	return client.Routes.get(id)
+}
 
-		const routeId = "8E20987CCC7CC8943FB279BBD8E5D226"
-		route4me.Routes.get(routeId, (err, route) => {
-			debug("error  ", err)
-			debug("result ", route)
-
-			// Expectations about result
-			expect(err).is.null
-
-			expect(route).has.property("route_id", "8E20987CCC7CC8943FB279BBD8E5D226")
-
-			// TODO: remove `done` call from examples
-		})
-		done()
-	})
-})
+if (require.main === module) run(getRoute)
+module.exports = getRoute
