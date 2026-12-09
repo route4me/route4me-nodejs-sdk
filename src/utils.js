@@ -214,6 +214,12 @@ function toIsoDateString(d) {
 	return d.toISOString().substring(0, 10)
 }
 
+function isCalendarDate(value) {
+	if (typeof value !== "string" || value.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+	const date = new Date(value + "T00:00:00Z")
+	return Number.isFinite(date.getTime()) && toIsoDateString(date) === value
+}
+
 exports.ILogger = ILogger
 exports.CustomInternalPostProcessing = CustomInternalPostProcessing
 
@@ -225,3 +231,4 @@ exports.toStringArray = toStringArray
 exports.toIntArray = toIntArray
 exports.toOptimizationStatesSafe = toOptimizationStatesSafe
 exports.toIsoDateString = toIsoDateString
+exports.isCalendarDate = isCalendarDate

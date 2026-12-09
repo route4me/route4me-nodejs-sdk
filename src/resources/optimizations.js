@@ -230,6 +230,48 @@ class Optimizations {
 	}
 
 	/**
+	 * Read a page of optimizations filtered by search text or scheduled dates.
+	 *
+	 * @param {Object} filters - Supply a query or both scheduled dates.
+	 * @param {string} [filters.query] - Search text.
+	 * @param {string} [filters.start_date] - Scheduled range start, YYYY-MM-DD.
+	 * @param {string} [filters.end_date] - Scheduled range end, YYYY-MM-DD.
+	 * @param {number} [filters.limit] - Page size.
+	 * @param {number} [filters.offset] - Page offset.
+	 * @param {module:route4me-node~RequestCallback<jsonschema:
+	 * Optimizations.Optimizations>} [callback]
+	 */
+	listFiltered(filters, callback) {
+		if (!utils.isObject(filters) || Array.isArray(filters)) {
+			const cb = typeof filters === "function" && callback === undefined ? filters : callback
+			return this.r._makeError(new TypeError("Supply an optimization filter object."), cb)
+		}
+		const qs = {}
+		for (const field of ["query", "start_date", "end_date", "limit", "offset"]) {
+			if (!Object.prototype.hasOwnProperty.call(filters, field)) continue
+			const value = filters[field]
+			if (value !== undefined) qs[field] = value
+		}
+		const hasDates = qs.start_date !== undefined || qs.end_date !== undefined
+		if (qs.query === undefined && !hasDates) {
+			return this.r._makeError(new RangeError("Supply search text or a scheduled date range."), callback)
+		}
+		if (qs.query !== undefined && (typeof qs.query !== "string" || !qs.query.trim())) {
+			return this.r._makeError(new RangeError("Supply nonblank search text."), callback)
+		}
+		if (hasDates && (!utils.isCalendarDate(qs.start_date) || !utils.isCalendarDate(qs.end_date)
+			|| qs.start_date > qs.end_date)) {
+			return this.r._makeError(new RangeError("Supply an ordered pair of YYYY-MM-DD scheduled dates."), callback)
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api.v4/optimization_problem.php",
+			qs,
+			validationContext: "Optimizations.Optimizations",
+		}, callback)
+	}
+
+	/**
 	 * GET all optimizations belonging to an user.
 	 *
 	 * @see {@link https://route4me.io/docs/#get-optimizations}

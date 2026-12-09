@@ -1,36 +1,15 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("./../../test/helper")
+const { runExample, UsageError } = require("./run-example")
+const { isCalendarDate } = require("../../src/utils")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
+async function getOptimizationsFromDateRange(optimizations, args = []) {
+	const [startDate, endDate] = args
+	if (args.length !== 2 || !isCalendarDate(startDate) || !isCalendarDate(endDate) || startDate > endDate) {
+		throw new UsageError("Supply start and end dates as YYYY-MM-DD in chronological order.")
+	}
+	return optimizations.listFiltered({ start_date: startDate, end_date: endDate, limit: 10, offset: 0 })
+}
 
-		const states = []
-		const options = {
-			offset: 0,
-			limit: 10,
-			start_date: "2019-10-15",
-			end_date: "2019-10-20"
-		}
-		route4me.Optimizations.list(states, options, (err, result) => {
-			debug("error  ", err)
-			debug("result ", result)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(result.optimizations).is.an("array")
-		})
-		
-		done()
-	})
-})
+module.exports = getOptimizationsFromDateRange
+if (require.main === module) runExample(getOptimizationsFromDateRange)
