@@ -41,23 +41,16 @@ route4me.Geocoding.forward(address, (err, coordinates) => {
 # examples/notes/add-route-notes
 <a name="examplesoptimizationsget-an-optimization"></a>
 # examples/optimizations/get-an-optimization
-get-an-optimization.js.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey)
-const optimizationId = "07372F2CF3814EC6DFFAFE92E22771AA"
-route4me.Optimizations.get(optimizationId, (err, optimization) => {
-	debug("error  ", err)
-	debug("result ", optimization)
-	// Expectations about result
-	expect(err).is.null
-	expect(optimization).has.property("optimization_problem_id", "07372F2CF3814EC6DFFAFE92E22771AA")
-	// TODO: remove `done` call from examples
-	done()
-})
+Set `ROUTE4ME_API_KEY` and run the [lookup example](../../../examples/Optimizations/get-an-optimization.js)
+from the repository root with an existing optimization ID.
+
+```sh
+node examples/Optimizations/get-an-optimization.js OPTIMIZATION_ID
 ```
+
+It prints the optimization ID and state. To find optimizations by search text
+or scheduled dates, use the [filtered listing examples](../../../examples/Optimizations/README.md).
 
 <a name="examplesroute4meoptions-promise-bluebird"></a>
 # examples/route4me/options-promise-bluebird

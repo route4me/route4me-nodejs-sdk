@@ -1,48 +1,16 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { runExample, UsageError } = require("./run-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const opt_id = "0613EF353999F43E17B17DD07DDED59E"
-		const opt_data = {
-			"parameters": {
-				"algorithm_type": 1,
-				"member_id" : 2126837,
-				"device_type": "web",
-				"distance_unit": "mi",
-				"optimize": "Distance",
-				"route_max_duration": 86400,
-				"route_time": 0,
-				"store_route": "true",
-				"travel_mode": "Driving",
-				"vehicle_capacity": 1,
-				"vehicle_max_distance_mi": 10000
-			}
-		}
-		route4me.Optimizations.update(opt_id, opt_data, (err, optimization) => {
-			debug("error  ", err)
-			debug("result ", optimization)
+async function updateOptimization(optimizations, args) {
+	const [id, routeName, option] = args
+	if (!id || !routeName || args.length > 3 || (option !== undefined && option !== "--reoptimize")) {
+		throw new UsageError("Supply an optimization ID and route name, optionally followed by --reoptimize.")
+	}
+	const data = { parameters: { route_name: routeName } }
+	await optimizations.update(id, data, option === "--reoptimize")
+	return "Updated optimization " + id
+}
 
-			// Expectations about result
-			expect(err).is.null
-
-			expect(optimization).exist
-
-			console.log(optimization)
-
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+module.exports = updateOptimization
+if (require.main === module) runExample(updateOptimization)
