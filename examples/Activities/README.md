@@ -8,6 +8,7 @@ member or route ID from your account.
 | Read up to ten activities from the past seven calendar days | `node examples/Activities/get-last-activities.js` |
 | Read ten activities for a member | `node examples/Activities/get-activities-by-member.js MEMBER_ID` |
 | Read ten team activities for an existing route | `node examples/Activities/get-route-team-activities.js ROUTE_ID` |
+| Read note-insert events for an existing route | `node examples/Activities/search-note-inserted.js ROUTE_ID` |
 | Read destination update events | `node examples/Activities/search-destination-updated.js` |
 | Add a message to an existing route | `node examples/Activities/log-custom-activity.js ROUTE_ID "Message text"` |
 
