@@ -180,3 +180,40 @@ these files. No baseline measurement, runtime verification of the workload or
 speedup is claimed. Query encoding workloads, multipart setup, response parsing,
 allocation/GC profiling and the remaining #219/#222 acceptance criteria remain
 open.
+
+## Paginated optimization reads
+
+The [transport investigation](https://github.com/route4me/route4me-nodejs-sdk/issues/223)
+includes the cost of retrieving consecutive pages. This workload calls the staged SDK's
+`Optimizations.list([], { limit, offset })` in promise mode. It retrieves 1, 10 or
+100 full pages in order, with 10, 100 or 1,000 records per page. These nine combinations
+let readers compare the cost of an additional request with the cost of a larger page.
+Each traversal has one outstanding request at a time.
+
+Stage the harness with its pinned `superagent-mocker` development dependency and
+the two SDK packages with their resolved dependencies on the authorized, isolated
+measurement worker. Record their revisions and the worker settings used above.
+
+```sh
+node build-config/benchmarks/pagination.js "$BASELINE_DIR" "$BASELINE_REVISION" "$CANDIDATE_DIR" "$CANDIDATE_REVISION" 20 223 > pagination.json
+```
+
+Each fresh child installs the offline socket guard before loading its staged SDK.
+The mock supplies a synthetic page for each request. Its zero-delay timer schedules
+each response on the event loop, so timer scheduling contributes to both first-page
+and total elapsed time. The harness uses the mock's JavaScript response objects.
+The byte count describes their UTF-8 JSON representation. HTTP encoding, socket
+reuse, network latency, cancellation and streaming backpressure need separate workloads.
+
+Each child records a first traversal, one warm-up and three measured traversals.
+Keep the raw first-page and whole-traversal observations with the case's page count,
+page size and exact request count. The page wait includes the mock's timer, page
+construction and SDK settlement. The fixture timer measures the portion spent
+building and sizing the page. Consumer time covers checking and hashing the result
+after the SDK promise settles. These intervals let readers interpret end-to-end
+time without subtracting an assumed network delay. The paired summaries include
+CPU per request and process peak RSS across staged revisions.
+Peak RSS includes the SDK, mock, fixture and verification work. Collect at least five
+independent batches before interpreting variation. Executing measurements requires
+separate authorization. Hosted regressions exercise fixture bounds and two consecutive
+SDK reads. The timing driver runs only when invoked explicitly.
