@@ -27,6 +27,28 @@ describe("example documentation source inclusion", () => {
 		expect(changed).to.contain('module.exports = () => "updated"')
 	})
 
+	it("updates named examples independently on one page and keeps its anchors", () => {
+		const first = "<!-- example-source:first:start -->\nold A\n<!-- example-source:first:end -->"
+		const second = "<!-- example-source:second:start -->\nold B\n<!-- example-source:second:end -->"
+		const anchor = '<a name="existing-link"></a>'
+		const both = [first, anchor, second].join("\n\n")
+		const updated = includeSource(both, source, "second")
+		expect(updated).to.contain(first + "\n\n" + anchor)
+		expect(updated).to.contain(source)
+		expect(updated).not.to.contain("old B")
+		const complete = includeSource(updated, "new A", "first")
+		expect(complete).to.equal(includeSource(includeSource(both, "new A", "first"), source, "second"))
+		expect(includeSource(complete, source, "second")).to.equal(complete)
+	})
+
+	it("rejects an incomplete or overlapping named example block", () => {
+		const first = "<!-- example-source:first:start -->"
+		const last = "<!-- example-source:first:end -->"
+		expect(() => includeSource(document, source, "missing")).to.throw("Expected one ordered pair")
+		expect(() => includeSource(first + "\n" + end, source, "first")).to.throw("Expected one ordered pair")
+		expect(() => includeSource(first + "\n" + document + "\n" + last, source, "first")).to.throw("must not overlap")
+	})
+
 	it("rejects missing, reversed or duplicate markers", () => {
 		;["", start, end, `${end}\n${start}`, `${start}\n${start}\n${end}`, `${start}\n${end}\n${end}`].forEach((invalid) => {
 			expect(() => includeSource(invalid, source)).to.throw("Expected one ordered pair")

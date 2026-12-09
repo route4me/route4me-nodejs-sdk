@@ -5,26 +5,36 @@ const path = require("path")
 const { includeSource, normalize } = require("./example-docs-format")
 
 const root = path.resolve(__dirname, "..")
-const examples = [
-	["examples/AddressBookV5/get-paginated-addresses.js", "book/en/examples/address-book-pagination.md"],
-	["examples/Orders/add-order-custom-fields.js", "book/en/examples/create-order-custom-field.md"],
-]
+const pages = {
+	"book/en/examples/address-book-pagination.md": [["examples/AddressBookV5/get-paginated-addresses.js"]],
+	"book/en/examples/create-order-custom-field.md": [["examples/Orders/add-order-custom-fields.js"]],
+	"book/en/examples/all.md": [
+		["examples/Geocoding/forward-geocode-address.js", "forward-geocoding"],
+		["examples/Route4Me/options-promise-bluebird.js", "bluebird-geocoding"],
+	],
+}
 
 function main(args) {
 	if (args.length !== 1 || !["--check", "--write"].includes(args[0])) {
 		throw new Error("Usage: node build-config/sync-example-docs.js --check|--write")
 	}
-	for (const [sourceFile, documentFile] of examples) {
-		const source = fs.readFileSync(path.join(root, sourceFile), "utf8")
-		const document = fs.readFileSync(path.join(root, documentFile), "utf8")
-		const updated = includeSource(document, source)
-		if (normalize(document) !== updated) {
-			if (args[0] === "--check") {
-				throw new Error(`${documentFile} is out of date with ${sourceFile}; refresh with node build-config/sync-example-docs.js --write`)
+	for (const [documentFile, examples] of Object.entries(pages)) {
+		const document = normalize(fs.readFileSync(path.join(root, documentFile), "utf8"))
+		let updated = document
+		for (const [sourceFile, section] of examples) {
+			const source = fs.readFileSync(path.join(root, sourceFile), "utf8")
+			const next = includeSource(updated, source, section)
+			if (args[0] === "--check" && updated !== next) {
+				throw new Error(`${documentFile} is out of date with ${sourceFile}. Refresh with node build-config/sync-example-docs.js --write`)
 			}
+			updated = next
+		}
+		if (document !== updated) {
 			fs.writeFileSync(path.join(root, documentFile), updated)
 		}
-		console.log(`Example documentation synchronized: ${sourceFile} -> ${documentFile}`)
+		for (const [sourceFile] of examples) {
+			console.log(`Example documentation synchronized: ${sourceFile} -> ${documentFile}`)
+		}
 	}
 }
 

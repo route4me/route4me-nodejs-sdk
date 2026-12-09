@@ -37,7 +37,11 @@ The [address book pagination page](../examples/address-book-pagination.md) embed
 that example's complete source between `example-source` markers. The small
 `build-config/sync-example-docs.js` utility reads the source as text; it does not
 import or execute the example. It replaces only the marked block, normalizes
-line endings, and preserves the surrounding explanation. The source-to-page pairs in the script specify which examples appear in the book.
+line endings, and preserves the surrounding explanation. Register each source
+under its book page in the script. A page with multiple examples gives each
+block its own name, such as `<!-- example-source:forward-geocoding:start -->`
+and `<!-- example-source:forward-geocoding:end -->`. Keep each pair within its
+own section so links to neighboring examples continue to work.
 
 After editing the source, refresh the embedded block with:
 
@@ -59,7 +63,8 @@ navigation without a documentation server or an external publishing step.
 ## Remaining coverage
 
 The book includes tested examples for paginating address book contacts and
-creating an order custom field. The existing JSDoc/GitBook build and
-`examples/all.md` collection continue to serve the rest of the book.
+creating an order custom field. The [combined examples page](../examples/all.md)
+also includes the native and Bluebird forward-geocoding examples from their
+tested sources.
 Issue #32 also tracks adoption across the historical example catalog and
 publication to the external website.
