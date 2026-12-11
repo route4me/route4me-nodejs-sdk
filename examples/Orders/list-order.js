@@ -1,30 +1,14 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai");
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { run, requireOrderId } = require("./order-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	var expect = chai.expect;
-	it(path.basename(__filename), (done) => {
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const orderId = "2662757"
-		route4me.Orders.list(orderId, (err, orderResult) => {
-			debug("error  ", err)
-			debug("result ", orderResult)
+// With no IDs, Orders.list() retrieves all orders. This makes one SDK request
+// and returns its array of complete order records without selecting fields.
+async function listOrders(client, orderIds) {
+	if (!orderIds.length) return client.Orders.list()
+	const ids = orderIds.map(requireOrderId)
+	return client.Orders.list(ids)
+}
 
-			// Expectations about result
-			expect(err).is.null
-			expect(orderResult).exist			
-			console.log(orderResult);
-			//expect(noteResult).has.property("order")
-
-		})
-		done()
-	})
-})
+if (require.main === module) run(listOrders)
+module.exports = listOrders

@@ -10,7 +10,7 @@ Route4Me Javascript team:
 
 # License
 
-NPM package `route4me-node` is distributed under the terms of ISC license
+NPM package `route4me-nodejs-sdk` is distributed under the terms of ISC license
 
 > Copyright (C) 2009-2017 Route4Me
 > 

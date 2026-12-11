@@ -3,75 +3,56 @@
 ## Install
 
 ```shell
-npm install --save route4me-node
+npm install route4me-nodejs-sdk
 ```
 
 ## Usage
 
-Simple use case - without additional options
+Set `ROUTE4ME_API_KEY` in your environment before running these examples.
+Each lists up to ten optimizations from your account.
 
 ```javascript
+const Route4Me = require("route4me-nodejs-sdk")
+const client = new Route4Me(process.env.ROUTE4ME_API_KEY)
 
-const Route4Me = require("route4me-node")	// module and constructor instance
-
-const apiKey = '11111111111111111111111111111111'
-const route4me = new Route4Me(apiKey)
-route4me.Optimizations.list( function callback(err, optimizations) {
-	console.log(err)
-	console.log(optimizations)
+client.Optimizations.list([], { limit: 10 }, (error, optimizations) => {
+    if (error) {
+        console.error("Could not list optimizations.")
+        return
+    }
+    console.log(optimizations)
 })
 ```
 
 ### Promisified version
 
-It is very convenient to use **Promises** (read more on [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) or on [A+ Promises](https://www.promisejs.org/)).
-
-You could enable promises for `Route4Me` library, passing an appropriate option.
-
 #### Case 1: global Promise
 
-Enable promises, using global `Promise` object (will fail, if global `Promise` is not defined)
+Set `promise: true` to use the native Promise constructor.
 
 ```javascript
+const Route4Me = require("route4me-nodejs-sdk")
+const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
 
-const Route4Me = require("route4me-node")	// module and constructor instance
-
-const apiKey = '11111111111111111111111111111111'
-
-// create promisified version
-const route4me = new Route4Me(apiKey, {
-	promise: true
-})
-
-route4me.Optimizations.list()
-	.then((optimizations) => {
-		console.log(err)
-		console.log(optimizations)
-	})
-
+client.Optimizations.list([], { limit: 10 })
+    .then(optimizations => console.log(optimizations))
+    .catch(() => console.error("Could not list optimizations."))
 ```
 
 #### Case 2: Custom promises library
 
-You could use your favourite `Promises`-library, instead of global `Promise`, just pass a link to constructor
+To use Bluebird, install it in your application and pass its constructor to the SDK.
 
-In the example the [BlueBird](https://www.npmjs.com/package/bluebird) package will be used (should be installed separately)
+```shell
+npm install bluebird
+```
 
 ```javascript
+const Bluebird = require("bluebird")
+const Route4Me = require("route4me-nodejs-sdk")
+const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: Bluebird })
 
-const bluebird = require("bluebird")	    // Promises library
-const Route4Me = require("route4me-node")	// module and constructor instance
-
-const apiKey = '11111111111111111111111111111111'
-
-// create promisified version
-const route4me = new Route4Me(apiKey, {
-	promise: bluebird
-})
-
-route4me.Optimizations.list()
-	.then((optimizations) => {
-		console.log(err)
-		console.log(optimizations)
-	})
+client.Optimizations.list([], { limit: 10 })
+    .then(optimizations => console.log(optimizations))
+    .catch(() => console.error("Could not list optimizations."))
 ```
