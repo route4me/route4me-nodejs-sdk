@@ -42,6 +42,7 @@ jobs:
           # Fetch only the notes tree. Never check out or execute PR code here.
           git init -q --bare receipts.git
           for attempt in {1..84}; do
+            echo "Checking signed receipt ($attempt/84)"
             if git -C receipts.git fetch -q --no-tags --depth=1 \
                 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/notes/sdk-security-v1 2>/dev/null &&
                 git -C receipts.git cat-file blob "FETCH_HEAD:$REVISION" > note 2>/dev/null; then
