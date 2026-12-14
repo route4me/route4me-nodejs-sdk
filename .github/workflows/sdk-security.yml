@@ -1,0 +1,68 @@
+name: SDK security
+
+on:
+  pull_request:
+  push:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: '23 5 * * 1'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  security:
+    name: SDK security gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The isolated worker runs Trivy (HIGH/CRITICAL vulnerabilities,
+      # secrets and misconfiguration),
+      # plus npm audit --audit-level=high.
+      # Only a signed verdict leaves the private audit environment.
+      - name: Verify the security receipt for this revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          [[ -n "$started" && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          cutoff=$(( $(date -d "$started" +%s) - 300 ))
+          cd "$RUNNER_TEMP"
+          cat > verifier.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MCowBQYDK2VwAyEAd6F5t7AMjnK1L1GarhXOOld1lfo9jky6QCeWudi2DXg=
+          -----END PUBLIC KEY-----
+          KEY
+          # Fetch only the notes tree. Never check out or execute PR code here.
+          git init -q --bare receipts.git
+          for attempt in {1..84}; do
+            echo "Checking signed receipt ($attempt/84)"
+            if git -C receipts.git fetch -q --no-tags --depth=1 \
+                "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/notes/sdk-security-v1 2>/dev/null &&
+                git -C receipts.git cat-file blob "FETCH_HEAD:$REVISION" > note 2>/dev/null; then
+              read -r repo sha issued verdict signature < note
+              [[ "$repo" == "$GITHUB_REPOSITORY" && "$sha" == "$REVISION" ]]
+              [[ "$issued" =~ ^[0-9]{10}$ && "$verdict" =~ ^(success|failure)$ ]]
+              printf '%s %s %s %s' "$repo" "$sha" "$issued" "$verdict" > message
+              printf '%s' "$signature" | base64 -d > signature.bin
+              openssl pkeyutl -verify -pubin -inkey verifier.pem -rawin \
+                -in message -sigfile signature.bin > /dev/null
+              if (( issued >= cutoff && issued <= $(date +%s) + 60 )); then
+                if [[ "$verdict" == success ]]; then
+                  echo "Security checks passed for $REVISION"
+                  exit 0
+                fi
+                echo "::error::Security gate blocked. Consult private scan records."
+                exit 1
+              fi
+            fi
+            sleep 30
+          done
+          echo "::error::No fresh receipt. Check worker admission and rerun."
+          exit 1
