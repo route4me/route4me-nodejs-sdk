@@ -326,10 +326,26 @@ describe(helper.toSuiteName(__filename), () => {
 
 					helper.expectRequest(req,
 						"DELETE",
-						route4meClient.baseUrl5() + "/api/v5.0/recurring-routes/route-schedules/66C2AC4A323053FF0A40FEB6918ACF5E/items",
+						route4meClient.baseUrl5() + "/api/v5.0/recurring-routes/route-schedules/66C2AC4A323053FF0A40FEB6918ACF5E",
 						{},
 						null
 					)
+					done()
+				})
+			})
+
+			it("should return the status and validate it as SchedulesStatus.Boolean", (done) => {
+				let context
+				const validate = (data, ctx) => { context = ctx; return data }
+				const client = new route4me.Route4Me(testApiKey, { validate })
+
+				saMock.clearRoutes()
+				saMock.del("*", () => ({ "body": { "status": true } }))
+
+				client.Schedules.deleteRouteSchedule(routeId, (err, res) => {
+					expect(err).is.null
+					expect(res).to.deep.equal({ "status": true })
+					expect(context).to.equal("SchedulesStatus.Boolean")
 					done()
 				})
 			})

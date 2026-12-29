@@ -271,8 +271,11 @@ class Schedules {
 	}
 
 	/**
-	 * Delete the specified route schedule.
+	 * Delete the schedule of the specified route. The route itself is not deleted.
+	 * The result is `{ "status": true }`, the same as for `deleteRouteSchedules`.
 	 *
+	 * @deprecated Use `deleteRouteSchedules` instead.
+	 * @see {@link Schedules.html#Schedules+deleteRouteSchedules Schedules.deleteRouteSchedules}
 	 * @see {@link https://support.route4me.com/optimize-recurring-routes-and-schedule-delivery-for-repeat-orders}
 	 * @since 1.0.18
 	 *
@@ -282,8 +285,8 @@ class Schedules {
 	deleteRouteSchedule(routeId, callback) {
 		return this.r._makeRequest5({
 			method: "DELETE",
-			path: `/api/v5.0/recurring-routes/route-schedules/${routeId}/items`,
-			validationContext: "SchedulesStatus.RouteScheduleList",
+			path: `/api/v5.0/recurring-routes/route-schedules/${routeId}`,
+			validationContext: "SchedulesStatus.Boolean",
 		}, callback)
 	}
 
