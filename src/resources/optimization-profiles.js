@@ -35,6 +35,32 @@ class OptimizationProfiles {
 		}, callback)
 	}
 
+	/**
+	 * Create a single optimization profile from its settings.
+	 *
+	 * Sends a flat JSON object to the V5 profile collection using bearer
+	 * authentication. The complete API response is returned unchanged.
+	 *
+	 * @param {object} profile - Profile settings, including any optional API fields
+	 * @param {string} profile.profile_name - Required non-empty profile name
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	create(profile, callback) {
+		if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
+			return this.r._makeError(new TypeError("Expected a profile object."), callback)
+		}
+		if (typeof profile.profile_name !== "string" || !profile.profile_name.trim()) {
+			return this.r._makeError(new TypeError("Expected a non-empty profile_name."), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/optimization-profiles",
+			body: profile,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
 	/** Retrieve a single profile by its ID. */
 	getById(profileId, callback) {
 		return this._requestById("GET", profileId, null, callback)
