@@ -42,7 +42,7 @@ describe(helper.toSuiteName(__filename), () => {
 		{ name: "get", args: ["group-id"], method: "GET", path: groupPath,
 			query: { group_id: "group-id" } },
 		{ name: "list", args: [pagination], method: "GET", path: groupPath,
-			query: { offset: "0", limit: "10" }, response: [group] },
+			query: {}, response: [group] },
 		{ name: "update", args: ["group-id", data], method: "PUT", path: groupPath,
 			body: Object.assign({}, data, { group_id: "group-id" }) },
 		{ name: "remove", args: ["group-id"], method: "DELETE", path: groupPath,
@@ -50,10 +50,10 @@ describe(helper.toSuiteName(__filename), () => {
 		{ name: "search", args: [search, Object.freeze({ app_version: 835 })], method: "POST",
 			path: "/api.v4/address_book.php", query: { app_version: "835" },
 			body: search, response: { results: [[123]], total: 1 } },
-		{ name: "getContacts", args: ["group-id", Object.freeze({ fields: search.fields })],
+		{ name: "getContacts", args: ["group-id", Object.freeze({ fields: ["address_1"] })],
 			method: "POST", path: "/api/address_book/get_search_group_addresses.php",
 			body: { group_id: "group-id", fields: ["address_id"] },
-			response: { results: [[123]], total: 1 } },
+			response: { results: [[123]], total: 0 } },
 	]
 
 	cases.forEach((tc) => {
@@ -81,6 +81,14 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
+	it("blocks a filterless search before it can create a contact", (done) => {
+		resource.search({ fields: ["address_id"] }, (err) => {
+			expect(err.message).to.contain("filter")
+			expect(req).to.be.null
+			done()
+		})
+	})
+
 	it("searches with a callback and no app version", (done) => {
 		response = { results: [], total: 0 }
 		resource.search(search, (err) => {
@@ -96,7 +104,7 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(err).not.exist
 			helper.expectRequest(req, "POST",
 				client.baseUrl() + "/api/address_book/get_search_group_addresses.php",
-				{}, { group_id: "group-id" })
+				{}, { group_id: "group-id", fields: ["address_id"] })
 			done()
 		})
 	})

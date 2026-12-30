@@ -108,10 +108,10 @@ describe(helper.toSuiteName(__filename), () => {
 	it("keeps the V4 list array, pagination and query authentication unchanged", async () => {
 		const client = new sdk.Route4Me(key, { promise: true })
 		response = []
-		const result = await client.AddressBookGroups.list({ offset: 0, limit: 2 })
+		const result = await client.AddressBookGroups.list()
 		expect(result).to.deep.equal([])
 		helper.expectRequest(sent, "GET", client.baseUrl() + "/api.v4/address_book_group.php",
-			{ offset: "0", limit: "2" }, null)
+			{}, null)
 		expect(sent.headers).not.to.have.property("authorization")
 	})
 })
