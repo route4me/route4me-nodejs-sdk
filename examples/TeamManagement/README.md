@@ -28,9 +28,11 @@ ID; they never select the first user returned by a list operation.
 
 For creation, `ROUTE4ME_USER_JSON` is a JSON object with
 `member_first_name`, `member_last_name`, `member_email` and `member_type`, plus
+`OWNER_MEMBER_ID` (a positive integer required for single creation only) and
 the additional account-appropriate fields you need. The separate
 `ROUTE4ME_NEW_USER_PASSWORD` becomes `new_password`. For an update, provide a
-nonempty object containing only the fields you intend to change. Field names
+nonempty object. Read the user first and send back `vehicle_ids`, `facility_ids`
+and `optimization_profile_id` because omitted values can be cleared. Field names
 and false/zero values pass through unchanged. See the existing
 [TeamManagement method documentation](../../src/resources/team-management.js).
 
@@ -38,7 +40,7 @@ For bulk creation, `ROUTE4ME_USERS_JSON` is a nonempty JSON array of complete
 user objects. Each object includes the four creation fields above and its own
 `new_password`. Keep this value in the environment, out of command arguments
 and committed files. `ROUTE4ME_CONFLICTS` defaults to `fail`; `skip` and
-`overwrite` are explicit alternatives. `overwrite` can replace existing users.
+`overwrite` are explicit alternatives. An existing email returns HTTP 406 for every conflicts setting.
 The example submits the bulk operation once; it does not poll or claim the
 background work has finished.
 

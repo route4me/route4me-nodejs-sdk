@@ -62,7 +62,7 @@ describe("runnable team and legacy member examples", () => {
 		{ name: "list-members", verb: "GET", path: "/api.v4/user.php" },
 		{ name: "remove-member", verb: "DELETE", path: "/api.v4/user.php", body: { member_id: 123 }, result: true },
 		{ name: "create-team-user", verb: "POST", path: "/api/v5.0/team/users", v5: true,
-			body: Object.assign({}, teamUser, { new_password: password }) },
+			body: Object.assign({}, teamUser, { OWNER_MEMBER_ID: 42, new_password: password }) },
 		{ name: "get-team-user", verb: "GET", path: "/api/v5.0/team/users/123", v5: true },
 		{ name: "list-team-users", verb: "GET", path: "/api/v5.0/team/users", v5: true },
 		{ name: "update-team-user", verb: "PATCH", path: "/api/v5.0/team/users/123", v5: true, body: teamUser },
@@ -73,6 +73,7 @@ describe("runnable team and legacy member examples", () => {
 
 	cases.forEach(testCase => {
 		it(`${testCase.name} invokes its existing SDK method once with the supplied inputs`, () => {
+			if (testCase.name === "create-team-user") env.ROUTE4ME_USER_JSON = JSON.stringify({ ...teamUser, OWNER_MEMBER_ID: 42 })
 			if (testCase.legacy) env.ROUTE4ME_USER_JSON = JSON.stringify(legacyUser)
 			const snapshot = Object.assign({}, env)
 			return examples[testCase.name](Object.freeze(env)).then(result => {
@@ -147,6 +148,8 @@ describe("runnable team and legacy member examples", () => {
 			expect(requests).to.have.length(1)
 		})
 	})
+
+	it("requires an owner for single creation", () => rejectsWithoutRequests(examples["create-team-user"], env))
 
 	it("propagates SDK errors to programmatic callers", () => {
 		status = 403

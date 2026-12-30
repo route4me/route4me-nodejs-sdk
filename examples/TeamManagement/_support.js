@@ -67,7 +67,8 @@ function createClient(apiKey) {
 function cli(main, output = console, state = process) {
 	return Promise.resolve().then(() => main()).then(() => {
 		output.log("Operation completed")
-	}).catch(() => {
+	}).catch(error => {
+		if (error && Number.isInteger(error.statusCode)) output.error(`HTTP ${error.statusCode}`)
 		output.error("Operation failed. Check the required environment variables, input and account permissions.")
 		state.exitCode = 1
 	})
