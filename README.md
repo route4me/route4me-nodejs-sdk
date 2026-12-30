@@ -19,6 +19,8 @@ Access Route4Me's logistics-as-a-service API using our Node.js SDK
 
 # Installation
 
+Location queries and exports: [usage and runnable examples](examples/Locations/README.md).
+
 Route status: [five standalone examples and settings](examples/RouteStatus/README.md).
 
 ```
