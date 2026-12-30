@@ -23,6 +23,11 @@ function territoryQuery(filters) {
 		if ("string" !== typeof options[field]) throw new errors.Route4MeError(`${field} must be a string`)
 		query[field] = options[field]
 	})
+	if (undefined !== query.search_query && !query.search_query.trim()) delete query.search_query
+	if ((undefined === query.scheduled_start) !== (undefined === query.scheduled_end) ||
+		(undefined !== query.scheduled_start && (!query.scheduled_start.trim() || !query.scheduled_end.trim()))) {
+		throw new errors.Route4MeError("scheduled_start and scheduled_end must be supplied together")
+	}
 	const flags = ["addresses", "orders", "addresses_count", "orders_count"]
 	flags.forEach((field) => {
 		if (null === options[field] || undefined === options[field]) return
@@ -41,6 +46,7 @@ class TerritoriesV5 {
 
 	/**
 	 * List territories with optional point, order-date and address/order filters.
+	 * Dates filter orders and orders_count only. Supply both range endpoints or neither.
 	 * The API response, including its results array, is returned unchanged.
 	 * @param {Object} [options] Query filters; null fields are omitted
 	 * @param {number} [options.lat] Latitude, supplied with lng

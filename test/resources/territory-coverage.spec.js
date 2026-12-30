@@ -109,10 +109,10 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	it("preserves zero coordinates, false flags and empty search text", () => {
+	it("preserves zero coordinates and false flags but omits empty search text", () => {
 		const client = new Route4Me(apiKey, { promise: true })
 		return client.TerritoriesV5.list({ lat: 0, lng: 0, addresses: false, search_query: "" }).then(() => {
-			expectV5Request(client, { lat: "0", lng: "0", addresses: "0", search_query: "" })
+			expectV5Request(client, { lat: "0", lng: "0", addresses: "0" })
 		})
 	})
 
@@ -125,7 +125,8 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	const invalidFilters = [{ lat: 40.5 }, { lng: -74.5 }, { lat: 0, lng: null }, { lat: Infinity, lng: 0 }, { date: new Date() }, { orders: "false" }, []]
+	const invalidFilters = [{ scheduled_start: "2026-01-01" }, { scheduled_end: "2026-01-31" },
+		{ lat: 40.5 }, { lng: -74.5 }, { lat: 0, lng: null }, { lat: Infinity, lng: 0 }, { date: new Date() }, { orders: "false" }, []]
 	invalidFilters.forEach((filters, index) => {
 		it(`rejects invalid V5 filters case ${index + 1} without a request`, (done) => {
 			new Route4Me(apiKey).TerritoriesV5.list(filters, (error) => {

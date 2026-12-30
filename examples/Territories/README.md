@@ -66,7 +66,6 @@ const territory = await require("./get")(client, territoryId, {
 const territories = await require("./list-v5")(client, {
   lat: 40.5,
   lng: -74.5,
-  date: "2026-01-15",
   scheduled_start: "2026-01-01",
   scheduled_end: "2026-01-31",
   search_query: "Depot",
@@ -77,6 +76,10 @@ const territories = await require("./list-v5")(client, {
 })
 console.log(territories.results)
 ```
+
+Use either `date` or both `scheduled_start` and `scheduled_end`. A range takes
+precedence over `date`. Dates restrict `orders` and `orders_count` only. All
+matching territories remain in the list. Empty search text is omitted.
 
 All V5 filters are optional. Supply numeric latitude and longitude together;
 date/range/search values are strings. The four address/order flags are booleans
