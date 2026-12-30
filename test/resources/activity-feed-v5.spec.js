@@ -25,7 +25,7 @@ describe(helper.toSuiteName(__filename), () => {
 	it("uses the documented V5 feed endpoint and preserves pagination metadata", () =>
 		client.ActivityFeed.getFeedV5().then((result) => {
 			expect(result).to.deep.equal(feed)
-			helper.expectRequest(req, "GET", "https://wh.route4me.com/modules/api/v5.0/activity-feed", null, null)
+			helper.expectRequest(req, "GET", "https://wh.route4me.com/modules/api/v5.0/activity-feed", null, {})
 		}))
 
 	it("never serializes a JSON null body for the feed", async () => {
@@ -42,7 +42,7 @@ describe(helper.toSuiteName(__filename), () => {
 		const parameters = Object.freeze({ start: 0, end: 10, limit: 40 })
 		return client.ActivityFeed.getFeedV5(parameters).then(() => {
 			helper.expectRequest(req, "GET", client.baseUrl5() + "/api/v5.0/activity-feed",
-				{ start: "0", end: "10", limit: "40" }, null)
+				{ start: "0", end: "10", limit: "40" }, {})
 			expect(parameters).not.to.have.property("api_key")
 		})
 	})
@@ -52,7 +52,7 @@ describe(helper.toSuiteName(__filename), () => {
 		callbackClient.ActivityFeed.getFeedV5((err, result) => {
 			expect(err).is.null
 			expect(result).to.deep.equal(feed)
-			helper.expectRequest(req, "GET", "https://feed.example.invalid/modules/api/v5.0/activity-feed", null, null)
+			helper.expectRequest(req, "GET", "https://feed.example.invalid/modules/api/v5.0/activity-feed", null, {})
 			done()
 		})
 	})
@@ -63,7 +63,7 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(err).is.null
 			expect(result).to.deep.equal(feed)
 			helper.expectRequest(req, "GET", callbackClient.baseUrl5() + "/api/v5.0/activity-feed",
-				{ start_cursor: "next", limit: "40" }, null)
+				{ start_cursor: "next", limit: "40" }, {})
 			done()
 		})
 	})
@@ -89,7 +89,7 @@ describe(helper.toSuiteName(__filename), () => {
 		return getAccountActivities(client, feed).then((result) => {
 			expect(result).to.deep.equal(feed)
 			helper.expectRequest(req, "GET", client.baseUrl5() + "/api/v5.0/activity-feed",
-				{ start_cursor: "next", limit: "40" }, null)
+				{ start_cursor: "next", limit: "40" }, {})
 		})
 	})
 })
