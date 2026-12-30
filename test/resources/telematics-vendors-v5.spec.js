@@ -62,7 +62,7 @@ describe(helper.toSuiteName(__filename), () => {
 			search: "fleet",
 			country: "US",
 			feature: "satellite",
-			features: Object.freeze(["gps", "engine hours"]),
+			features: Object.freeze([29, "30"]),
 			size: "global",
 			is_integrated: true,
 			display_hidden: false,
@@ -76,12 +76,12 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(result).to.deep.equal(response)
 			expectBearerRequest(catalogPath, {
 				search: "fleet", country: "US", feature: "satellite", size: "global",
-				"features[]": "gps,engine hours", is_integrated: "1", display_hidden: "0",
+				"features[]": "29,30", is_integrated: "1", display_hidden: "0",
 				page: "2", per_page: "50",
 			})
 			// The mock stringifies arrays; inspect the array passed to Superagent before that conversion.
 			const sentFeatures = querySpy.firstCall.args[0]["features[]"]
-			expect(sentFeatures).to.deep.equal(["gps", "engine hours"])
+			expect(sentFeatures).to.deep.equal([29, "30"])
 			expect(sentFeatures).not.to.equal(filters.features)
 			expect(filters.is_integrated).to.equal(true)
 			expect(filters.display_hidden).to.equal(false)
@@ -188,8 +188,17 @@ describe(helper.toSuiteName(__filename), () => {
 	})
 
 	const invalidFilters = [false, "fleet", [], { search: 1 }, { features: "gps" },
-		{ features: [1] }, { is_integrated: "false" }, { display_hidden: 0 },
+		{ features: ["gps"] }, { is_integrated: "false" }, { display_hidden: 0 },
 		{ page: 0 }, { page: 1.5 }, { per_page: 501 }]
+	it("does not list vendors when the connection ID is missing", (done) => {
+		const client = new Route4Me(testApiKey)
+		client.TelematicsVendorsV5.get(undefined, (error) => {
+			expect(error.message).to.contain("vendor_id")
+			expect(req).to.be.null
+			done()
+		})
+	})
+
 	invalidFilters.forEach((filters, index) => {
 		it(`reports invalid filter case ${index + 1} before a request`, (done) => {
 			const client = new Route4Me(testApiKey)
