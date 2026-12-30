@@ -96,7 +96,7 @@ class Addresses {
 	 * })
 	 * @example
 	 * await client.Addresses.updateCustomData(destinationId, routeId, {
-	 *     is_visited: true, is_departed: false
+	 *     is_visited: true
 	 * })
 	 */
 	updateCustomData(id, routeId, customFields, callback) {

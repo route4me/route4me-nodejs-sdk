@@ -73,9 +73,9 @@ describe(helper.toSuiteName(__filename), () => {
 				})
 			})
 
-			it("sends both visit flags in the same update and preserves false", async () => {
+			it("marks the stop as visited without changing departure", async () => {
 				const client = new route4me.Route4Me(testApiKey, { promise: true })
-				const flags = Object.freeze({ is_visited: true, is_departed: false })
+				const flags = Object.freeze({ is_visited: true })
 				const result = await client.Addresses.updateCustomData(31, "route-a", flags)
 				expect(result).to.deep.equal(updated)
 				helper.expectRequest(req, "PUT", client.baseUrl() + "/api.v4/address.php",

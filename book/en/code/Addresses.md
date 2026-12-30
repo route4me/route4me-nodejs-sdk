@@ -70,12 +70,11 @@ const updated = await client.Addresses.updateCustomData(destinationId, routeId, 
 })
 ```
 
-To update visit and departure status together, send both flags in one call.
+Mark the stop as visited first. To record departure afterwards, use `Addresses.markDeparted`.
 
 ```js
 await client.Addresses.updateCustomData(destinationId, routeId, {
-    is_visited: true,
-    is_departed: false
+    is_visited: true
 })
 ```
 
