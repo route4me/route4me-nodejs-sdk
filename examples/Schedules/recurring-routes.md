@@ -55,7 +55,7 @@ Master route payload for `create-master-route`:
   "schedule_blacklist": [],
   "advance_interval": 1,
   "advance_schedule_interval_days": 0,
-  "schedule": [{"enabled":true,"mode":"daily","daily":{"every":1},"from":"2027-01-01","to":"2027-12-31"}],
+  "schedule": [{"enabled":true,"mode":"daily","daily":{"every":1},"from":"2027-01-01","to":{"mode":"date","untilDate":"2027-12-31"}}],
   "timezone": "America/New_York",
   "sync": false
 }
