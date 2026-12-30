@@ -29,16 +29,20 @@ describe(helper.toSuiteName(__filename), () => {
 			helper.expectRequest(req, "GET", client.baseUrl() + "/api.v4/activity_feed.php", null, null)
 		}))
 
+	it("passes the previous page cursor without an offset", () => {
+		const previous = { next_page_cursor: "cursor-123" }
+		return client.ActivityFeed.getFeed({ start_cursor: previous.next_page_cursor }).then(() => {
+			helper.expectRequest(req, "GET", client.baseUrl() + "/api.v4/activity_feed.php", { start_cursor: "cursor-123" }, null)
+		})
+	})
+
 	it("sends route, type, pagination and time filters without modifying caller input", () => {
 		const parameters = Object.freeze({
 			route_id: routeId,
 			activity_type: "insert-destination",
 			member_id: 123,
-			device_id: "device-123",
-			activity_message: "Arrived & waiting",
 			limit: 40,
 			offset: 0,
-			team: false,
 			start: 0,
 			end: 1735689600,
 		})
@@ -48,11 +52,8 @@ describe(helper.toSuiteName(__filename), () => {
 				route_id: routeId,
 				activity_type: "insert-destination",
 				member_id: "123",
-				device_id: "device-123",
-				activity_message: "Arrived & waiting",
 				limit: "40",
 				offset: "0",
-				team: "false",
 				start: "0",
 				end: "1735689600",
 			}, null)

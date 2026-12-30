@@ -143,17 +143,16 @@ class ActivityFeed {
 
 	/**
 	 * Get the V4 activity feed, including route, type and time filters.
+	 * With route_id, member_id, start and end do not narrow the result.
 	 * Uses API field names and returns the complete response, including pagination.
 	 *
 	 * @param {object} [parameters] - Activity feed query parameters
 	 * @param {string} [parameters.route_id] - Route ID
 	 * @param {string} [parameters.activity_type] - Activity type such as `insert-destination`
-	 * @param {string} [parameters.activity_message] - Message filter
 	 * @param {number} [parameters.member_id] - Member ID
-	 * @param {string} [parameters.device_id] - Device ID
-	 * @param {number} [parameters.limit] - Maximum records to return
+	 * @param {number} [parameters.limit] - Maximum records to return (up to 100)
 	 * @param {number} [parameters.offset] - First record offset
-	 * @param {boolean|string} [parameters.team] - Whether to include team activities
+	 * @param {string} [parameters.start_cursor] - Previous next_page_cursor. Omit offset when using a cursor.
 	 * @param {number} [parameters.start] - Start of time filter
 	 * @param {number} [parameters.end] - End of time filter
 	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the feed response
