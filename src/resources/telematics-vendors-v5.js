@@ -40,8 +40,9 @@ function vendorQuery(filters) {
 	})
 
 	if (undefined !== options.features && null !== options.features) {
-		if (!Array.isArray(options.features) || options.features.some(value => "string" !== typeof value)) {
-			throw new errors.Route4MeError("Vendor filter features must be an array of strings")
+		if (!Array.isArray(options.features) || options.features.some(value =>
+			"string" === typeof value ? !/^[1-9][0-9]*$/.test(value) : !Number.isSafeInteger(value) || value < 1)) {
+			throw new errors.Route4MeError("Vendor filter features must be an array of numeric feature IDs")
 		}
 		// Superagent repeats array keys; the explicit brackets preserve the API's features[] format.
 		query["features[]"] = options.features.slice()
@@ -72,7 +73,7 @@ class TelematicsVendorsV5 {
 	 * @param {string} [options.search] - Text in the vendor name
 	 * @param {string} [options.country] - Country code
 	 * @param {string} [options.feature] - One required feature
-	 * @param {string[]} [options.features] - Required features
+	 * @param {Array<number|string>} [options.features] - Match any of these numeric feature IDs
 	 * @param {string} [options.size] - Vendor size, such as global
 	 * @param {boolean} [options.is_integrated] - Filter by Route4Me integration status
 	 * @param {boolean} [options.display_hidden] - Include hidden vendors
@@ -107,10 +108,13 @@ class TelematicsVendorsV5 {
 	/**
 	 * Get one vendor, including its supported connection credentials and entities.
 	 *
-	 * @param {number|string} id - Vendor ID
+	 * @param {number|string} id - Connection vendor_id, distinct from catalog IDs
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	get(id, callback) {
+		if ("string" === typeof id ? !id.trim() : !Number.isSafeInteger(id) || id < 1) {
+			return this.r._makeError(new errors.Route4MeError("A connection vendor_id is required"), callback)
+		}
 		return this.r._makeRequest5({
 			method: "GET",
 			path: "/api/v5.0/telematics/vendors",
