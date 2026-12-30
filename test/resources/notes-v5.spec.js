@@ -10,8 +10,8 @@ const root = "/api/v5.0/notes"
 const note = Object.freeze({ note_id: 123, note_uuid: "note-uuid", contents: "Delivered", lat: 0, lng: 0 })
 const data = Object.freeze({ route_id: "route-123", address_id: 456, strNoteContents: "Delivered",
 	strUpdateType: "dropoff", dev_lat: 0, dev_lng: 0, remote_speed: 0,
-	custom_note_type: Object.freeze([12]), utc_time: 0 })
-const update = Object.freeze({ strNoteContents: "Updated", file: "api-file-value", custom_note_type: Object.freeze([]) })
+	custom_note_type: Object.freeze({ "12": "value" }), utc_time: 0 })
+const update = Object.freeze({ strNoteContents: "Updated", custom_note_type: Object.freeze({ "12": "updated" }) })
 const bulk = Object.freeze({ notes: Object.freeze([data]), device_type: "web" })
 const page = { data: [note], total: 6, current_page: 2, last_page: 2, per_page: 5 }
 const operations = [
@@ -126,7 +126,9 @@ describe(helper.toSuiteName(__filename), () => {
 		;[undefined, {}, { notes: [] }, { notes: new Array(1) }].forEach((invalid) => {
 			expect(() => client.NotesV5.bulkCreate(invalid)).to.throw(Route4MeError)
 		})
-		expect(() => client.NotesV5.update(123, null)).to.throw(Route4MeError)
+		for (const invalid of [null, {}, { strNoteContents: " " }]) {
+			expect(() => client.NotesV5.update(123, invalid)).to.throw(Route4MeError)
+		}
 		expect(req).to.be.null
 	})
 
@@ -136,6 +138,21 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(req.query.api_key).to.equal(apiKey)
 			expect(req.headers).not.to.have.property("authorization")
 		}))
+
+	it("retains the activity and device types on update", async () => {
+		response = { data: { activity_type: "dropoff", device_type: "web" } }
+		await require("../../code-examples/notes-v5").update(client, 123, "Changed")
+		expect(req.body).to.deep.equal({ strNoteContents: "Changed", strUpdateType: "dropoff", device_type: "web" })
+	})
+
+	it("omits empty metadata in callback mode", done => {
+		response = { activity_type: "", device_type: null }
+		require("../../code-examples/notes-v5").update(new Route4Me(apiKey), 123, "Changed", err => {
+			expect(err).to.be.null
+			expect(req.body).to.deep.equal({ strNoteContents: "Changed" })
+			done()
+		})
+	})
 
 	it("imports all examples without requests and forwards caller-selected targets", () => {
 		const examples = require("../../code-examples/notes-v5")

@@ -12,7 +12,21 @@ function get(client, noteId, callback) {
 }
 
 function update(client, noteId, text, callback) {
-	return client.NotesV5.update(noteId, { strNoteContents: text }, callback)
+	function changes(result) {
+		const note = result.data || result
+		const body = { strNoteContents: text }
+		if (note.activity_type) body.strUpdateType = note.activity_type
+		if (note.device_type) body.device_type = note.device_type
+		return body
+	}
+	if (typeof callback === "function") {
+		return client.NotesV5.get(noteId, (err, result) => {
+			if (err) return callback(err)
+			if (!result) return callback(new Error("Unable to read current note"))
+			return client.NotesV5.update(noteId, changes(result), callback)
+		})
+	}
+	return client.NotesV5.get(noteId).then(result => client.NotesV5.update(noteId, changes(result)))
 }
 
 function remove(client, noteId, callback) {

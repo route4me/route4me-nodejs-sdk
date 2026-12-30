@@ -60,7 +60,7 @@ class NotesV5 {
 	 * @param {String} data.strNoteContents Note text.
 	 * @param {Number} [data.address_id] Destination address ID.
 	 * @param {String} [data.destination_uuid] Destination UUID.
-	 * @param {String} [data.file] File value in the JSON API's format.
+	 * @param {Object} [data.custom_note_type] Values keyed by type ID, e.g. {"12": "value"}.
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	create(data, callback) {
@@ -84,11 +84,18 @@ class NotesV5 {
 	 * Update a note using the API's POST method and JSON field names.
 	 *
 	 * @param {String|Number} noteId Note ID or UUID.
-	 * @param {Object} data Updated note fields, such as strNoteContents.
+	 * @param {Object} data Updated note fields. Omission clears strUpdateType and device_type.
+	 * @param {String} data.strNoteContents Required note text.
+	 * @param {String} [data.strUpdateType] Send the existing activity_type to retain it.
+	 * @param {String} [data.device_type] Send the existing device_type to retain it.
+	 * @param {Object} [data.custom_note_type] Values keyed by type ID, e.g. {"12": "value"}.
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	update(noteId, data, callback) {
 		requireBody(data)
+		if ("string" !== typeof data.strNoteContents || !data.strNoteContents.trim()) {
+			throw new Route4MeError("A note update requires strNoteContents")
+		}
 		return this.r._makeRequest5({ method: "POST", path: notesPath + "/" + idSegment(noteId), body: data,
 			bearerAuth: true, validationContext: null }, callback)
 	}
