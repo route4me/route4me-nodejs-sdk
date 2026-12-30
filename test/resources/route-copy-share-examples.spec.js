@@ -25,8 +25,8 @@ describe("Route copy and share examples", () => {
 			expectedArgs: [["first-route", "second-route", "third-route"]],
 			path: "/actions/merge_routes.php", query: {},
 			body: { route_ids: "first-route,second-route,third-route" }, contentType: "multipart/form-data",
-			response: { status: true },
-			result: true, failureResponse: { status: false },
+			response: { status: true, optimization_problem_id: "merged-optimization" },
+			result: "merged-optimization", failureResponse: { status: false },
 			invalid: [[], ["one-route"], ["one-route,two-routes"], ["one-route", " "], [null, "two-routes"]],
 		},
 		{

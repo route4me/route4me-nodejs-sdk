@@ -50,7 +50,7 @@ The remaining-stops command sends both `reoptimize=true` and `remaining=true`.
 To rename or otherwise update a route, pass a JSON object containing only the
 route parameters you want to change.
 
-Duplicating returns the new route ID. Merging sends comma-separated route IDs in a form field and returns the supplied ID or `true` on success. Sharing sends an
+Duplicating returns the new route ID. Merging sends comma-separated route IDs in a form field and returns the new optimization ID when supplied, or `true` for a status-only success. Sharing sends an
 email to the recipient you supply and returns `true` on success.
 
 The add-destinations command accepts an array of addresses and returns the
