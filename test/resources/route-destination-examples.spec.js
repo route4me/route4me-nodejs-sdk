@@ -20,6 +20,36 @@ const list = require("../../examples/Routes/list-routes")
 const remove = require("../../examples/Routes/remove-routes")
 
 describe("Route and destination examples", () => {
+	it("encodes multiple deletion IDs as a single comma-separated URL parameter", async () => {
+		const https = require("https")
+		const { EventEmitter } = require("events")
+		const sinon = require("sinon")
+		const { Route4Me } = require("../../dist")
+		const client = new Route4Me("offline-example", { promise: true })
+		const stopped = new Error("Stop before sending the request")
+		let target
+		const transport = sinon.stub(https, "request").callsFake(options => {
+			target = options
+			const request = new EventEmitter()
+			const headers = {}
+			request.setNoDelay = () => request
+			request.setHeader = (key, value) => { headers[key.toLowerCase()] = value }
+			request.getHeader = key => headers[key.toLowerCase()]
+			request.abort = () => request
+			request.end = () => process.nextTick(() => request.emit("error", stopped))
+			return request
+		})
+		try {
+			await assert.rejects(remove(client, ["one", "two"]), err => err.innerError === stopped)
+			assert.strictEqual(target.method, "DELETE")
+			const url = new URL(target.path, client.baseUrl())
+			assert.strictEqual(url.pathname, "/api.v4/route.php")
+			assert.deepStrictEqual(url.searchParams.getAll("route_id"), ["one,two"])
+		} finally {
+			transport.restore()
+		}
+	})
+
 	const address = { route_destination_id: 42, address: "Office", notes: [{ contents: "Lobby", activity_type: "dropoff" }] }
 	const route = { addresses: [address], tracking_history: [{ lat: 0 }], directions: ["Turn left"] }
 	describe("standalone route read", () => {
