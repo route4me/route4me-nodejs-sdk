@@ -10,6 +10,7 @@
 ## Tutorials
 
 * [API vs SDK](tutorials/api-vs-sdk.md)
+* [Handling errors](tutorials/error-handling.md)
 
 ## Code
 
