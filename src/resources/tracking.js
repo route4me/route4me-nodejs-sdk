@@ -88,6 +88,7 @@ class Tracking {
 	getRouteTrackingHistory(routeId, period, callback) {
 		const qs = {
 			"route_id": routeId,
+			"format": "json",
 		}
 
 		if (utils.isObject(period)) {
@@ -110,8 +111,7 @@ class Tracking {
 
 		return this.r._makeRequest({
 			method: "GET",
-			path: "/get_device_location.php",
-			// path: "/api/track/get_device_location.php",
+			path: this.r._baseUrl === "https://api.route4me.com" ? "/api/track/get_device_location.php" : "/get_device_location.php",
 			qs,
 			validationContext: "Tracking.TrackingHistory",
 		}, callback)

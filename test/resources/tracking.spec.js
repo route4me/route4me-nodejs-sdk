@@ -116,9 +116,10 @@ describe(helper.toSuiteName(__filename), () => {
 							expect(res).is.exist
 							helper.expectRequest(req,
 								"GET",
-								route4meClient.baseUrl() + "/get_device_location.php",
+								route4meClient.baseUrl() + "/api/track/get_device_location.php",
 								{
 									"route_id": "814FB49CEA8188D134E9D4D4B8B0DAF7",
+									"format": "json",
 									"time_period": "custom",
 									"start_date": "1476921600",
 									"end_date": "1477526340",
@@ -145,9 +146,10 @@ describe(helper.toSuiteName(__filename), () => {
 							expect(res).is.exist
 							helper.expectRequest(req,
 								"GET",
-								route4meClient.baseUrl() + "/get_device_location.php",
+								route4meClient.baseUrl() + "/api/track/get_device_location.php",
 								{
 									"route_id": "814FB49CEA8188D134E9D4D4B8B0DAF7",
+									"format": "json",
 									"time_period": "today",
 								},
 								null
