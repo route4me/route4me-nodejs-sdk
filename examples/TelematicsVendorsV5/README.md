@@ -25,8 +25,7 @@ console.log(catalog.data)
 const matches = await client.TelematicsVendorsV5.list({
   search: "fleet",
   country: "US",
-  feature: "satellite",
-  features: ["gps", "engine hours"],
+  features: [29], // GPS Tracking
   size: "global",
   is_integrated: true,
   display_hidden: false,
@@ -37,7 +36,8 @@ console.log(matches.data)
 ```
 
 `is_integrated` and `display_hidden` take JavaScript booleans, including `false`.
-`features` takes an array of strings. `page` must be a positive integer and
+`features` matches any listed numeric ID (numbers or digit strings).
+`page` must be a positive integer and
 `per_page` must be an integer from 1 to 500. Invalid filters are reported through
 the callback or rejected promise before a request is made.
 
@@ -51,11 +51,13 @@ console.log(byName.data, integrated.data)
 
 ## Retrieve one vendor
 
-Use an ID from the catalog to retrieve a vendor's credential requirements and
-supported entities. This response is the vendor object itself.
+Use the `vendor_id` from a connection. `GET /modules/api/v5.0/telematics/vendors`
+without a `vendor_id` lists these IDs. Catalog IDs from `list()` belong to a
+separate set and can identify a different vendor. Set `CONNECTION_VENDOR_ID`
+to the connection vendor ID before running the example.
 
 ```js
-const vendor = await client.TelematicsVendorsV5.get(55)
+const vendor = await client.TelematicsVendorsV5.get(process.env.CONNECTION_VENDOR_ID)
 console.log(vendor.title, vendor.credentials)
 ```
 
