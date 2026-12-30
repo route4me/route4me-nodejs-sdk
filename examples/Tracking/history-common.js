@@ -11,15 +11,8 @@ function required(environment, name) {
 	return value
 }
 
-function client(environment, history = false) {
-	const apiKey = required(environment, "ROUTE4ME_API_KEY")
-	const options = { promise: true }
-	if (history) {
-		// This client is dedicated to history: the existing method appends
-		// /get_device_location.php to baseUrl. Other V4 methods use a default client.
-		options.baseUrl = "https://api.route4me.com/api/track"
-	}
-	return new Route4Me(apiKey, options)
+function client(environment) {
+	return new Route4Me(required(environment, "ROUTE4ME_API_KEY"), { promise: true })
 }
 
 function period(environment) {

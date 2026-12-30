@@ -9,7 +9,7 @@ async function main(environment = process.env) {
 	if (from > trim) {
 		throw new Error("ROUTE4ME_START_DATE must not follow ROUTE4ME_END_DATE")
 	}
-	return common.client(environment, true).Tracking.getRouteTrackingHistory(routeId, { from, trim })
+	return common.client(environment).Tracking.getRouteTrackingHistory(routeId, { from, trim })
 }
 
 if (require.main === module) {

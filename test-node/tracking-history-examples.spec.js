@@ -9,7 +9,7 @@ const saMock = require("superagent-mocker")(request)
 const { Route4Me, Route4MeApiError } = require("../src")
 const Tracking = require("../src/resources/tracking")
 
-const environment = { ROUTE4ME_API_KEY: "11111111111111111111111111111111", ROUTE4ME_ROUTE_ID: "route-123" }
+const environment = { ROUTE4ME_API_KEY: "11111111111111111111111111111111", ROUTE4ME_ROUTE_ID: "814FB49CEA8188D134E9D4D4B8B0DAF7" }
 const response = { data: [{ lat: 40.7, lng: -73.9 }] }
 
 describe("standalone tracking history examples", () => {
@@ -56,9 +56,9 @@ describe("standalone tracking history examples", () => {
 		expect(outgoing[0].options.method).to.equal("GET")
 		const url = new URL(outgoing[0].options.path, "https://api.route4me.com")
 		expect(url.pathname).to.equal("/api/track/get_device_location.php")
-		expect(url.searchParams.get("route_id")).to.equal("route-123")
+		expect(url.searchParams.get("route_id")).to.equal("814FB49CEA8188D134E9D4D4B8B0DAF7")
 		expect(url.searchParams.get("api_key")).to.equal(environment.ROUTE4ME_API_KEY)
-		expect(url.searchParams.has("format")).to.equal(false)
+		expect(url.searchParams.get("format")).to.equal("json")
 		return url
 	}
 
@@ -152,9 +152,9 @@ describe("standalone tracking history examples", () => {
 		}
 	})
 
-	it("does not change the SDK's default history path", () => {
-		return new Route4Me(environment.ROUTE4ME_API_KEY, { promise: true }).Tracking.getRouteTrackingHistory("route-123", "today").then(() => {
-			expect(new URL(outgoing[0].options.path, "https://api.route4me.com").pathname).to.equal("/get_device_location.php")
+	it("preserves an existing custom tracking prefix", () => {
+		return new Route4Me(environment.ROUTE4ME_API_KEY, { promise: true, baseUrl: "https://example.invalid/api/track" }).Tracking.getRouteTrackingHistory("814FB49CEA8188D134E9D4D4B8B0DAF7", "today").then(() => {
+			expect(new URL(outgoing[0].options.path, "https://api.route4me.com").pathname).to.equal("/api/track/get_device_location.php")
 		})
 	})
 
@@ -177,7 +177,7 @@ describe("standalone tracking history examples", () => {
 		const period = require("../examples/Tracking/get-history-by-period")
 		const vehicles = require("../examples/Tracking/get-vehicle-locations")
 		return Promise.all([
-			period({ ROUTE4ME_ROUTE_ID: "route-123" }), period({ ROUTE4ME_API_KEY: environment.ROUTE4ME_API_KEY }),
+			period({ ROUTE4ME_ROUTE_ID: "814FB49CEA8188D134E9D4D4B8B0DAF7" }), period({ ROUTE4ME_API_KEY: environment.ROUTE4ME_API_KEY }),
 			vehicles(environment), vehicles(Object.assign({}, environment, { ROUTE4ME_VEHICLE_IDS: "one,,two" })),
 		].map(promise => promise.then(() => { throw new Error("Expected missing or invalid setting") }, error => expect(error).to.be.instanceOf(Error))))
 			.then(() => expect(outgoing).to.have.length(0))
