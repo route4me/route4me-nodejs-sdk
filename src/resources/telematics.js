@@ -1,6 +1,6 @@
 "use strict"
 
-const { Route4MeError } = require("../errors")
+const { Route4MeValidationError, Route4MeError } = require("../errors")
 const connectionsPath = "/api.v4/telematics/connections.php"
 const writePath = "/api/v5.0/telematics/connections"
 
@@ -44,6 +44,38 @@ class Telematics {
 		return this.r._makeRequest({
 			method: "GET", path: connectionsPath,
 			qs: { api_token: apiToken }, validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * List all enabled connections in one request. With connection_token,
+	 * return one connection object or report HTTP 404. Pagination is ignored.
+	 *
+	 * @param {Object} [options] Connection filters
+	 * @param {string} [options.connection_token] Connection token, sent unchanged
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	listConnectionsV5(options, callback) {
+		if ("function" === typeof options) {
+			callback = options
+			options = undefined
+		}
+		const qs = {}
+		if (options != null) {
+			if ("object" !== typeof options || Array.isArray(options)) {
+				return this.r._makeError(new Route4MeValidationError("Connection filters must be an object", options), callback)
+			}
+			if (options.connection_token !== undefined) {
+				if ("string" !== typeof options.connection_token) {
+					return this.r._makeError(new Route4MeValidationError("connection_token must be a string", options), callback)
+				}
+				qs.connection_token = options.connection_token
+			}
+
+		}
+		return this.r._makeRequest5({
+			method: "GET", path: "/api/v5.0/telematics/connections",
+			qs, omitBody: true, validationContext: null,
 		}, callback)
 	}
 
