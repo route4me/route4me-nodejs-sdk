@@ -5,6 +5,23 @@ const debug           = require("debug")("route4me")
 const utils           = require("./../utils")
 const errors          = require("./../errors")
 
+const historyPeriods = ["today", "yesterday", "thismonth", "7days", "14days", "30days", "60days", "90days", "all_time", "custom"]
+
+function validateHistoryFile(data) {
+	const message = "Invalid API Key"
+	if (data && data.byteLength >= message.length && data.byteLength <= message.length + 2) {
+		const bytes = ArrayBuffer.isView(data) ? data : new Uint8Array(data)
+		if (String.fromCharCode(...bytes).trim() === message) {
+			return new errors.Route4MeApiError(message)
+		}
+	}
+	if (("undefined" !== typeof Buffer && Buffer.isBuffer(data))
+		|| Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
+		return data
+	}
+	return new errors.Route4MeError("The export transport did not return binary data")
+}
+
 function _createRouteTrackingValidate(data, ctx, res) {
 	if (!data || "boolean" !== typeof data.status) {
 		return new errors.Route4MeValidationError("Invalid response", data)
@@ -118,6 +135,45 @@ class Tracking {
 	}
 
 	/**
+	 * Read a route's device history in the requested file format.
+	 * Returns a Buffer in Node.js or an ArrayBuffer in browsers, including for JSON.
+	 * @param {string} routeId - 32 hexadecimal characters.
+	 * @param {Object} options - Tracking history selectors.
+	 * @param {string} options.format - json, xml or csv.
+	 * @param {string} options.time_period - Named period or custom.
+	 * @param {number} [options.start_date] - Start of a custom period in Unix seconds.
+	 * @param {number} [options.end_date] - End of a custom period in Unix seconds.
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	getFormattedRouteTrackingHistory(routeId, options, callback) {
+		const cb = typeof options === "function" ? options : callback
+		if (typeof routeId !== "string" || !/^[0-9a-f]{32}$/i.test(routeId) || !options
+			|| !["json", "xml", "csv"].includes(options.format)
+			|| !historyPeriods.includes(options.time_period)) {
+			return this.r._makeError(new errors.Route4MeValidationError("Supply a route ID, format and time period"), cb)
+		}
+		const qs = { route_id: routeId, format: options.format, time_period: options.time_period }
+		if (options.time_period === "custom") {
+			if (!Number.isSafeInteger(options.start_date) || !Number.isSafeInteger(options.end_date)
+				|| options.start_date > options.end_date) {
+				return this.r._makeError(new errors.Route4MeValidationError("Supply ordered custom bounds in Unix seconds"), cb)
+			}
+			qs.start_date = options.start_date
+			qs.end_date = options.end_date
+		} else if (options.start_date !== undefined || options.end_date !== undefined) {
+			return this.r._makeError(new errors.Route4MeValidationError("Date bounds require a custom time period"), cb)
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api/track/get_device_location.php",
+			qs,
+			binaryResponse: true,
+			validationContext: validateHistoryFile,
+		}, cb)
+	}
+
+	/**
+	 * Export tracking history through API V5 using query filters.
 	 * Supply member_id or route_id. Custom periods require both start_date and end_date.
 	 * Returns exact file bytes as a Buffer in Node.js or an ArrayBuffer in browsers,
 	 * including when format is json. JSON response validators do not process files.
@@ -147,13 +203,7 @@ class Tracking {
 			qs: Object.assign({}, input),
 			bearerAuth: true,
 			binaryResponse: true,
-			validationContext(data) {
-				if (("undefined" !== typeof Buffer && Buffer.isBuffer(data))
-					|| Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
-					return data
-				}
-				return new errors.Route4MeError("The export transport did not return binary data")
-			},
+			validationContext: validateHistoryFile,
 		}, cb)
 	}
 
