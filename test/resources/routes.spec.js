@@ -420,13 +420,10 @@ describe(helper.toSuiteName(__filename), () => {
 
 		describe("merge", () => {
 			beforeEach(() => {
-				saMock.post("*",  (r) => {
+				saMock.post("*", r => {
 					req = r
 					req.method = "POST"
-					return { body: {
-						"success": true,
-						"optimization_problem_id": "ABCDEF12345"
-					} }
+					return { body: { status: true } }
 				})
 			})
 
@@ -460,7 +457,8 @@ describe(helper.toSuiteName(__filename), () => {
 							"POST",
 							route4meClient.baseUrl() + "/actions/merge_routes.php",
 							{},
-							tc.expBody
+							{ route_ids: Object.values(tc.expBody).join(",") },
+							"multipart/form-data"
 						)
 						done()
 					})

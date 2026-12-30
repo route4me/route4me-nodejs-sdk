@@ -1,36 +1,20 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
+const { run } = require("./route-example")
 
-require("../init-examples-suite")
-const helper  = require("./../../test/helper")
+function isCalendarDate(value) {
+	if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+	const date = new Date(value + "T00:00:00Z")
+	return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
+async function getRoutesFromDateRange(client, [startDate, endDate, ...extra]) {
+	if (extra.length || !isCalendarDate(startDate) || !isCalendarDate(endDate)) {
+		throw new RangeError("Supply a start date and an end date in YYYY-MM-DD format.")
+	}
+	if (startDate > endDate) throw new RangeError("The end date must be on or after the start date.")
+	return client.Routes.list({ startDate, endDate, offset: 0, limit: 10 })
+}
 
-		const options = {
-			offset: 0,
-			limit: 10,
-			start_date: "2019-10-15",
-			end_date: "2019-10-20"
-		}
-		route4me.Routes.list(options, (err, routes) => {
-			debug("error  ", err)
-			debug("result ", routes)
-
-			// Expectations about result
-			expect(err).is.null
-			expect(routes).is.an("array")
-
-		})
-		done()
-	})
-})
+if (require.main === module) run(getRoutesFromDateRange)
+module.exports = getRoutesFromDateRange

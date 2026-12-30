@@ -88,66 +88,38 @@ return route4me.Geocoding.forward(address)
 
 <a name="examplesroutesget-a-route"></a>
 # examples/routes/get-a-route
-get-a-route.js.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey)
-const routeId = "C896D0DB99C57B483D9F51B97260DCB5"
-route4me.Routes.get(routeId, (err, route) => {
-	debug("error  ", err)
-	debug("result ", route)
-	// Expectations about result
-	expect(err).is.null
-	expect(route).has.property("route_id", "C896D0DB99C57B483D9F51B97260DCB5")
-	// TODO: remove `done` call from examples
-	done()
-})
+Set `ROUTE4ME_API_KEY` in your environment. From the repository root, run the
+[route example](../../../examples/Routes/get-a-route.js) with an existing route ID.
+
+```sh
+node examples/Routes/get-a-route.js ROUTE_ID
 ```
+
+The command prints the complete route. Append `--compressed` to request its
+encoded route path as part of the response.
 
 <a name="examplesroutesshare-routes"></a>
 # examples/routes/share-routes
-share-routes.js.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey)
-const routeId = "3A2DD89E6E1A044B2098AD1313E3138C"
-const email = "noreply@route4me.com"
-route4me.Routes.share(routeId, email, (err, nothing) => {
-	debug("error  ", err)
-	debug("result ", nothing)
-	// Expectations about result
-	expect(err).is.null
-	expect(nothing).true
-	// TODO: remove `done` call from examples
-	done()
-})
+The [sharing example](../../../examples/Routes/share-routes.js) shares an existing
+route with the email recipient you supply and prints the SDK response. Set
+`ROUTE4ME_API_KEY` and run from the repository root.
+
+```sh
+node examples/Routes/share-routes.js ROUTE_ID RECIPIENT_EMAIL
 ```
 
 <a name="examplestrackingget-route-tracking-data"></a>
 # examples/tracking/get-route-tracking-data
-get-route-tracking-data.js.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey)
-const routeId = "32F63FD03B08A5754CF2D516198FC8BA"
-const options = { includeTracking: true }
-route4me.Routes.get(routeId, options, (err, route) => {
-	debug("error  ", err)
-	debug("result ", route)
-	// Expectations about result
-	expect(err).is.null
-	expect(route).is.not.empty
-	expect(route).has.property("route_id", "32F63FD03B08A5754CF2D516198FC8BA")
-	expect(route).has.property("tracking_history")
-		.that.is.an("array")
-	// TODO: remove `done` call from examples
-	done()
-})
+Set `ROUTE4ME_API_KEY` and run the [tracking example](../../../examples/Tracking/get-route-tracking-data.js)
+from the repository root, using an existing route ID.
+
+```sh
+node examples/Tracking/get-route-tracking-data.js ROUTE_ID
 ```
+
+The example calls `Routes.get` with `includeTracking: true` and prints the
+returned `tracking_history` array. If the route has no history, it prints `[]`.
 

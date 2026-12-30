@@ -59,19 +59,13 @@ class CustomInternalPostProcessing {
 	 * merge post-processor
 	 *
 	 * @private
-	 *
-	 * @example
-	 * Sample = {
-	 * 	"optimization_problem_id":"672998C4269918AFF461E5A691BAB8D0",
-	 * 	"success":true
-	 * }
-	 *
-	 * @param  {Object} data - Internal
-	 * @param  {Object} ctx  - Internal
-	 * @param  {Object} res  - Internal
-	 * @return {string}      - The ID of merged Route
+	 * @return {string|boolean} Merged ID when supplied, otherwise true on success.
 	 */
 	static merge(data, ctx, res) {
+		if (data && typeof data.status === "boolean") {
+			if (!data.status) return new errors.Route4MeApiError("Failed", res)
+			return data.route_id || data.optimization_problem_id || true
+		}
 		return CustomInternalPostProcessing.duplicate(data, ctx, res)
 	}
 
@@ -422,7 +416,7 @@ class Routes {
 		return this.r._makeRequest({
 			method: "POST",
 			path: "/actions/merge_routes.php",
-			body: idsPure,
+			form: { route_ids: idsPure.join(",") },
 			validationContext: CustomInternalPostProcessing.merge,
 		}, callback)
 	}
