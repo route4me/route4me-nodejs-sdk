@@ -39,12 +39,14 @@ describe("standalone Address Book V5 examples", () => {
 		expect(requests).to.have.length(0)
 	})
 
-	it("checks an existing address job once and preserves the SDK status wrapper", () => {
+	it("checks an existing address job once and returns the decoded status", () => {
 		responseBody = { status: "processing", code: 200 }
 		return require(directory + filenames[0])(environment).then((result) => {
 			expect(requests).to.have.length(1)
-			helper.expectRequest(requests[0], "GET", base + "/job-tracker/status/job-123", null, null)
-			expect(result).to.deep.equal({ data: responseBody, status: 200 })
+			expect(requests[0].url).to.equal("https://wh.route4me.com/modules/api/v5.0/address-book/job-tracker/status/job-123")
+			expect(requests[0].method).to.equal("GET")
+			expect(requests[0].query).to.deep.equal({})
+			expect(result).to.deep.equal(responseBody)
 		})
 	})
 

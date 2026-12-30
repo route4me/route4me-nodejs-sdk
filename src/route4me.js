@@ -6,6 +6,7 @@ const platform = require("platform")
 const ActivityFeed         = require("./resources/activity-feed")
 const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
+const AddressBookGroups    = require("./resources/address-book-groups")
 const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
@@ -17,6 +18,7 @@ const Optimizations        = require("./resources/optimizations")
 const Orders               = require("./resources/orders")
 const PodWorkflow          = require("./resources/proof-of-delivery-workflow")
 const Routes               = require("./resources/routes")
+const RouteDestinations    = require("./resources/route-destinations")
 const Schedules            = require("./resources/schedules")
 const TeamManagement       = require("./resources/team-management")
 const Territories          = require("./resources/territories")
@@ -42,6 +44,7 @@ const RequestManager  = require("./request-manager")
  * * [ActivityFeed        ]{@link ActivityFeed}
  * * [Addresses           ]{@link Addresses}
  * * [AddressBook         ]{@link AddressBook}
+ * * [AddressBookGroups   ]{@link AddressBookGroups}
  * * [AddressBookV5       ]{@link AddressBookV5}
  * * [AddressBarcodes     ]{@link AddressBarcodes}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
@@ -54,6 +57,7 @@ const RequestManager  = require("./request-manager")
  * * [OrderCustomFields   ]{@link OrderCustomFields}
  * * [PodWorkflow         ]{@link PodWorkflow}
  * * [Routes              ]{@link Routes}
+ * * [RouteDestinations   ]{@link RouteDestinations}
  * * [Schedules           ]{@link Schedules}
  * * [TeamManagement      ]{@link TeamManagement}
  * * [Territories         ]{@link Territories}
@@ -143,6 +147,11 @@ class Route4Me {
 		 */
 		this.AddressBook = new AddressBook(req)
 		/**
+		 * Address book groups and their contacts
+		 * @type {AddressBookGroups}
+		 */
+		this.AddressBookGroups = new AddressBookGroups(req)
+		/**
 		 * **AddressBookV5** related API calls
 		 * @type {AddressBookV5}
 		 * @since 0.1.8
@@ -213,6 +222,11 @@ class Route4Me {
 		 * @since 0.1.8
 		 */
 		this.Routes = new Routes(req)
+		/**
+		 * **RouteDestinations** lookup and column configuration through API V5
+		 * @type {RouteDestinations}
+		 */
+		this.RouteDestinations = new RouteDestinations(req)
 		/**
 		 * **Schedules** related API calls
 		 * @type {Schedules}
