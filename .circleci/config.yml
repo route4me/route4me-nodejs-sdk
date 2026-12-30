@@ -3,12 +3,18 @@ version: 2.1
 workflows:
   test: 
     jobs: 
-      - test
+      - test:
+          matrix:
+            parameters:
+              runtime: ["14.18", "22", "24", "26"]
 
 jobs:
   test:
+    parameters:
+      runtime:
+        type: string
     docker: 
-      - image: cimg/node:14.18
+      - image: cimg/node:<< parameters.runtime >>
     steps:
       - run:
           name: Check out the public repository over HTTPS
@@ -27,11 +33,30 @@ jobs:
             git checkout --detach "$CIRCLE_SHA1"
       - run: 
           name: Install dependencies
-          command: npm install --no-audit --no-fund
+          command: |
+            # Node 26 loads Mocha 8's extensionless yargs entry as ESM.
+            # Upgrade only the hosted runner in this job, preserving the SDK's minimum Node version.
+            if [ "<< parameters.runtime >>" = "26" ]; then
+              npm install --no-save --legacy-peer-deps --no-audit --no-fund mocha@11.7.5
+            else
+              npm install --legacy-peer-deps --no-audit --no-fund
+            fi
       - run: 
           name: Build Project
           command: npm run build 
       - run: 
           name: Run offline regression tests
-          command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
+          command: |
+            node --version
+            ./node_modules/.bin/mocha --require ./test/offline-guard.js --reporter ./test/runtime-reporter.js
+      - run:
+          name: Install and exercise the packed SDK offline
+          command: |
+            set -euo pipefail
+            consumer=$(mktemp -d)
+            archive=$(npm pack --offline --ignore-scripts --silent)
+            cp test/runtime-consumer.js "$consumer/"
+            printf '{}' > "$consumer/package.json"
+            npm install --prefix "$consumer" --offline --no-audit --no-fund --ignore-scripts "$PWD/$archive"
+            node --require ./test/offline-guard.js "$consumer/runtime-consumer.js"
 

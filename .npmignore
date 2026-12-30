@@ -8,7 +8,6 @@
 /build-config/
 /examples/
 /tutorials/
-/src/
 book.js
 .istanbul.yml
 
