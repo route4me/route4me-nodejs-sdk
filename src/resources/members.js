@@ -14,7 +14,9 @@ function propertyToUpper(obj, key) {
 
 function remapUserData(data) {
 	const mapped = utils.clone(data)
-	mapped.dateOfBirth = mapped.dateOfBirth.toString()
+	if (undefined !== mapped.dateOfBirth && null !== mapped.dateOfBirth) {
+		mapped.dateOfBirth = mapped.dateOfBirth.toString()
+	}
 
 	propertyToUpper(mapped, "readonlyUser")
 	propertyToUpper(mapped, "hideVisitedAddresses")

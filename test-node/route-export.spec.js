@@ -75,7 +75,7 @@ describe("route export file transport", () => {
 	})
 
 	it("preserves frozen array columns, false flags and custom hosts", () => {
-		const options = Object.freeze({ format: "json", all_custom_fields: false, columns: Object.freeze(["route_name", "address"]) })
+		const options = Object.freeze({ format: "xml", all_custom_fields: false, columns: Object.freeze(["route_name", "address"]) })
 		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
 		return client.Routes.exportV5("route/one?#", options).then(() => {
 			expect(outgoing.options.host).to.equal("example.invalid")
@@ -102,6 +102,19 @@ describe("route export file transport", () => {
 			expect(Buffer.isBuffer(result)).to.equal(true)
 			expect(result.length).to.equal(0)
 			done()
+		})
+	})
+
+	it("requests JSON errors and preserves a 401 on file requests", async () => {
+		status = 401
+		contentType = "application/json"
+		payload = Buffer.from('{"error":"Unauthorized"}')
+		await new Route4Me(apiKey, { promise: true }).Routes.exportV5("route-123").then(() => {
+			throw new Error("Expected unauthorized export to fail")
+		}, err => {
+			expect(err).to.be.instanceOf(Route4MeApiError)
+			expect(err.statusCode).to.equal(401)
+			expect(outgoing.headers.accept).to.equal("application/json, */*;q=0.9")
 		})
 	})
 
