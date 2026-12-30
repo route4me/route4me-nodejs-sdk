@@ -229,6 +229,45 @@ class Routes {
 	}
 
 	/**
+	 * List V5 routes using a JSON request and return the full pagination response.
+	 * Uses bearer authentication with the configured API key. No pages are followed
+	 * automatically. The existing V4 list method is unchanged.
+	 *
+	 * @param {Object} [data={}] - JSON list request; fields are passed through
+	 * @param {string} [data.query] - Search text
+	 * @param {string} [data.search_query] - Search expression
+	 * @param {Object} [data.filters] - Route filters, such as route_id
+	 * @param {string[]} [data.fields] - Requested fields
+	 * @param {string[]} [data.exclude_ids] - Route IDs to exclude
+	 * @param {string[]} [data.exist_fields] - Fields that must exist
+	 * @param {string[][]} [data.order_by] - Field and direction pairs
+	 * @param {string} [data.group_by] - Grouping field
+	 * @param {string} [data.timezone] - Timezone
+	 * @param {number} [data.page] - Page number, starting at 1
+	 * @param {number} [data.per_page] - Results per page, documented maximum 500
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives data, links and meta unchanged
+	 */
+	listV5(data, callback) {
+		let body = data
+		let cb = callback
+		if ("function" === typeof body && undefined === cb) {
+			cb = body
+			body = {}
+		}
+		if (null === body || undefined === body) body = {}
+		if ("[object Object]" !== Object.prototype.toString.call(body)) {
+			return this.r._makeError(new errors.Route4MeValidationError("route list data must be an object", data), cb)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/routes/list",
+			body: Object.assign({}, body),
+			bearerAuth: true,
+			validationContext: null,
+		}, cb)
+	}
+
+	/**
 	 * Search the Routes for a Specified Text.
 	 *
 	 * Search for the specified text throughout all routes belonging to the user’s account.
