@@ -17,7 +17,7 @@ describe("Recurring schedule update example", () => {
 			return { body: result }
 		})
 		const client = route4me("example", { baseUrl5: "https://schedule.example/modules", promise: true })
-		const data = { name: "Daily", schedule: '{"enabled":true,"mode":"daily"}', schedule_blacklist: [], timezone: "UTC" }
+		const data = { name: "Daily", advance_interval: 1, schedule_blacklist: [], timezone: "UTC" }
 		assert.deepStrictEqual(await updateSchedule(client.Schedules, "demo", JSON.stringify(data)), result)
 		assert.strictEqual(sent.url, "https://schedule.example/modules/api/v5.0/recurring-routes/schedules/demo")
 		assert.deepStrictEqual(sent.body, data)
