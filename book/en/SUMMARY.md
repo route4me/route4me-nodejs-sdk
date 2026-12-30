@@ -20,6 +20,7 @@
   * [ActivityFeed](code/ActivityFeed.md)
   * [AddressBarcodes](code/AddressBarcodes.md)
   * [AddressBook](code/AddressBook.md)
+  * [AddressBookGroups](code/AddressBookGroups.md)
   * [Addresses](code/Addresses.md)
   * [AvoidanceZones](code/AvoidanceZones.md)
   * [Geocoding](code/Geocoding.md)

@@ -1,5 +1,26 @@
 "use strict"
 
+const { Route4MeValidationError } = require("../errors")
+
+function getContactJob(requestManager, operation, jobId, callback) {
+	if (typeof jobId !== "string" || !jobId.trim() || jobId === "." || jobId === "..") {
+		return requestManager._makeError(new Route4MeValidationError("Expected an address book job ID", jobId), callback)
+	}
+	let segment
+	try {
+		segment = encodeURIComponent(jobId)
+	} catch (error) {
+		return requestManager._makeError(new Route4MeValidationError("Invalid address book job ID", jobId), callback)
+	}
+	return requestManager._makeRequest5({
+		method: "GET",
+		path: `/api/v5.0/address-book/job-tracker/${operation}/${segment}`,
+		bearerAuth: true,
+		omitBody: true,
+		validationContext: null,
+	}, callback)
+}
+
 /**
  * AddressBookV5 facility
  *
@@ -913,9 +934,11 @@ class AddressBookV5 {
 	getAddressesAsynchronousJobStatus(jobId, callback) {
 		return this.r._makeRequest5({
 			method: "GET",
-			path: `/api/v5.0/address-book/addresses/job-tracker/status/${jobId}`,
+			path: `/api/v5.0/address-book/job-tracker/status/${encodeURIComponent(jobId)}`,
+			bearerAuth: true,
+			omitBody: true,
 			returns: { status: true },
-			validationContext: "AddressBookV5.ResponseAddress",
+			validationContext: null,
 		}, callback)
 	}
 
@@ -932,10 +955,32 @@ class AddressBookV5 {
 	getAddressesAsynchronousJobResult(jobId, callback) {
 		return this.r._makeRequest5({
 			method: "GET",
-			path: `/api/v5.0/address-book/addresses/job-tracker/result/${jobId}`,
+			path: `/api/v5.0/address-book/job-tracker/result/${encodeURIComponent(jobId)}`,
+			bearerAuth: true,
+			omitBody: true,
 			returns: { status: true },
-			validationContext: "AddressBookV5.ResponseAddress",
+			validationContext: null,
 		}, callback)
+	}
+
+	/**
+	 * Running jobs return {status: "processing"}. The client follows the HTTP 303
+	 * redirect to the completed result. Failed (500) and cancelled (409) jobs
+	 * deliver an error to the callback or reject the promise.
+	 * @param {string} jobId - Job identifier returned by the address book service.
+	 * @param {module:route4me-node~RequestCallback<object>} [callback] - Receives the decoded reply.
+	 */
+	getContactsJobStatus(jobId, callback) {
+		return getContactJob(this.r, "status", jobId, callback)
+	}
+
+	/**
+	 * Read the result of a finished address book contact job.
+	 * @param {string} jobId - Job identifier returned by the address book service.
+	 * @param {module:route4me-node~RequestCallback<object>} [callback] - Receives the decoded reply.
+	 */
+	getContactsJobResult(jobId, callback) {
+		return getContactJob(this.r, "result", jobId, callback)
 	}
 }
 

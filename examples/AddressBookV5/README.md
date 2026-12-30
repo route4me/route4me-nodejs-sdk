@@ -4,7 +4,7 @@ Each file runs directly with Node.js and reads `ROUTE4ME_API_KEY` from your envi
 
 | Example | Existing SDK method | API operation |
 | --- | --- | --- |
-| `get-address-job-status.js` | `getAddressesAsynchronousJobStatus` | GET `/api/v5.0/address-book/addresses/job-tracker/status/{job_id}` |
+| `get-address-job-status.js` | `getContactsJobStatus` | GET `/api/v5.0/address-book/job-tracker/status/{job_id}` |
 | `get-addresses-by-payload.js` | `getAddressesByBodyPayload` | POST `/api/v5.0/address-book/addresses/index/all` |
 | `get-paginated-addresses.js` | `getAddressesPaginated` | GET `/api/v5.0/address-book/addresses/index/pagination` |
 | `get-paginated-addresses-by-payload.js` | `getAddressesPaginatedByBodyPayload` | POST `/api/v5.0/address-book/addresses/index/pagination` |
@@ -20,7 +20,7 @@ node examples/AddressBookV5/get-paginated-addresses.js
 node examples/AddressBookV5/get-paginated-addresses-by-payload.js
 ```
 
-The job-status example additionally requires `ROUTE4ME_ADDRESS_JOB_ID`, the ID returned by an address operation that starts an asynchronous job. It calls the existing status method once and prints the SDK's `{ data, status }` result, where `status` is the HTTP status. It does not create a job or poll repeatedly.
+The job-status example additionally requires `ROUTE4ME_ADDRESS_JOB_ID`, the ID returned by an address operation that starts an asynchronous job. The SDK returns `{ status: "processing" }` for a running job and follows HTTP 303 to the result when finished. Failed and cancelled jobs reject the request. It does not create a job or poll repeatedly.
 
 The three contact examples accept optional settings:
 

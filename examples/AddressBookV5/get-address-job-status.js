@@ -4,7 +4,7 @@ const common = require("./common")
 
 async function main(environment = process.env) {
 	const jobId = common.jobId(environment)
-	return common.client(environment).AddressBookV5.getAddressesAsynchronousJobStatus(jobId)
+	return common.client(environment).AddressBookV5.getContactsJobStatus(jobId)
 }
 
 if (require.main === module) {
