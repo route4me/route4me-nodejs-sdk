@@ -62,7 +62,7 @@ describe("Orders.listCustomFieldsV5 wire requests", () => {
 		const req = outgoing[0]
 		expect(req.options.method).to.equal("GET")
 		expect(req.options.host).to.equal(host)
-		expect(req.options.path).to.equal(prefix + "/api/v5.0/order-custom-user-fields")
+		expect(req.options.path).to.equal(prefix + "/api/v5.0/orders/custom-fields")
 		expect(req.body).to.equal(undefined)
 		expect(req.headers.authorization).to.equal("Bearer " + apiKey)
 		expect(req.options.path).not.to.contain("api_key")
@@ -86,7 +86,7 @@ describe("Orders.listCustomFieldsV5 wire requests", () => {
 	})
 
 	it("preserves an empty field list and extra metadata", async () => {
-		payload = { data: [], metadata: { total: 0 } }
+		payload = { status: true, code: 200, data: [], metadata: { total: 0 } }
 		expect(await client.Orders.listCustomFieldsV5()).to.deep.equal(payload)
 		expectWire()
 	})

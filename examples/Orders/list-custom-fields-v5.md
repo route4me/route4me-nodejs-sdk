@@ -1,12 +1,12 @@
 # List root V5 order custom fields
 
 `Orders.listCustomFieldsV5(callback?)` calls
-`GET https://wh.route4me.com/modules/api/v5.0/order-custom-user-fields` using bearer
+`GET https://wh.route4me.com/modules/api/v5.0/orders/custom-fields` using bearer
 authentication. The documented GET has no query selectors or request body, so
 the method accepts only an optional callback. Promise mode follows the existing
 client option `{ promise: true }`.
 
-The full JSON response is preserved, including its `data` array and any extra
+The full JSON response is preserved, including `status`, `code`, the `data` array and any extra
 metadata. The [public response schema](https://github.com/route4me/route4me-json-schemas/blob/af8c169776ecf14fd9d565ba0ea411dcdae358a3/API5/order-custom-user-fields.json)
 describes field records containing values such as `order_custom_field_id`, name,
 label, type and type info. The method does not flatten or reinterpret those
