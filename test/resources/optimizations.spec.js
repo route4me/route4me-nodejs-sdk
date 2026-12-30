@@ -204,6 +204,24 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("remove", () => {
+			for (const ids of ["one", Object.freeze(["one", "two"])]) {
+				it("sends every supplied ID in a JSON array: " + ids, done => {
+					resource.remove(ids, err => {
+						expect(err).is.null
+						helper.expectRequest(req, "DELETE", route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+							{}, { optimization_problem_ids: [].concat(ids) })
+						done()
+					})
+				})
+			}
+
+			it("rejects an empty list", done => {
+				resource.remove([], err => {
+					expect(err).to.be.instanceOf(RangeError)
+					done()
+				})
+			})
+
 			it("should call route4me", (done) => {
 				resource.remove(["0613EF353999F43E17B17DD07DDED59E"], (err, res) => {
 					expect(err).is.null
@@ -211,8 +229,8 @@ describe(helper.toSuiteName(__filename), () => {
 					helper.expectRequest(req,
 						"DELETE",
 						route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
-						{ "optimization_problem_ids": "0613EF353999F43E17B17DD07DDED59E" },
-						null
+						{},
+						{ optimization_problem_ids: ["0613EF353999F43E17B17DD07DDED59E"] }
 					)
 					done()
 				})

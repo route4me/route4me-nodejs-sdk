@@ -230,6 +230,40 @@ class Optimizations {
 	}
 
 	/**
+	 * Read a page of optimizations filtered by scheduled dates.
+	 *
+	 * @param {Object} filters - Supply both scheduled dates.
+	 * @param {string} [filters.start_date] - Scheduled range start, YYYY-MM-DD.
+	 * @param {string} [filters.end_date] - Scheduled range end, YYYY-MM-DD.
+	 * @param {number} [filters.limit] - Page size.
+	 * @param {number} [filters.offset] - Page offset.
+	 * @param {module:route4me-node~RequestCallback<jsonschema:
+	 * Optimizations.Optimizations>} [callback]
+	 */
+	listFiltered(filters, callback) {
+		if (!utils.isObject(filters) || Array.isArray(filters)) {
+			const cb = typeof filters === "function" && callback === undefined ? filters : callback
+			return this.r._makeError(new TypeError("Supply an optimization filter object."), cb)
+		}
+		const qs = {}
+		for (const field of ["start_date", "end_date", "limit", "offset"]) {
+			if (!Object.prototype.hasOwnProperty.call(filters, field)) continue
+			const value = filters[field]
+			if (value !== undefined) qs[field] = value
+		}
+		if (!utils.isCalendarDate(qs.start_date) || !utils.isCalendarDate(qs.end_date)
+			|| qs.start_date > qs.end_date) {
+			return this.r._makeError(new RangeError("Supply an ordered pair of YYYY-MM-DD scheduled dates."), callback)
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api.v4/optimization_problem.php",
+			qs,
+			validationContext: "Optimizations.Optimizations",
+		}, callback)
+	}
+
+	/**
 	 * GET all optimizations belonging to an user.
 	 *
 	 * @see {@link https://route4me.io/docs/#get-optimizations}
@@ -334,17 +368,19 @@ class Optimizations {
 	 *	"removed":1
 	 * }
 	 *
-	 * @param {string}  ids       - Optimization Problem IDs
+	 * @param {string|string[]} ids - One or more optimization problem IDs
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.RemoveResponse>} [callback]
 	 */
 	remove(ids, callback) {
+		const values = Array.isArray(ids) ? Array.from(ids) : [ids]
+		if (!values.length || values.some(id => "string" !== typeof id || !id.trim())) {
+			return this.r._makeError(new RangeError("Supply at least one nonblank optimization ID."), callback)
+		}
 		return this.r._makeRequest({
 			method: "DELETE",
 			path: "/api.v4/optimization_problem.php",
-			qs: {
-				"optimization_problem_ids": ids,
-			},
+			body: { optimization_problem_ids: values },
 			validationContext: "Optimizations.RemoveResponse",
 		}, callback)
 	}

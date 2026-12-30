@@ -1,34 +1,16 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const { runExample, UsageError } = require("./run-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const optimizationIds = ["0613EF353999F43E17B17DD07DDED59E"]
-		const options = {
-			limit: 100,
-			//offset: 0,
-		}
-		route4me.Optimizations.list(optimizationIds ,options, (err, optimizations) => {
-			debug("error  ", err)
-			debug("result ", optimizations)
+async function listOptimizations(optimizations, args) {
+	const [limit = "20", offset = "0"] = args
+	if (args.length > 2 || !/^[1-9]\d*$/.test(limit) || !/^\d+$/.test(offset)
+		|| !Number.isSafeInteger(Number(limit)) || !Number.isSafeInteger(Number(offset))) {
+		throw new UsageError("Supply an optional positive page size and non-negative offset.")
+	}
+	const page = await optimizations.list([], { limit: Number(limit), offset: Number(offset) })
+	return page.optimizations.map(item => item.optimization_problem_id)
+}
 
-			// Expectations about result
-			expect(err).is.null
-
-			expect(optimizations).exist			
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+module.exports = listOptimizations
+if (require.main === module) runExample(listOptimizations)
