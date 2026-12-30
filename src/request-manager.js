@@ -191,7 +191,7 @@ class RequestManager {
 		const body = options.body || null
 		const form = options.form || null
 		const attachments = options.attachments || []
-		const timeouts = {
+		const timeouts = options.timeouts || {
 			response: 5000,  // Wait 5 seconds for the server to start sending,
 			deadline: 10000, // but allow 10 seconds to finish loading.
 		}
@@ -275,7 +275,7 @@ class RequestManager {
 			})
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))

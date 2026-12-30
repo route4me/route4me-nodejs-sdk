@@ -29,15 +29,39 @@ describe(helper.toSuiteName(__filename), () => {
 			client.FileUploading.getFilePreview(uploadId).then((result) => {
 				expect(result).to.deep.equal(response)
 				helper.expectRequest(req, "GET", client.baseUrl() + "/actions/upload/csv-xls-preview.php",
-					{ strUploadID: uploadId, format: "json" }, null)
+					{ strUploadID: uploadId, format: "json" }, {})
 			}))
+
+		it("skips send for previews even though the mock initializes its body to {}", async () => {
+			const send = sinon.spy(request.Request.prototype, "send")
+			try {
+				await client.FileUploading.getFilePreview(uploadId)
+				expect(send.called).to.equal(false)
+			} finally {
+				send.restore()
+			}
+		})
 
 		it("starts geocoding a previously uploaded file without uploading it again", () =>
 			client.FileUploading.uploadFileGeocode(uploadId).then((result) => {
 				expect(result).to.deep.equal(response)
 				helper.expectRequest(req, "POST", client.baseUrl() + "/actions/upload/csv-xls-geocode.php",
-					{ strUploadID: uploadId }, null)
+					{ strUploadID: uploadId }, {})
 			}))
+
+		it("posts the replacement mapping without timeout settings", async () => {
+			const arrValidCSVColumns = { address: { valid_headers: ["My column"] } }
+			await client.FileUploading.uploadFileGeocode(uploadId, { arrValidCSVColumns, timeout: 90000 })
+			expect(req.body).to.deep.equal({ arrValidCSVColumns })
+		})
+
+		it("rejects a failed preview even on HTTP 200", () => {
+			saMock.clearRoutes()
+			saMock.get("*", r => ({ body: { status: false }, request: { url: r.url }, statusCode: 200 }))
+			return client.FileUploading.getFilePreview(uploadId).then(() => {
+				throw new Error("Expected preview failure")
+			}, err => expect(err).to.be.instanceOf(route4me.Route4MeApiError))
+		})
 
 		it("uploads JSON addresses in the documented rows envelope without changing input", () => {
 			const address = Object.freeze({ address: "Test address", lat: 0, lng: 0 })
@@ -99,9 +123,10 @@ describe(helper.toSuiteName(__filename), () => {
 		it("sends exact binary contents and the supplied filename as strFilename", () => {
 			const client = new route4me.Route4Me(testApiKey, { promise: true })
 			const file = Buffer.from([0, 1, 2, 127, 128, 255])
-			const options = Object.freeze({ fileName: "stops.csv" })
+			const options = Object.freeze({ fileName: "stops.csv", timeout: 90000 })
 			return client.FileUploading.uploadFile(file, options).then((result) => {
 				expect(result).to.deep.equal({ status: true })
+				expect(sentRequest._timeout).to.equal(90000)
 				expect(sentRequest.method).to.equal("POST")
 				expect(sentRequest.url).to.equal(client.baseUrl() + "/actions/upload/upload.php")
 				expect(sentRequest.qs).to.include({ format: "json", api_key: testApiKey })
@@ -109,17 +134,16 @@ describe(helper.toSuiteName(__filename), () => {
 				expect(multipart.toString("utf8")).to.contain('name="strFilename"; filename="stops.csv"')
 				expect(multipart.includes(file)).is.true
 				expect(endStub.calledOnce).is.true
-				expect(options).to.deep.equal({ fileName: "stops.csv" })
+				expect(options).to.deep.equal({ fileName: "stops.csv", timeout: 90000 })
 			})
 		})
 
-		it("allows a callback in place of options and supplies a buffer filename", (done) => {
+		it("requires a filename for buffers before sending", (done) => {
 			const client = new route4me.Route4Me(testApiKey)
 			client.FileUploading.uploadFile(Buffer.from("address\nTest address"), (err, result) => {
-				expect(err).is.null
-				expect(result).to.deep.equal({ status: true })
-				expect(sentRequest._formData.getBuffer().toString("utf8"))
-					.to.contain('name="strFilename"; filename="attachment"')
+				expect(err.message).to.contain("fileName")
+				expect(result).to.be.undefined
+				expect(endStub.called).is.false
 				done()
 			})
 		})

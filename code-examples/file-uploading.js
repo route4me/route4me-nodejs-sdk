@@ -15,8 +15,13 @@ exports.getFilePreview = function getFilePreview(client, uploadId) {
 	return client.FileUploading.getFilePreview(uploadId)
 }
 
-exports.uploadFileGeocode = function uploadFileGeocode(client, uploadId) {
-	return client.FileUploading.uploadFileGeocode(uploadId)
+exports.uploadFileGeocode = function uploadFileGeocode(client, uploadId, defaultMap) {
+	// Custom columns replace the standard mapping. Start with the upload response's default_map.
+	const options = { timeout: 180000 }
+	if (defaultMap) {
+		options.arrValidCSVColumns = Object.assign({}, defaultMap, { address: { valid_headers: ["My column"] } })
+	}
+	return client.FileUploading.uploadFileGeocode(uploadId, options)
 }
 
 exports.uploadAddresses = function uploadAddresses(client) {
