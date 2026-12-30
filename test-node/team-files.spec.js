@@ -152,7 +152,7 @@ describe("FileUploading.uploadTeamFile", () => {
 
 	it("preserves the V4 file upload field, query authentication and response", async () => {
 		response = { status: true, upload_id: "upload-id" }
-		const result = await sdk(key, { promise: true }).FileUploading.uploadFile(bytes, { fileName: "legacy.bin" })
+		const result = await sdk(key, { promise: true }).FileUploading.uploadFile(bytes, { fileName: "legacy.csv" })
 		assert.deepStrictEqual(result, response)
 		assert.strictEqual(sent.url.pathname, "/actions/upload/upload.php")
 		assert.deepStrictEqual(Object.fromEntries(sent.url.searchParams), { format: "json", api_key: key })
