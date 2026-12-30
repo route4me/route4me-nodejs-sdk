@@ -2,11 +2,11 @@
 
 const errors = require("../errors")
 
-function uploadRequest(manager, timeout = 120000, options, callback) {
+function uploadRequest(manager, timeout = 120000, options, callback, method = "_makeRequest") {
 	if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2147483647) {
 		return manager._makeError(new errors.Route4MeValidationError("Invalid upload timeout", timeout), callback)
 	}
-	return manager._makeRequest(Object.assign({}, options, {
+	return manager[method](Object.assign({}, options, {
 		timeouts: { response: timeout, deadline: timeout },
 	}), callback)
 }
@@ -59,13 +59,13 @@ class FileUploading {
 
 	/**
 	 * Upload a binary file to V5 team storage using bearer authentication.
-	 * Preserves the decoded JSON response (a string in the published contract;
-	 * historical examples also return a metadata object).
+	 * Returns the file metadata object.
 	 *
 	 * @param {string|Buffer|Blob|ReadableStream} file - File path, buffer, browser file or stream
 	 * @param {Object} [options] - Upload options
 	 * @param {string} [options.fileName] - Filename override; unnamed files default to attachment
-	 * @param {string} [options.tags] - Tags text, sent unchanged; null omits this part
+	 * @param {number} [options.timeout] - Upload deadline in milliseconds (default 120000)
+	 * @param {string} [options.tags] - Comma-separated tags, sent unchanged; null omits this part
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	uploadTeamFile(file, options, callback) {
@@ -73,7 +73,7 @@ class FileUploading {
 		const opt = "function" === typeof options || null == options ? {} : options
 		const isPath = "string" === typeof file && !!file.trim()
 		const isBuffer = "undefined" !== typeof Buffer && Buffer.isBuffer(file)
-		const isBlob = "undefined" !== typeof Blob && file instanceof Blob
+		const isBlob = "undefined" !== typeof window && "undefined" !== typeof Blob && file instanceof Blob
 		const isStream = file && "function" === typeof file.pipe
 		if (!isPath && !isBuffer && !isBlob && !isStream) {
 			return this.r._makeError(new errors.Route4MeValidationError(
@@ -89,15 +89,15 @@ class FileUploading {
 		const form = {}
 		if (null != opt.tags) form.tags = opt.tags
 		const hasFileName = isPath || file.name || file.path
-		return this.r._makeRequest5({
+		return uploadRequest(this.r, opt.timeout, {
 			method: "POST",
-			path: "/api/v5.0/team/files",
+			path: "/api/v5.0/files",
 			bearerAuth: true,
 			form,
 			attachments: [{ name: "upload_file", file,
 				filename: opt.fileName || (hasFileName ? undefined : "attachment") }],
 			validationContext: null,
-		}, cb)
+		}, cb, "_makeRequest5")
 	}
 
 	/**

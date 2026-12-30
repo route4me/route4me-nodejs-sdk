@@ -19,7 +19,7 @@ describe("FileUploading.uploadTeamFile", () => {
 	beforeEach(() => {
 		saMock.clearRoutes()
 		sent = null
-		response = "team-file-id"
+		response = { id: "team-file-id", name: "contacts.bin", download_url: "https://example.invalid/file", is_finished: false, is_failed: false, tags: [] }
 		status = 200
 		failure = null
 		transport = sinon.stub(https, "request").callsFake(options => {
@@ -75,9 +75,9 @@ describe("FileUploading.uploadTeamFile", () => {
 			const tags = 'delivery, São Paulo & "priority"'
 			const options = Object.freeze({ fileName: "contacts.bin", tags })
 			const before = Buffer.from(bytes)
-			assert.strictEqual(await upload(sdk(key, { promise }), bytes, options, promise), response)
+			assert.deepStrictEqual(await upload(sdk(key, { promise }), bytes, options, promise), response)
 			assert.strictEqual(sent.method, "POST")
-			assert.strictEqual(sent.url.href, "https://wh.route4me.com/modules/api/v5.0/team/files")
+			assert.strictEqual(sent.url.href, "https://wh.route4me.com/modules/api/v5.0/files")
 			assert.strictEqual(sent.headers.authorization, "Bearer " + key)
 			assert.ok(/^multipart\/form-data; boundary=/.test(sent.headers["content-type"]))
 			assert.ok(sent.body.includes(Buffer.from('name="upload_file"; filename="contacts.bin"')))
@@ -92,7 +92,7 @@ describe("FileUploading.uploadTeamFile", () => {
 			response = { id: "file-id", name: "attachment", is_finished: false, is_failed: false, tags: [] }
 			const client = sdk(key, { promise, baseUrl5: "https://example.invalid/custom" })
 			assert.deepStrictEqual(await upload(client, Buffer.alloc(0), undefined, promise), response)
-			assert.strictEqual(sent.url.href, "https://example.invalid/custom/api/v5.0/team/files")
+			assert.strictEqual(sent.url.href, "https://example.invalid/custom/api/v5.0/files")
 			assert.ok(sent.body.includes(Buffer.from('name="upload_file"; filename="attachment"')))
 			assert.deepStrictEqual(part("upload_file"), Buffer.alloc(0))
 			assert.ok(!sent.body.includes(Buffer.from('name="tags"')))
@@ -115,7 +115,10 @@ describe("FileUploading.uploadTeamFile", () => {
 			for (const file of [undefined, null, false, 1, "", " ", [], {}]) {
 				await assert.rejects(upload(client, file, undefined, promise), sdk.Route4MeValidationError)
 			}
-			for (const options of [false, [], "tags", { tags: [] }, { tags: 1 }, { fileName: null },
+			if (typeof Blob !== "undefined") {
+				await assert.rejects(upload(client, new Blob([bytes]), undefined, promise), sdk.Route4MeValidationError)
+			}
+			for (const options of [{ timeout: 0 }, false, [], "tags", { tags: [] }, { tags: 1 }, { fileName: null },
 				{ fileName: "" }, { fileName: "bad\r\nname" }, { fileName: 'bad"name' }]) {
 				await assert.rejects(upload(client, bytes, options, promise), sdk.Route4MeValidationError)
 			}
@@ -163,7 +166,7 @@ describe("FileUploading.uploadTeamFile", () => {
 		const example = require(examplePath)
 		assert.strictEqual(transport.callCount, 0)
 		const options = Object.freeze({ fileName: "example.bin", tags: "sample" })
-		assert.strictEqual(await example(sdk(key, { promise: true }), bytes, options), response)
+		assert.deepStrictEqual(await example(sdk(key, { promise: true }), bytes, options), response)
 		assert.deepStrictEqual(part("upload_file"), bytes)
 		assert.strictEqual(part("tags").toString("utf8"), "sample")
 	})
