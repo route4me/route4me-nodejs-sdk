@@ -19,6 +19,8 @@ Access Route4Me's logistics-as-a-service API using our Node.js SDK
 
 # Installation
 
+Custom note types: [usage and runnable examples](examples/Notes/custom-note-types.md).
+
 Route status: [five standalone examples and settings](examples/RouteStatus/README.md).
 
 ```

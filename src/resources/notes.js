@@ -23,6 +23,41 @@ class Notes {
 	}
 
 	/**
+	 * Create an account custom note type using the current V5 notes API.
+	 *
+	 * @param {Object} data - Custom note type, sent as JSON
+	 * @param {string} data.note_custom_type - Name of the custom note type
+	 * @param {string[]} data.note_custom_type_values - Available values
+	 * @param {number} [data.note_custom_field_type] - 1 select, 2 text, 3 numeric, 4 integer
+	 * @param {module:route4me-node~RequestCallback<Object>} [callback]
+	 * @return {Promise|undefined} The complete API response when promises are enabled
+	 */
+	createCustomType(data, callback) {
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/notes/custom-types",
+			bearerAuth: true,
+			body: data,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * List the account's custom note types using the current V5 notes API.
+	 *
+	 * @param {module:route4me-node~RequestCallback<Object>} [callback]
+	 * @return {Promise|undefined} The complete API response when promises are enabled
+	 */
+	listCustomTypes(callback) {
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/notes/custom-types",
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Add Route Notes
 	 *
 	 * * ADD Notes to a route.
