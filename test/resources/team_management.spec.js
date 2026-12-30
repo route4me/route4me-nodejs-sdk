@@ -79,6 +79,39 @@ describe(helper.toSuiteName(__filename), () => {
 			})
 		})
 
+		describe("listDrivers", () => {
+			it("uses the configured V4 base URL and only the account key", done => {
+				const baseUrl = "https://drivers.example"
+				const client = route4me(testApiKey, { baseUrl })
+				client.TeamManagement.listDrivers((err, value) => {
+					if (err) return done(err)
+					helper.expectRequest(req, "GET", baseUrl + "/api/drivers/view_drivers.php", null, null)
+					expect(value).to.deep.equal({})
+					done()
+				})
+			})
+
+			it("preserves the complete JSON reply in promise mode", async () => {
+				const result = { drivers: [{ member_id: 42 }], total: 1 }
+				saMock.clearRoutes()
+				saMock.get("*", () => ({ body: result }))
+				const client = route4me(testApiKey, { promise: true })
+				expect(await client.TeamManagement.listDrivers()).to.deep.equal(result)
+			})
+
+			it("propagates a response validator error", async () => {
+				const failure = new Error("Invalid driver directory")
+				const client = route4me(testApiKey, { promise: true, validate: () => failure })
+				let caught
+				try {
+					await client.TeamManagement.listDrivers()
+				} catch (err) {
+					caught = err
+				}
+				expect(caught).to.equal(failure)
+			})
+		})
+
 		describe("get", () => {
 			it("should call route4me", (done) => {
 
