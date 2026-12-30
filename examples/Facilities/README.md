@@ -14,20 +14,21 @@ authentication at `https://wh.route4me.com/modules/api/v5.0/facilities`.
 
 ```js
 const facilities = await require("./list")(client, {
-  page: 1, per_page: 25, status: 1, facility_type_id: 1, search_query: "Depot",
+  page: 1, per_page: 25, status: 1, search_query: "Depot",
 })
 const facility = await require("./get")(client, facilityId)
 const types = await require("./list-types")(client)
 const type = await require("./get-type")(client, 1)
 ```
 
-List filters are optional; null or undefined fields are omitted. Pagination,
-status and facility type filters are integers. Status values are 1 (active),
-2 (inactive), and 3 (in review). Search text is a string. API response bodies,
+List filters are optional. Null or undefined fields are omitted.
+The integer status uses `filters[status][]`. Status values are 1 (active),
+2 (archived), and 3 (in review). Search text is a string. API response bodies,
 including list pagination, are returned unchanged.
 
-The update example writes to the supplied facility ID using PUT. Supply all four
-required fields: `facility_alias`, `address`, `coordinates`, and `facility_types`.
+The update example writes to the supplied facility ID using PUT. Supply `facility_alias`,
+`address`, `coordinates`, `facility_types` and `status`. Omitting `accountable_person_id`
+clears the assignment. Send the current ID again to preserve it.
 Coordinates are numeric `{lat, lng}` values. Each type assignment contains an
 integer `facility_type_id` and boolean `is_default`.
 
@@ -38,11 +39,11 @@ const updated = await require("./update")(client, facilityId, {
   coordinates: { lat: latitude, lng: longitude },
   facility_types: [{ facility_type_id: 1, is_default: true }],
   status: 1,
+  accountable_person_id: currentAccountablePersonId,
 })
 ```
 
-This call deletes the facility identified by `facilityId`. The response is the
-deleted facility in an array, as returned by the API.
+This call archives the facility (status 2) and returns an empty array.
 
 ```js
 const deleted = await require("./remove")(client, facilityId)
