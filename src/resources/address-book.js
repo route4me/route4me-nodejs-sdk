@@ -3,6 +3,18 @@
 const utils = require("./../utils")
 
 /**
+ * Successful V4 address-book search response with the default validator.
+ * A result is a contact object or a projected row of values. The fields array echoes the
+ * request order. The server uses a separate fixed order for projected values.
+ *
+ * @typedef {Object} AddressBookSearchEnvelope
+ * @property {Array<Object|Array<*>>} [results] - Contact objects or projected rows
+ * @property {number} [total] - Total reported by the API
+ * @property {Array<string>} [fields] - Requested names in request order
+ * @category AddressBook
+ */
+
+/**
  * @deprecated since version 1.0.25
  * @see {@link AddressBookV5.html AddressBookV5}
  *
@@ -129,9 +141,10 @@ class AddressBook {
 	 * @see {@link https://route4me.io/docs/#location-search}
 	 * @since 0.1.8
 	 *
-	 * @todo TODO: Parse response
-	 * @todo TODO: Handle the diffrerent format of the output (when fields are set,
-	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
+	 * With the default validator, returns the complete search envelope unchanged.
+	 * Projected rows use server order. Do not identify values by fields[i].
+	 *
+	 * @todo Strong per-field types remain unresolved in issue #38.
 	 *
 	 * @param {string} query            - Searched text
 	 * @param {Object}	[options]			- List-parameters
@@ -139,8 +152,9 @@ class AddressBook {
 	 * @param {Number}	[options.limit]		- List limit
 	 * @param {String}	[options.fields]	- String of comma separated fields to return
 	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
-	 * @param {module:route4me-node~RequestCallback<jsonschema:
-	 * AddressBook.AddressBookSearchResult>} [callback]
+	 * @param {module:route4me-node~RequestCallback<AddressBookSearchEnvelope>} [callback]
+	 * @returns {Promise<AddressBookSearchEnvelope>|undefined} Envelope in promise mode;
+	 * undefined in callback mode
 	 */
 	search(query, options, callback) {
 		const qs = {}
