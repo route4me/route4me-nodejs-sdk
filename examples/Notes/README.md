@@ -15,7 +15,10 @@ integer. The command uses the historical example's activity type, `web`.
 
 Omit `FILE_PATH` for a text-only note. When supplied, the path is passed to
 `Notes.create` as `file`. The SDK sends the text and file together and retains the
-file's name. No file is selected automatically.
+file's name. For unnamed buffers or blobs, pass `fileName` to `Notes.create`.
+Supported extensions include csv, xls, xlsx, xlsb, jpg, jpeg, png, bmp, gif,
+ppt, doc, docx, pdf, mov, mp3, mp4, m4v, m4a, wav and avi.
+Uploads allow 60 seconds for the first response and 120 seconds overall.
 
 The command waits for completion and prints the full response body as JSON.
 Failures set a nonzero exit status and print a generic message without request

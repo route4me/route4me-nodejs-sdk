@@ -1,5 +1,7 @@
 "use strict"
 
+const errors = require("../errors")
+
 const utils           = require("./../utils")
 
 /**
@@ -44,7 +46,7 @@ class Notes {
 	 * @param {string|Buffer|Blob|ReadableStream} [data.file] - File path, buffer, browser file,
 	 * or readable stream to attach. May be combined with `data.note`.
 	 * @param {string}   [data.fileName] - Attachment filename. Unnamed buffers and blobs
-	 * default to `attachment`; paths, named files and file streams keep their filename.
+	 * require a fileName with a supported extension. Paths and named files retain their names.
 	 * @param {string}   data.type      - FILE/NOTE type. One of `DRIVER_IMG`,
 	 * `VEHICLE_IMG`, `ADDRESS_IMG`, `CSV_FILE`, `XLS_FILE`, `ANY_FILE`
 	 * @param {module:route4me-node~RequestCallback<jsonschema:Notes.NoteCreateResponse>} [callback]
@@ -70,10 +72,13 @@ class Notes {
 
 		if (data.file) {
 			const hasFileName = "string" === typeof data.file || data.file.name || data.file.path
+			if (!hasFileName && ("string" !== typeof data.fileName || !data.fileName.trim())) {
+				return this.r._makeError(new errors.Route4MeError("Supply fileName with a supported extension for unnamed attachments"), callback)
+			}
 			options.attachments = [{
 				name: "strFilename",
 				file: data.file,
-				filename: data.fileName || (hasFileName ? undefined : "attachment"),
+				filename: data.fileName || undefined,
 			}]
 		}
 

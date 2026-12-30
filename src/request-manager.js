@@ -189,7 +189,7 @@ class RequestManager {
 		const body = options.body || null
 		const form = options.form || null
 		const attachments = options.attachments || []
-		const timeouts = {
+		const timeouts = attachments.length ? { response: 60000, deadline: 120000 } : {
 			response: 5000,  // Wait 5 seconds for the server to start sending,
 			deadline: 10000, // but allow 10 seconds to finish loading.
 		}
