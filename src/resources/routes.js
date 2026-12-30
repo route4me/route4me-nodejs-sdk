@@ -279,6 +279,24 @@ class Routes {
 	}
 
 	/**
+	 * Recalculate turn-by-turn directions for a route in its current stop order.
+	 * @param {string} routeId Route ID
+	 * @param {module:route4me-node~RequestCallback<jsonschema:Routes.Route>} [callback]
+	 */
+	recomputeDirections(routeId, callback) {
+		if (typeof routeId !== "string" || !routeId.trim()) {
+			return this.r._makeError(new errors.Route4MeError("A route ID is required"), callback)
+		}
+		return this.r._makeRequest({
+			method: "PUT",
+			path: "/api.v4/route.php",
+			qs: { route_id: routeId, recompute_directions: "1" },
+			body: {},
+			validationContext: "Routes.Route",
+		}, callback)
+	}
+
+	/**
 	 * Given multiple route ID’s, remove all routes at the same time.
 	 *
 	 * @see {@link https://route4me.io/docs/#remove-routes}
