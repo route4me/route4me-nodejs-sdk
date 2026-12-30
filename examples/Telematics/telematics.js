@@ -8,10 +8,10 @@ async function main() {
 	const apiKey = process.env.ROUTE4ME_API_KEY
 	const apiToken = process.env.ROUTE4ME_TELEMATICS_TOKEN
 	const connectionToken = process.env.ROUTE4ME_CONNECTION_TOKEN
-	if (!["register", "list", "get", "create", "update", "remove", "vendors"].includes(operation)) {
-		throw new Error("Choose register, list, get, create, update, remove or vendors")
+	if (!["register", "list", "get", "create", "update", "remove"].includes(operation)) {
+		throw new Error("Choose register, list, get, create, update or remove")
 	}
-	if (!apiKey || ("register" !== operation && !apiToken)) {
+	if (!apiKey || (["get", "list", "remove"].includes(operation) && !apiToken)) {
 		throw new Error("Set the Route4Me API key and the required telematics token")
 	}
 	if (["get", "update", "remove"].includes(operation) && !connectionToken) {
@@ -26,8 +26,6 @@ async function main() {
 		await gateway.registerMember(argument)
 	} else if ("list" === operation) {
 		await gateway.listConnections(apiToken)
-	} else if ("vendors" === operation) {
-		await gateway.getVendorsInfo(apiToken)
 	} else if ("get" === operation) {
 		await gateway.getConnection(apiToken, connectionToken)
 	} else if ("remove" === operation) {
@@ -35,8 +33,8 @@ async function main() {
 	} else {
 		if (!argument) throw new Error("Supply a connection JSON file")
 		const data = JSON.parse(fs.readFileSync(argument, "utf8"))
-		if ("create" === operation) await gateway.createConnection(apiToken, data)
-		else await gateway.updateConnection(apiToken, connectionToken, data)
+		if ("create" === operation) await gateway.createConnection(data)
+		else await gateway.updateConnection(connectionToken, data)
 	}
 	console.log("Operation completed")
 }

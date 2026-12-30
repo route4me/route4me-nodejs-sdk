@@ -1,7 +1,6 @@
 # Telematics gateway
 
-`client.Telematics` supports gateway member registration, connection management
-and vendor connection metadata. It returns the full JSON response in callback or
+`client.Telematics` supports gateway member registration and connection management. It returns the full JSON response in callback or
 promise mode. Supply the telematics API token returned by registration separately
 from the Route4Me API key used to construct the client.
 
@@ -10,17 +9,19 @@ from the Route4Me API key used to construct the client.
 | `registerMember(memberId)` | GET `/api.v4/telematics/register.php` | `member_id` query |
 | `listConnections(apiToken)` | GET `/api.v4/telematics/connections.php` | `api_token` query |
 | `getConnection(apiToken, connectionToken)` | GET same path | Both tokens in query |
-| `createConnection(apiToken, data)` | POST same path | API token in query; JSON connection payload |
-| `updateConnection(apiToken, connectionToken, data)` | PUT same path | Both tokens in query; JSON connection payload |
-| `removeConnection(apiToken, connectionToken)` | DELETE same path | Both tokens in query |
-| `getVendorsInfo(apiToken)` | GET `/api.v4/telematics/vendors.php` | `api_token` query |
+| `createConnection(data)` | POST `/modules/api/v5.0/telematics/connections` | JSON connection payload |
+| `updateConnection(connectionToken, data)` | PUT `/modules/api/v5.0/telematics/connections` | `connection_token` in query and changes in JSON |
+| `removeConnection(apiToken, connectionToken)` | DELETE `/api.v4/telematics/connections.php` | Both tokens in query |
+
+Creation requires `vendor_id`, `name` and `vehicle_position_refresh_rate` (60 to 999).
+Use `vendor_api_key` for a vendor key. Create and update use the Route4Me key
+as a bearer token and need no gateway API token.
 
 All methods accept an optional callback as the final argument. For promises, use
-`new Route4Me(apiKey, { promise: true })`. The gateway vendor metadata operation
-is separate from the public vendor catalog at `telematics.route4me.com`.
+`new Route4Me(apiKey, { promise: true })`. 
 
 The [executable example](telematics.js) runs one selected operation. Set
-`ROUTE4ME_API_KEY` and, except for registration, `ROUTE4ME_TELEMATICS_TOKEN`.
+`ROUTE4ME_API_KEY` and, for list, get and remove, `ROUTE4ME_TELEMATICS_TOKEN`.
 Use `ROUTE4ME_CONNECTION_TOKEN` for get/update/remove. Connection writes read
 vendor-specific JSON from a file supplied as the final argument.
 
@@ -31,16 +32,11 @@ node examples/Telematics/telematics.js get
 node examples/Telematics/telematics.js create connection.json
 node examples/Telematics/telematics.js update connection.json
 node examples/Telematics/telematics.js remove
-node examples/Telematics/telematics.js vendors
 ```
 
 Registration and connection writes change gateway state. Importing the example
 does not send requests. Responses can contain connection credentials, so the
 example reports completion without printing response bodies.
-
-The request contracts follow the public
-[Java telematics manager](https://github.com/route4me/route4me-java-sdk/blob/40e714958b7eddff351ec92de58939f24fb47974/src/main/java/com/route4me/sdk/services/telematics/TelematicsManager.java)
-and [Python telematics resource](https://github.com/route4me/route4me-python-sdk/blob/ba72e2f1bc3a0e63f921b3ab6212cccac027b6fc/route4me/telematics.py).
 
 ## Synchronize pending vehicle data
 
