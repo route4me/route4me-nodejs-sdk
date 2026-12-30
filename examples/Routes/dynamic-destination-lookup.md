@@ -29,7 +29,7 @@ client.Routes.lookupForNewDestination({
 })
 ```
 
-`lat` and `lng` must be finite numbers; zero is accepted. Select candidate routes with `scheduled_for` (YYYY-MM-DD) or `route_ids`. Optional insertion modes are `optimal_anywhere`, `optimal_after_last_visited`, `beginning_of_route` and `end_of_route`; ranking uses `distance` or `duration`. Omitted options are left for the API defaults. The SDK adds `route_info_server: "v5"` when that field is absent and preserves other supplied fields.
+`lat` and `lng` must be finite numbers; zero is accepted. Select candidate routes with `scheduled_for` (YYYY-MM-DD) or `route_ids`. Optional insertion modes are `optimal_anywhere`, `optimal_after_last_visited`, `beginning_of_route` and `end_of_route`; ranking uses `distance` or `duration`. Omitted options are left for the API defaults.
 
 The current V5 request also supports `max_increase_percent_allowed`, `time_window_start`, `time_window_end`, `time_window_start_2`, `time_window_end_2`, `facility_ids`, `filters` and `query`. Time windows use seconds from midnight. Route IDs, facilities and the schedule date belong in their top-level fields; the API does not accept those selectors or the master-route flag inside `filters`.
 

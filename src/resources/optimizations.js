@@ -235,31 +235,43 @@ class Optimizations {
 	 * @see {@link https://route4me.io/docs/#get-optimizations}
 	 *
 	 * @todo TODO: there is no JSON-schema for the response
-	 * @todo TODO: convert options to optional parameter
 	 *
 	 * @param {(number|string|Array<string>|Array<number>)} states   - List of states [1..6]
-	 * @param {Object} options          - List-parameters
+	 * @param {Object} [options]        - List-parameters
 	 * @param {number} [options.limit]  - List limit
 	 * @param {number} [options.offset] - List offset
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.Optimizations>} [callback]
 	 */
 	list(states, options, callback) {
+		let cb = callback
+		let opt = options
+		if (undefined === cb && "function" === typeof opt) {
+			cb = opt
+			opt = undefined
+		}
+		if (undefined === opt || null === opt) {
+			opt = {}
+		}
+		if (!utils.isObject(opt)) {
+			return this.r._makeError(new Error("options must be an object"), cb)
+		}
+
 		const validStates = utils.toOptimizationStatesSafe(states)
 		if (validStates instanceof Error) {
 			const err = validStates
-			return this.r._makeError(err, callback)
+			return this.r._makeError(err, cb)
 		}
 
 		const qs = {}
 		if (validStates) { qs["states"] = validStates }
 
-		if ("offset" in options) {
-			qs["offset"] = options.offset
+		if ("offset" in opt) {
+			qs["offset"] = opt.offset
 		}
 
-		if ("limit" in options) {
-			qs["limit"] = options.limit
+		if ("limit" in opt) {
+			qs["limit"] = opt.limit
 		}
 
 		return this.r._makeRequest({
@@ -267,7 +279,7 @@ class Optimizations {
 			path: "/api.v4/optimization_problem.php",
 			qs,
 			validationContext: "Optimizations.Optimizations",
-		}, callback)
+		}, cb)
 	}
 
 	/**

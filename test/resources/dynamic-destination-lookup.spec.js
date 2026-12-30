@@ -48,7 +48,7 @@ describe("Dynamic destination lookup", () => {
 		example(route4me(key), data, (err, matches) => {
 			if (err) return done(err)
 			assert.deepStrictEqual(matches, response)
-			expectLookup("https://wh.route4me.com/modules", Object.assign({ route_info_server: "v5" }, data))
+			expectLookup("https://wh.route4me.com/modules", data)
 			assert.strictEqual(Object.prototype.hasOwnProperty.call(data, "route_info_server"), false)
 			done()
 		})
@@ -73,7 +73,7 @@ describe("Dynamic destination lookup", () => {
 			},
 		})
 		assert.deepStrictEqual(await example(client, data), response)
-		expectLookup(baseUrl5, Object.assign({ route_info_server: "v5" }, data))
+		expectLookup(baseUrl5, data)
 		assert.strictEqual(JSON.stringify(data), before)
 	})
 
@@ -82,7 +82,7 @@ describe("Dynamic destination lookup", () => {
 		const data = { scheduled_for: "2026-12-04", lat: 0, lng: 0 }
 		assert.deepStrictEqual(await route4me(key, { promise: true }).Routes.lookupForNewDestination(data), [])
 		expectLookup("https://wh.route4me.com/modules", {
-			route_info_server: "v5", scheduled_for: "2026-12-04", lat: 0, lng: 0,
+			scheduled_for: "2026-12-04", lat: 0, lng: 0,
 		})
 	})
 
