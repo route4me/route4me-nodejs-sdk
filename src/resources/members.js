@@ -399,6 +399,38 @@ class Members {
 	}
 
 	/**
+	 * Verify a mobile device license or add a device record.
+	 * This is separate from purchasing a member user license.
+	 *
+	 * @param {Object} data - Device record
+	 * @param {string} data.device_id - Device ID, sent in the query and JSON body
+	 * @param {string} data.device_type - Device type, sent in the query and JSON body
+	 * @param {string} data.format - Response format, usually json
+	 * @param {module:route4me-node~RequestCallback<Object|string>} [callback]
+	 * @return {Promise|undefined} Decoded JSON or a plain-text reply in promise mode
+	 */
+	verifyDeviceLicense(data, callback) {
+		const body = Object.assign({}, data)
+		const qs = {}
+		if (undefined !== body.device_id) { qs.device_id = body.device_id }
+		if (undefined !== body.device_type) { qs.device_type = body.device_type }
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api/device/verify_device_license.php",
+			qs,
+			body,
+			validationContext: (response, context, res) => {
+				const contentType = res.headers && res.headers["content-type"]
+				if ("string" === typeof contentType && -1 === contentType.indexOf("json")
+					&& "string" === typeof res.text) {
+					return res.text
+				}
+				return response
+			},
+		}, callback)
+	}
+
+	/**
 	 * Registration of a new account.
 	 *
 	 * @see {@link https://route4me.io/docs/#register-an-account}
