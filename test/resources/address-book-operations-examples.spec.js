@@ -26,7 +26,8 @@ const environment = {
 }
 const fields = "address_id,address_alias,address_1"
 const response = { results: [{ address_id: 123 }] }
-const location = "/api/v5.0/address-book/addresses/job-tracker/status/job-123"
+const jobs = "https://wh.route4me.com/modules/api/v5.0/address-book/job-tracker"
+const location = "/api/v5.0/address-book/job-tracker/status/job-123"
 const cases = [
 	["AddressBook/get-contacts", "GET", v4, { address_id: "" }, null],
 	["AddressBook/get-paginated-contacts", "GET", v4, { address_id: "123,456", offset: "0", limit: "5", display: "unrouted" }, null],
@@ -49,7 +50,7 @@ const cases = [
 	["AddressBookV5/get-address-clusters", "GET", v5 + "/index/clustering", { query: "Delivery", display: "unrouted" }, null],
 	["AddressBookV5/get-address-clusters-by-payload", "POST", v5 + "/index/clustering", null, { filter: { query: "Delivery" }, clustering: { precision: 7 } }],
 	["AddressBookV5/get-address-custom-fields", "GET", v5 + "/custom-fields", null, null],
-	["AddressBookV5/get-address-job-result", "GET", v5 + "/job-tracker/result/job-123", null, null, "job"],
+	["AddressBookV5/get-address-job-result", "GET", jobs + "/result/job-123", null, null, "job"],
 ]
 
 function main(filename) {
@@ -87,9 +88,15 @@ describe("remaining standalone Address Book examples", () => {
 				expect(requests).to.have.length(1)
 				// Compare JSON as transmitted; undefined optional filenames are omitted.
 				const req = Object.assign({}, requests[0], { body: JSON.parse(JSON.stringify(requests[0].body)) })
-				helper.expectRequest(req, method, url, query, body)
-				expect(req.query.api_key).to.equal(environment.ROUTE4ME_API_KEY)
-				const expected = wrapper ? { data: response, status: statusCode } : response
+				if (wrapper === "job") {
+					expect(req.method).to.equal(method)
+					expect(req.url).to.equal(url)
+					expect(req.query).to.deep.equal({})
+				} else {
+					helper.expectRequest(req, method, url, query, body)
+					expect(req.query.api_key).to.equal(environment.ROUTE4ME_API_KEY)
+				}
+				const expected = wrapper && wrapper !== "job" ? { data: response, status: statusCode } : response
 				if ("delete" === wrapper) expected.jobId = "job-123"
 				if ("delete" === wrapper || "export" === wrapper) expected.location = location
 				expect(result).to.deep.equal(expected)
@@ -116,7 +123,7 @@ describe("remaining standalone Address Book examples", () => {
 	it("encodes the job ID as one path segment without sending a second request", () => {
 		return main("AddressBookV5/get-address-job-result")(Object.assign({}, environment, { ROUTE4ME_ADDRESS_JOB_ID: "job/123?part=1" })).then(() => {
 			expect(requests).to.have.length(1)
-			helper.expectRequest(requests[0], "GET", v5 + "/job-tracker/result/job%2F123%3Fpart%3D1", null, null)
+			expect(requests[0].url).to.equal(jobs + "/result/job%2F123%3Fpart%3D1")
 		})
 	})
 

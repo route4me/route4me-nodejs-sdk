@@ -20,7 +20,7 @@ Each file also exports an async function accepting an environment object. Import
 | [get-address-clusters.js](get-address-clusters.js) | `getAddressClusters` | Optional query and display |
 | [get-address-clusters-by-payload.js](get-address-clusters-by-payload.js) | `getAddressClustersByBodyPayload` | Optional query and cluster precision |
 | [get-address-custom-fields.js](get-address-custom-fields.js) | `getAddressCustomFields` | API key only |
-| [get-address-job-result.js](get-address-job-result.js) | `getAddressesAsynchronousJobResult` | Required `ROUTE4ME_ADDRESS_JOB_ID` |
+| [get-address-job-result.js](get-address-job-result.js) | `getContactsJobResult` | Required `ROUTE4ME_ADDRESS_JOB_ID` |
 
 `ROUTE4ME_ADDRESS_QUERY` defaults to an empty search string. `ROUTE4ME_ADDRESS_DISPLAY` accepts `all` (default), `routed` or `unrouted`. The all-addresses GET uses `ROUTE4ME_OFFSET=0` and `ROUTE4ME_LIMIT=10` by default; it requests `address_id,address_alias,address_1`. It returns one limited result set, not an automatic traversal of every address.
 
@@ -88,7 +88,7 @@ node examples/AddressBookV5/get-address-job-status.js
 node examples/AddressBookV5/get-address-job-result.js
 ```
 
-Each checks once. The job-result example prints `{data, status}` with the HTTP status. The ID is encoded as a single URL path segment.
+Each checks once. The job-result example prints the decoded JSON. Export jobs use separate endpoints at `/api/v5.0/address-book/addresses/export/status/{id}` and `/api/v5.0/address-book/addresses/export/result/{id}`. The ID is encoded as a single URL path segment.
 
 ## Request contracts
 
@@ -104,7 +104,7 @@ The default V5 base URL is `https://wh.route4me.com/modules`; the SDK appends `/
 | Delete IDs | DELETE `/delete` |
 | Exports | POST `/export`, `/export-by-area-ids`, `/export-by-areas` |
 | Clusters / custom fields | GET or POST `/index/clustering` / GET `/custom-fields` |
-| Job result | GET `/job-tracker/result/{job_id}` |
+| Contact job result (full path) | GET `/api/v5.0/address-book/job-tracker/result/{job_id}` |
 
 See the [Address Book specification](https://github.com/route4me/route4me-json-schemas/blob/e050bf4101aa27336a69f1fcf2c259b69ece9d36/API5/address-book.json). The multiple-ID example preserves the SDK's `{"address_ids":[...]}` body, also used by the [current Python implementation](https://github.com/route4me/route4me-python-sdk/blob/200aa4a649907a4799d42239f7c25a1d2e0c784a/route4me/address_book_v5.py) and [.NET implementation](https://github.com/route4me/route4me-net-core/blob/8e08f8eb8253a8473cc7f340e1ea148041ed237a/route4me-csharp-sdk/Route4MeSDKLibrary/Managers/AddressBookContactsManagerV5.cs); the specification describes a different raw-array shape for that operation. The Python implementation also documents the depot and territory-ID export operations that are absent from that specification. These examples make no SDK interface or transport changes.
 
