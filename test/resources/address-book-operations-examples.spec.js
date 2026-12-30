@@ -75,6 +75,20 @@ describe("remaining standalone Address Book examples", () => {
 
 	afterEach(() => saMock.clearRoutes())
 
+	it("reports a safe precision error before making a request", async () => {
+		const common = require("../../examples/AddressBookV5/common")
+		const output = require("sinon").stub(console, "error")
+		const previous = process.exitCode
+		try {
+			await common.run(() => main("AddressBookV5/get-address-clusters-by-payload")({ ROUTE4ME_CLUSTER_PRECISION: "13" }))
+			expect(output.firstCall.args[0]).to.equal("ROUTE4ME_CLUSTER_PRECISION must be between 1 and 12")
+			expect(requests).to.have.length(0)
+		} finally {
+			output.restore()
+			process.exitCode = previous
+		}
+	})
+
 	it("imports all 22 examples without requesting or changing contacts", () => {
 		cases.forEach(([filename]) => expect(typeof main(filename)).to.equal("function"))
 		expect(requests).to.have.length(0)
