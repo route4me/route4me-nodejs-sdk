@@ -44,19 +44,15 @@ async function main(operation, environment = process.env) {
 		break
 	case "delete-schedule": {
 		method = "deleteSchedule"
-		const withRoutes = environment.ROUTE4ME_WITH_ROUTES
-		if (undefined !== withRoutes && !["true", "false"].includes(withRoutes)) {
-			throw new Error("Set ROUTE4ME_WITH_ROUTES to true or false")
-		}
-		args = [identifier(environment, "ROUTE4ME_SCHEDULE_ID"), "true" === withRoutes]
+		args = [identifier(environment, "ROUTE4ME_SCHEDULE_ID")]
 		break
 	}
 	case "create-master-route":
 		method = "addMasterRoute"
 		args = [payload(environment)]
 		break
-	case "delete-route-schedule-items":
-		method = "deleteRouteSchedule"
+	case "delete-route-schedules":
+		method = "deleteRouteSchedules"
 		args = [identifier(environment, "ROUTE4ME_ROUTE_ID")]
 		break
 	case "update-route-schedule":
@@ -79,10 +75,15 @@ async function main(operation, environment = process.env) {
 		method = "getScheduledRoutesCopies"
 		args = [payload(environment)]
 		break
-	case "replace-route-schedule":
+	case "replace-route-schedule": {
 		method = "replaceRouteSchedule"
-		args = [identifier(environment, "ROUTE4ME_ROUTE_ID"), payload(environment)]
+		const replacement = payload(environment)
+		if (Object.prototype.hasOwnProperty.call(replacement, "schedule_uid")) {
+			throw new Error("Replacement creates a new schedule. Omit schedule_uid.")
+		}
+		args = [identifier(environment, "ROUTE4ME_ROUTE_ID"), replacement]
 		break
+	}
 	default:
 		throw new Error("Choose an operation from examples/Schedules/recurring-routes.md")
 	}

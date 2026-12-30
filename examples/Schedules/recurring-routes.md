@@ -8,14 +8,14 @@ node examples/Schedules/recurring-routes.js list-schedules
 
 Set `ROUTE4ME_API_KEY` in your environment. The script uses the existing `Schedules` resource and prints the API response. Importing the script does not send a request. Its exported `main(operation, environment)` returns a promise. The two list examples deliberately use the unpaginated endpoints.
 
-All operations use `https://wh.route4me.com/modules/api/v5.0/recurring-routes`. Supply your own existing route and schedule IDs; the sample IDs below are placeholders. The script performs no setup or automatic cleanup. Create, update, replace and delete commands change the selected account's data; `ROUTE4ME_WITH_ROUTES=true` also requests deletion of routes associated with the schedule.
+All operations use `https://wh.route4me.com/modules/api/v5.0/recurring-routes`. Supply your own existing route and schedule IDs; the sample IDs below are placeholders. The script performs no setup or automatic cleanup. Create, update, replace and delete commands change the selected account's data.
 
 | Command | Existing SDK method | Additional environment inputs |
 | --- | --- | --- |
-| `delete-schedule` | `deleteSchedule` | `ROUTE4ME_SCHEDULE_ID`; optional `ROUTE4ME_WITH_ROUTES=true` or `false` (default `false`) |
+| `delete-schedule` | `deleteSchedule` | `ROUTE4ME_SCHEDULE_ID` |
 | `list-schedules` | `getSchedules` | None |
 | `create-master-route` | `addMasterRoute` | `ROUTE4ME_PAYLOAD_JSON` (master route payload below) |
-| `delete-route-schedule-items` | `deleteRouteSchedule` | `ROUTE4ME_ROUTE_ID` |
+| `delete-route-schedules` | `deleteRouteSchedules` | `ROUTE4ME_ROUTE_ID` |
 | `list-route-schedules` | `getRouteSchedules` | None |
 | `update-route-schedule` | `updateRouteSchedule` | `ROUTE4ME_ROUTE_ID`, `ROUTE4ME_PAYLOAD_JSON` (route assignment below) |
 | `is-scheduled-route-copy` | `isScheduledRouteCopy` | `ROUTE4ME_ROUTE_ID` |
@@ -24,7 +24,7 @@ All operations use `https://wh.route4me.com/modules/api/v5.0/recurring-routes`. 
 | `get-scheduled-route-copies` | `getScheduledRoutesCopies` | `ROUTE4ME_PAYLOAD_JSON` (copy lookup below) |
 | `replace-route-schedule` | `replaceRouteSchedule` | `ROUTE4ME_ROUTE_ID`, `ROUTE4ME_PAYLOAD_JSON` (replacement below) |
 
-`delete-route-schedule-items` calls `DELETE /route-schedules/{routeId}/items`. It differs from the plural `deleteRouteSchedules`, which calls `DELETE /route-schedules/{routeId}` in the older `add-delete-schedule.js` integration example. `delete-schedule` calls `/schedules/{scheduleId}` with the SDK's `with_routes` query option.
+`delete-route-schedules` uses `DELETE /route-schedules/{routeId}`. Avoid the `/items` suffix because it deletes the entire route.
 
 For a preview in PowerShell:
 
@@ -55,13 +55,13 @@ Master route payload for `create-master-route`:
   "schedule_blacklist": [],
   "advance_interval": 1,
   "advance_schedule_interval_days": 0,
-  "schedule": "{\"enabled\":true,\"mode\":\"daily\",\"daily\":{\"every\":1},\"from\":\"2027-01-01\"}",
+  "schedule": [{"enabled":true,"mode":"daily","daily":{"every":1},"from":"2027-01-01","to":"2027-12-31"}],
   "timezone": "America/New_York",
   "sync": false
 }
 ```
 
-Replacement payload for `replace-route-schedule` uses the same schedule settings (`name`, `schedule_blacklist`, `advance_interval`, `advance_schedule_interval_days`, `schedule`, `timezone`) plus the desired `schedule_uid`, `member_id` and `vehicle_id`. The route ID is supplied separately through `ROUTE4ME_ROUTE_ID`. A replacement changes the recurrence; `update-route-schedule` changes the route's schedule assignment.
+Replacement payload for `replace-route-schedule` uses the same schedule settings (`name`, `schedule_blacklist`, `advance_interval`, `advance_schedule_interval_days`, `schedule`, `timezone`) plus `member_id` and `vehicle_id`. Replacement creates a new schedule. Omit `schedule_uid`. The route ID is supplied separately through `ROUTE4ME_ROUTE_ID`. A replacement changes the recurrence; `update-route-schedule` changes the route's schedule assignment.
 
 Copy lookup payload for `get-scheduled-route-copies`:
 
