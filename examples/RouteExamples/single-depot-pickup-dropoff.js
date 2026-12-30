@@ -1,27 +1,10 @@
 "use strict"
 
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+const run = require("../run-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-        
-        const today = new Date()
-        var tomorrow = new Date(today)
-        tomorrow.setDate(tomorrow.getDate() + 1)
-        var origintime = new Date(1970, 1, 1, 0, 0, 0, 0)
-        if (tomorrow < origintime)
-            tomorrow = new Date(1970, 1, 1, tomorrow.getUTCHours(), tomorrow.getUTCMinutes(), tomorrow.getUTCSeconds())
-        var diffspan = Math.floor((tomorrow.getTime() - origintime.getTime())/ 1000)
+// Creates the sample optimization. Run with no arguments.
+async function createSingleDepotPickupDropoff(client, args = []) {
+	if (args.length) throw new RangeError("This example takes no arguments.")
 
 		const optParam = {			
             "parameters":
@@ -166,15 +149,9 @@ helper.describeIntegration(helper.toSuiteName(__filename), function T() {
                 }
             ]
         }
-		
-		route4me.Routes.routeexamples_optiomization(optParam, (err, route) => {
-			debug("error  ", err)
-			debug("result ", route)
-			expect(err).is.null
-			expect(route).exist
-			console.log(route)
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+
+	return client.Routes.routeexamples_optiomization(optParam)
+}
+
+if (require.main === module) run(createSingleDepotPickupDropoff)
+module.exports = createSingleDepotPickupDropoff

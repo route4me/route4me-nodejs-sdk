@@ -1,20 +1,11 @@
 "use strict"
 
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
+const run = require("../run-example")
 
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
+// Creates the sample optimization and stores its route. Run with no arguments.
+async function createOptimization(client, args = []) {
+	if (args.length) throw new RangeError("This example takes no arguments.")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
 		const optParam = {			
 			"addresses": [
 				{
@@ -80,16 +71,9 @@ helper.describeIntegration(helper.toSuiteName(__filename), function T() {
 			}
 		}
 		
-		route4me.Optimizations.create(optParam, false, (err, optimization) => {
-			debug("error  ", err)
-			debug("result ", optimization)
-			
-			expect(err).is.null
-			expect(optimization).exist
-			console.log(optimization)
+	return client.Optimizations.create(optParam, false)
+}
 
-		})
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(createOptimization)
+
+module.exports = createOptimization

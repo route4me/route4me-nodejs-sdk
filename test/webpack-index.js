@@ -18,7 +18,8 @@ https://webpack.github.io/docs/context.html
 
 */
 
-const ctx = require.context("../test/", true, /^().+\.(spec|test)\.js$/)
+// Node-only specs read repository files and run in the Node Mocha suite.
+const ctx = require.context("../test/", true, /^(?!.*\.node\.spec\.js$).+\.(spec|test)\.js$/)
 ctx.keys().forEach(ctx)
 
 const contextExamples = require.context("../examples/", true, /^().+\.(spec|test)\.js$/)

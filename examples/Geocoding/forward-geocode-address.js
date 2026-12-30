@@ -1,33 +1,13 @@
 "use strict"
 
-const path = require("path")
-const debug = require("debug")("route4me-node:examples")
-const chai = require("chai")
-require("../init-examples-suite")
-const helper  = require("./../../test/helper")
+const run = require("../run-example")
 
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
+function forwardAddress(client, [address, ...extra]) {
+	if (typeof address !== "string" || !address.trim() || extra.length) {
+		throw new RangeError("Supply one address. Quote a multiword address.")
+	}
+	return client.Geocoding.forward(address)
+}
 
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
-		const expect = chai.expect
-		const address = "Los Angeles International Airport, CA"
-
-		route4me.Geocoding.forward(address, (err, coordinates) => {
-			debug("error  ", err)
-			debug("result ", coordinates)
-
-			// Expectations about result
-			expect(err).is.null
-
-			expect(coordinates).is.not.empty
-			expect(coordinates).to.have.length.at.least(1)			
-		})		
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+if (require.main === module) run(forwardAddress, { failureMessage: "Forward geocoding failed." })
+module.exports = forwardAddress

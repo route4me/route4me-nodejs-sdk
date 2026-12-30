@@ -14,28 +14,31 @@
 
 # examples/geocoding/forward-geocode-address
 
-forward-geocode-address.js.
+Set `ROUTE4ME_API_KEY` and pass one quoted address. The command prints the complete response, including an empty list when there are no matches.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey)
-const address = "Los Angeles International Airport, CA"
-route4me.Geocoding.forward(address, (err, coordinates) => {
-	debug("error  ", err)
-	debug("result ", coordinates)
-	// Expectations about result
-	expect(err).is.null
-	expect(coordinates).is.not.empty
-	expect(coordinates).to.have.length.at.least(1)
-	const c = coordinates[0]
-	expect(c).has.property("lat", 33.9415889)
-	expect(c).has.property("lng", -118.40853)
-	expect(c).has.property("original", "Los Angeles International Airport, CA")
-	// TODO: remove `done` call from examples
-	done()
-})
+```sh
+node examples/Geocoding/forward-geocode-address.js "Los Angeles International Airport, CA"
 ```
+
+<!-- example-source:forward-geocoding:start -->
+
+```javascript
+"use strict"
+
+const run = require("../run-example")
+
+function forwardAddress(client, [address, ...extra]) {
+	if (typeof address !== "string" || !address.trim() || extra.length) {
+		throw new RangeError("Supply one address. Quote a multiword address.")
+	}
+	return client.Geocoding.forward(address)
+}
+
+if (require.main === module) run(forwardAddress, { failureMessage: "Forward geocoding failed." })
+module.exports = forwardAddress
+```
+
+<!-- example-source:forward-geocoding:end -->
 
 <a name="examplesnotesadd-route-notes"></a>
 # examples/notes/add-route-notes
@@ -61,30 +64,37 @@ route4me.Optimizations.get(optimizationId, (err, optimization) => {
 
 <a name="examplesroute4meoptions-promise-bluebird"></a>
 # examples/route4me/options-promise-bluebird
-options-promise-bluebird.js.
 
-```js
-// const Route4Me = require("route4me-node")
-const apiKey   = "11111111111111111111111111111111"
-const route4me = new Route4Me(apiKey, {
-	// this option change the behavior of the entire route4me
-	// package: instead of callback-usage, all SDK methods will
-	// return PROMISE, created by choosen library
-	promise: require("bluebird")		// eslint-disable-line global-require, import/no-extraneous-dependencies
-})
-const address = "Los Angeles International Airport, CA"
-return route4me.Geocoding.forward(address)
-	.then((coordinates) => {
-		debug("result ", coordinates)
-		expect(coordinates).is.not.empty
-		expect(coordinates).to.have.length.at.least(1)
-	})
-	.catch((err) => {
-		// should never be called!
-		expect(err).is.null
-		debug("error  ", err)
-	})
+This version passes Bluebird to the SDK and calls the same forward-geocoding operation. Install the repository development dependencies and set `ROUTE4ME_API_KEY` before running it.
+
+```sh
+node examples/Route4Me/options-promise-bluebird.js "Los Angeles International Airport, CA"
 ```
+
+<!-- example-source:bluebird-geocoding:start -->
+
+```javascript
+"use strict"
+
+const Bluebird = require("bluebird")
+const Route4Me = require("../..")
+const run = require("../run-example")
+const forwardAddress = require("../Geocoding/forward-geocode-address")
+const promiseOptions = { promise: Bluebird }
+
+// Return the SDK's Bluebird promise unchanged.
+function runWithBluebird(apiKey, argv) {
+	const client = new Route4Me(apiKey, promiseOptions)
+	return forwardAddress(client, argv)
+}
+
+if (require.main === module) {
+	run(forwardAddress, Object.assign({}, promiseOptions, { failureMessage: "Forward geocoding failed." }))
+}
+module.exports = runWithBluebird
+```
+
+<!-- example-source:bluebird-geocoding:end -->
 
 <a name="examplesroutesget-a-route"></a>
 # examples/routes/get-a-route

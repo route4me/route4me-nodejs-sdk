@@ -1,23 +1,10 @@
 "use strict"
 
-/////////////////////////////////////////////////////////
-// Driver's Time Shift 
-//
-const path = require("path")
-const chai = require("chai")
-const debug = require("debug")("route4me-node:examples")
+const run = require("../run-example")
 
-require("../init-examples-suite")
-const helper  = require("../../test/helper")
-
-helper.describeIntegration(helper.toSuiteName(__filename), function T() {
-	this.timeout(5000)
-	this.slow(3000)
-	it(path.basename(__filename), (done) => {
-		// const Route4Me = require("route4me-node")
-		const expect = chai.expect
-		const apiKey   = "11111111111111111111111111111111"
-		const route4me = new Route4Me(apiKey)
+// Creates a driver-shift optimization with advanced constraints. Run with no arguments.
+async function createOptimizationWithAdvancedConstraints(client, args = []) {
+	if (args.length) throw new RangeError("This example takes no arguments.")
 
 		const parameters = {
 			algorithm_type: 9,					// ADVANCED_CVRP_TW,
@@ -80,15 +67,9 @@ helper.describeIntegration(helper.toSuiteName(__filename), function T() {
 			time: 300
 		}];
 		
-		route4me.Optimizations.createWithAdvancedConstraints({ parameters, addresses, depots }, (err, optimization) => {
-			debug("error  ", err)
-			debug("result ", optimization)
-			
-			expect(err).is.null
-			expect(optimization).exist
-			console.log(optimization)
-		});
-		// TODO: remove `done` call from examples
-		done()
-	})
-})
+	return client.Optimizations.createWithAdvancedConstraints({ parameters, addresses, depots })
+}
+
+if (require.main === module) run(createOptimizationWithAdvancedConstraints)
+
+module.exports = createOptimizationWithAdvancedConstraints
