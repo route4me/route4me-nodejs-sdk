@@ -29,8 +29,18 @@ describe(helper.toSuiteName(__filename), () => {
 			client.FileUploading.getFilePreview(uploadId).then((result) => {
 				expect(result).to.deep.equal(response)
 				helper.expectRequest(req, "GET", client.baseUrl() + "/actions/upload/csv-xls-preview.php",
-					{ strUploadID: uploadId, format: "json" }, null)
+					{ strUploadID: uploadId, format: "json" }, {})
 			}))
+
+		it("skips send for previews even though the mock initializes its body to {}", async () => {
+			const send = sinon.spy(request.Request.prototype, "send")
+			try {
+				await client.FileUploading.getFilePreview(uploadId)
+				expect(send.called).to.equal(false)
+			} finally {
+				send.restore()
+			}
+		})
 
 		it("starts geocoding a previously uploaded file without uploading it again", () =>
 			client.FileUploading.uploadFileGeocode(uploadId).then((result) => {
@@ -47,7 +57,7 @@ describe(helper.toSuiteName(__filename), () => {
 
 		it("rejects a failed preview even on HTTP 200", () => {
 			saMock.clearRoutes()
-			saMock.get("*", () => ({ body: { status: false } }))
+			saMock.get("*", r => ({ body: { status: false }, request: { url: r.url }, statusCode: 200 }))
 			return client.FileUploading.getFilePreview(uploadId).then(() => {
 				throw new Error("Expected preview failure")
 			}, err => expect(err).to.be.instanceOf(route4me.Route4MeApiError))
