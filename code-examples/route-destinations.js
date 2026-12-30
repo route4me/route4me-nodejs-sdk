@@ -29,3 +29,12 @@ exports.getRouteCustomData = function getRouteCustomData(client, routeIds) {
 exports.getRouteCustomDataKeys = function getRouteCustomDataKeys(client) {
 	return client.Routes.getCustomDataKeys()
 }
+
+exports.getSingleRouteCustomData = function getSingleRouteCustomData(client, routeId) {
+	return client.Routes.getCustomData(routeId)
+}
+
+exports.replaceRouteCustomData = function replaceRouteCustomData(client, routeId, fields) {
+	// Supply every field to retain on this route.
+	return client.Routes.updateCustomData(routeId, fields)
+}
