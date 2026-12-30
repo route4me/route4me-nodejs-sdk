@@ -62,7 +62,7 @@ Save a OptimizationProfiles.
 
 ### optimizationProfiles.remove(data, [callback])
 
-Remove a OptimizationProfiles.
+Delete the whole profiles identified by `data.items`.
 
 **Since**: 1.2.0  
 
@@ -79,7 +79,9 @@ Remove a OptimizationProfiles.
 
 ```javascript
 const profile = await client.OptimizationProfiles.getById(profileId)
-await client.OptimizationProfiles.updateById(profileId, { name: "Morning deliveries" })
+await client.OptimizationProfiles.updateById(profileId, { profile_name: "Morning deliveries" })
 ```
 
-`removeById` deletes the selected profile. The existing `remove(data)` operates on profile entities.
+`updateById` requires `profile_name`. Omitted settings keep their current values.
+`removeById` leaves the default profile in place even when it returns `{status: true}`.
+`remove(data)` deletes whole profiles.

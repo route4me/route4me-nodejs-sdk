@@ -8,8 +8,8 @@ const route4me = require("../../dist")
 describe("Optimization profile records", () => {
 	const baseUrl5 = "https://profiles.example/modules"
 	const profileId = "sample/profile"
-	const body = Object.freeze({ name: "Example" })
-	const reply = { data: { id: "id", name: "Example" } }
+	const body = Object.freeze({ profile_name: "Example" })
+	const reply = { data: { id: "id", profile_name: "Example" } }
 	let requests
 
 	beforeEach(() => {

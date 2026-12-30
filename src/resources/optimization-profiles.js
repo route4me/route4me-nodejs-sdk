@@ -40,7 +40,7 @@ class OptimizationProfiles {
 		return this._requestById("GET", profileId, null, callback)
 	}
 
-	/** Update a single profile with its name, parameters or other profile fields. */
+	/** Supply profile_name for PUT. Omitted settings retain their current values. */
 	updateById(profileId, profile, callback) {
 		if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
 			return this.r._makeError(new TypeError("Expected a profile object."), callback)
@@ -91,7 +91,7 @@ class OptimizationProfiles {
 	}
 
 	/**
-	 * Remove a OptimizationProfiles.
+	 * Delete whole profiles identified by data.items.
 	 *
 	 * @since 1.2.0
 	 *
