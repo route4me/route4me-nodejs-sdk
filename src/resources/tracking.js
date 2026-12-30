@@ -62,6 +62,7 @@ class Tracking {
 	 * Get a device’s location history from a time range.
 	 *
 	 * **Be carefull:** custom dates are considered as in local timezone!
+	 * Custom ranges require both dates; missing dates report an error through the callback or promise.
 	 *
 	 * @see {@link https://route4me.io/docs/#get-route-tracking-data}
 	 * @since 0.1.8
@@ -95,6 +96,10 @@ class Tracking {
 			if ("custom" === span) {
 				const from = period.from || period.start || period.begin
 				const trim = period.trim || period.finish || period.end
+				if (undefined === from || null === from || undefined === trim || null === trim) {
+					const err = new Error("Custom tracking periods require from and trim dates")
+					return this.r._makeError(err, callback)
+				}
 				qs["start_date"]  = Math.floor(from.valueOf() / 1000)
 				qs["end_date"]    = Math.floor(trim.valueOf() / 1000)
 			}
@@ -113,13 +118,13 @@ class Tracking {
 	}
 
 	/**
-	 * Export tracking history through API V5 using query filters.
+	 * Supply member_id or route_id. Custom periods require both start_date and end_date.
 	 * Returns exact file bytes as a Buffer in Node.js or an ArrayBuffer in browsers,
 	 * including when format is json. JSON response validators do not process files.
 	 *
 	 * @param {Object} [options] Export filters in the API's spelling.
 	 * @param {Number} [options.member_id] Member whose history to export.
-	 * @param {String} [options.device_id] Device whose history to export.
+	 * @param {String[]} [options.columns] Ordered column names for CSV exports only.
 	 * @param {String} [options.route_id] Route whose history to export.
 	 * @param {String} [options.format] File format: csv, json or xml.
 	 * @param {String} [options.time_period] Time period, such as today or custom.
@@ -138,6 +143,7 @@ class Tracking {
 		return this.r._makeRequest5({
 			method: "GET",
 			path: "/api/v5.0/tracking-history/export",
+			indices: true,
 			qs: Object.assign({}, input),
 			bearerAuth: true,
 			binaryResponse: true,

@@ -76,7 +76,7 @@ describe("tracking history file export", () => {
 	})
 
 	it("preserves frozen filters, zero and false without changing custom base URLs", () => {
-		const options = Object.freeze({ device_id: "device/one", route_id: "route?one", time_period: "custom", start_date: 0,
+		const options = Object.freeze({ route_id: "route?one", time_period: "custom", start_date: 0,
 			end_date: 1, last_position: false, show_cd: false, show_mmd: true, download: false, tz: "America/New_York" })
 		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
 		return client.Tracking.exportHistory(options).then(() => {
@@ -88,13 +88,23 @@ describe("tracking history file export", () => {
 		})
 	})
 
-	it("supports callback-only invocation and empty files without default filters", (done) => {
+	it("indexes CSV columns and requests JSON error responses", async () => {
+		const client = new Route4Me(apiKey, { promise: true })
+		await client.Tracking.exportHistory({ member_id: 123, format: "csv", columns: ["lat", "lng"] })
+		const url = new URL(outgoing.options.path, client.baseUrl5())
+		expect(url.searchParams.get("columns[0]")).to.equal("lat")
+		expect(url.searchParams.get("columns[1]")).to.equal("lng")
+		expect(url.searchParams.has("columns")).to.equal(false)
+		expect(outgoing.headers.accept).to.equal("application/json, */*;q=0.9")
+	})
+
+	it("supports empty files with a callback", (done) => {
 		payload = Buffer.alloc(0)
-		new Route4Me(apiKey).Tracking.exportHistory((error, result) => {
+		new Route4Me(apiKey).Tracking.exportHistory({ member_id: 123 }, (error, result) => {
 			expect(error).to.be.null
 			expect(Buffer.isBuffer(result)).to.equal(true)
 			expect(result.length).to.equal(0)
-			expect(outgoing.options.path).to.equal("/modules/api/v5.0/tracking-history/export")
+			expect(outgoing.options.path).to.equal("/modules/api/v5.0/tracking-history/export?member_id=123")
 			done()
 		})
 	})
