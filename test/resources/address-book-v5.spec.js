@@ -631,7 +631,7 @@ describe(helper.toSuiteName(__filename), () => {
 					expect(res).is.not.null
 					helper.expectRequest(req,
 						"GET",
-						route4meClient.baseUrl5() + "/api/v5.0/address-book/addresses/job-tracker/status/85352155",
+						route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/status/85352155",
 						null,
 						null
 					)
@@ -649,7 +649,7 @@ describe(helper.toSuiteName(__filename), () => {
 					expect(res).is.not.null
 					helper.expectRequest(req,
 						"GET",
-						route4meClient.baseUrl5() + "/api/v5.0/address-book/addresses/job-tracker/result/85352155",
+						route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/result/85352155",
 						null,
 						null
 					)

@@ -934,9 +934,11 @@ class AddressBookV5 {
 	getAddressesAsynchronousJobStatus(jobId, callback) {
 		return this.r._makeRequest5({
 			method: "GET",
-			path: `/api/v5.0/address-book/addresses/job-tracker/status/${jobId}`,
+			path: `/api/v5.0/address-book/job-tracker/status/${encodeURIComponent(jobId)}`,
+			bearerAuth: true,
+			omitBody: true,
 			returns: { status: true },
-			validationContext: "AddressBookV5.ResponseAddress",
+			validationContext: null,
 		}, callback)
 	}
 
@@ -953,14 +955,18 @@ class AddressBookV5 {
 	getAddressesAsynchronousJobResult(jobId, callback) {
 		return this.r._makeRequest5({
 			method: "GET",
-			path: `/api/v5.0/address-book/addresses/job-tracker/result/${jobId}`,
+			path: `/api/v5.0/address-book/job-tracker/result/${encodeURIComponent(jobId)}`,
+			bearerAuth: true,
+			omitBody: true,
 			returns: { status: true },
-			validationContext: "AddressBookV5.ResponseAddress",
+			validationContext: null,
 		}, callback)
 	}
 
 	/**
-	 * Read the service-level status of an address book contact job.
+	 * Running jobs return {status: "processing"}. The client follows the HTTP 303
+	 * redirect to the completed result. Failed (500) and cancelled (409) jobs
+	 * deliver an error to the callback or reject the promise.
 	 * @param {string} jobId - Job identifier returned by the address book service.
 	 * @param {module:route4me-node~RequestCallback<object>} [callback] - Receives the decoded reply.
 	 */

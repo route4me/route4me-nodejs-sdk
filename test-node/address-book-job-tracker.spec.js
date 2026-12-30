@@ -23,6 +23,7 @@ describe("AddressBookV5 contact job tracker", () => {
 			req.setNoDelay = () => req
 			req.setHeader = (name, value) => { headers[name.toLowerCase()] = value }
 			req.getHeader = name => headers[name.toLowerCase()]
+			req.getHeaders = () => ({ ...headers })
 			req.abort = () => req
 			req.end = bytes => {
 				sent = { options, headers, bytes }
@@ -31,6 +32,10 @@ describe("AddressBookV5 contact job tracker", () => {
 					res.req = req
 					res.statusCode = statusCode
 					res.headers = { "content-type": "application/json" }
+					if (statusCode === 303) {
+						res.headers.location = options.path.replace("/status/", "/result/")
+						statusCode = 200
+					}
 					req.emit("response", res)
 					res.end(JSON.stringify(body))
 				})
@@ -48,7 +53,7 @@ describe("AddressBookV5 contact job tracker", () => {
 			it(`reads the complete ${operation} reply in ${promise ? "promise" : "callback"} mode`, async () => {
 				const client = sdk(key, promise ? { promise } : { baseUrl5: "https://example.invalid/service" })
 				const jobId = "batch/é ?#"
-				body = operation === "status" ? { status: "pending", progress: 0 } : { data: [], completed: true }
+				body = operation === "status" ? { status: "processing" } : { data: [], completed: true }
 				const reply = promise ? await example(client, jobId) : await new Promise((resolve, reject) => {
 					client.AddressBookV5[method](jobId, (err, data) => err ? reject(err) : resolve(data))
 				})
@@ -66,6 +71,26 @@ describe("AddressBookV5 contact job tracker", () => {
 			statusCode = 404
 			body = { errors: ["Job not found"] }
 			await assert.rejects(example(sdk(key, { promise: true }), "unknown"), sdk.Route4MeApiError)
+		})
+	}
+
+	it("follows the status redirect to the completed result", async () => {
+		statusCode = 303
+		body = { data: [{ id: 1 }] }
+		assert.deepStrictEqual(await readJobStatus(sdk(key, { promise: true }), "done"), body)
+		assert.strictEqual(transport.callCount, 2)
+		assert.strictEqual(sent.options.path, "/modules/api/v5.0/address-book/job-tracker/result/done")
+	})
+
+	for (const op of ["Status", "Result"]) {
+		it(`preserves the legacy ${op} envelope with a bodyless bearer request`, async () => {
+			body = { status: "processing" }
+			const resource = sdk(key, { promise: true }).AddressBookV5
+			const reply = await resource[`getAddressesAsynchronousJob${op}`]("123")
+			assert.deepStrictEqual(reply, { data: body, status: 200 })
+			assert.strictEqual(sent.options.path, "/modules/api/v5.0/address-book/job-tracker/" + op.toLowerCase() + "/123")
+			assert.strictEqual(sent.headers.authorization, "Bearer " + key)
+			assert.ok(!sent.bytes)
 		})
 	}
 
