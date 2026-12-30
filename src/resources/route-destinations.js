@@ -28,6 +28,7 @@ class RouteDestinations {
 		return this.r._makeRequest5({
 			method: "GET",
 			path: "/api/v5.0/route-destinations/list/fields",
+			omitBody: true,
 			bearerAuth: true,
 			validationContext: null,
 		}, callback)
@@ -65,15 +66,15 @@ class RouteDestinations {
 	 * Compute a visit order for coordinates without changing an existing route.
 	 *
 	 * @param {Object} data - Sequence request
-	 * @param {Array<{lat:number,lng:number}>} data.coordinates - Nonempty coordinate list
+	 * @param {Array<{lat:number,lng:number}>} data.coordinates - List of 3 to 24 coordinates
 	 * @param {module:route4me-node~RequestCallback} [callback] - Receives optimized_sequence
 	 */
 	getSequence(data, callback) {
-		if (!isObject(data) || !Array.isArray(data.coordinates) || !data.coordinates.length
+		if (!isObject(data) || !Array.isArray(data.coordinates) || data.coordinates.length < 3 || data.coordinates.length > 24
 			|| !Array.from(data.coordinates).every(point => isObject(point)
 				&& Number.isFinite(point.lat) && -90 <= point.lat && 90 >= point.lat
 				&& Number.isFinite(point.lng) && -180 <= point.lng && 180 >= point.lng)) {
-			return this.r._makeError(new errors.Route4MeValidationError("coordinates must be a nonempty array of valid lat/lng objects", data), callback)
+			return this.r._makeError(new errors.Route4MeValidationError("coordinates must be an array of 3 to 24 valid lat/lng objects", data), callback)
 		}
 		return this.r._makeRequest5({
 			method: "POST",
@@ -98,26 +99,7 @@ class RouteDestinations {
 		return this.r._makeRequest5({
 			method: "GET",
 			path: `/api/v5.0/route-destinations/order/${encodeURIComponent(orderUuid)}`,
-			bearerAuth: true,
-			validationContext: null,
-		}, callback)
-	}
-
-	/**
-	 * Delete one route destination by its integer ID.
-	 *
-	 * @param {number|string} id - Positive integer ID; use a decimal string for large IDs
-	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the API response
-	 */
-	remove(id, callback) {
-		const validNumber = "number" === typeof id && Number.isSafeInteger(id) && 0 < id
-		const validString = "string" === typeof id && /^[1-9][0-9]*$/.test(id)
-		if (!validNumber && !validString) {
-			return this.r._makeError(new errors.Route4MeValidationError("a positive integer destination id is required", id), callback)
-		}
-		return this.r._makeRequest5({
-			method: "DELETE",
-			path: `/api/v5.0/route-destinations/${id}`,
+			omitBody: true,
 			bearerAuth: true,
 			validationContext: null,
 		}, callback)

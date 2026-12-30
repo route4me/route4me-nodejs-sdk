@@ -25,7 +25,7 @@ exports.listRouteDestinations = function listRouteDestinations(client, routeId) 
 }
 
 exports.getDestinationSequence = function getDestinationSequence(client, coordinates) {
-	// Pass your own [{lat, lng}, ...] locations. This computes an order only.
+	// Pass 3 to 24 [{lat, lng}, ...] locations. This computes an order only.
 	return client.RouteDestinations.getSequence({ coordinates })
 }
 
@@ -33,10 +33,7 @@ exports.getDestinationsByOrder = function getDestinationsByOrder(client, orderUu
 	return client.RouteDestinations.getByOrder(orderUuid)
 }
 
-exports.removeDestination = function removeDestination(client, destinationId) {
-	// This deletes the specified destination. Supply an ID from your own account.
-	return client.RouteDestinations.remove(destinationId)
-}
+// To remove a stop use client.Routes.unlinkAddress(routeId, addressId).
 
 exports.findByLabel = function findByLabel(client, labelCode) {
 	return client.RouteDestinations.getByLabelCode(labelCode)

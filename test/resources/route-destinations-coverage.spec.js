@@ -10,6 +10,7 @@ const orderUuid = "0123456789abcdef0123456789abcdef"
 const coordinates = Object.freeze([
 	Object.freeze({ lat: 40.1234567, lng: -74.7654321 }),
 	Object.freeze({ lat: 0, lng: 0 }),
+	Object.freeze({ lat: 1, lng: 1 }),
 ])
 const sequenceRequest = Object.freeze({ coordinates })
 const filters = Object.freeze({ route_id: "route-example", stop_status_id: Object.freeze(["1"]) })
@@ -24,7 +25,7 @@ const listRequest = Object.freeze({
 	route: Object.freeze({ query: "Morning", filters: Object.freeze({ is_unrouted: false }) }),
 })
 
-describe("route destination list, sequence and deletion operations", () => {
+describe("route destination list, sequence and lookup operations", () => {
 	let client
 	let req
 	let response
@@ -49,7 +50,7 @@ describe("route destination list, sequence and deletion operations", () => {
 		expect(req.headers.authorization).to.equal(`Bearer ${apiKey}`)
 		expect(req.headers["content-type"]).to.equal("application/json")
 		expect(req.query).to.deep.equal({})
-		expect(req.body).to.deep.equal(body)
+		expect(req.body).to.deep.equal(method === "GET" ? {} : body)
 	}
 
 	const operations = [
@@ -59,11 +60,9 @@ describe("route destination list, sequence and deletion operations", () => {
 			response: { items: [{ route_destination_id: 3000000002, destination_name: "Example Bakery" }],
 				current_page_index: 2, total_items_count: 41 } },
 		{ name: "getSequence", args: [sequenceRequest], method: "POST", suffix: "/sequence", body: sequenceRequest,
-			response: { optimized_sequence: [1, 0] } },
+			response: { optimized_sequence: [1, 0, 2] } },
 		{ name: "getByOrder", args: [orderUuid], method: "GET", suffix: "/order/" + orderUuid, body: null,
 			response: { items: [{ route_destination_id: 3000000002, required_skills: "Forklift" }] } },
-		{ name: "remove", args: [3000000002], method: "DELETE", suffix: "/3000000002", body: null,
-			response: { data: { route_destination_id: 3000000002, is_deleted: true } } },
 	]
 
 	operations.forEach(operation => {
@@ -122,13 +121,8 @@ describe("route destination list, sequence and deletion operations", () => {
 		})
 	})
 
-	it("preserves decimal-string deletion IDs above the safe integer limit", () =>
-		client.RouteDestinations.remove("9007199254740993").then(() => {
-			expectRequest("DELETE", "/9007199254740993", null)
-		}))
-
 	it("accepts coordinates on the geographic boundaries", () => {
-		const data = { coordinates: [{ lat: -90, lng: -180 }, { lat: 90, lng: 180 }] }
+		const data = { coordinates: [{ lat: -90, lng: -180 }, { lat: 90, lng: 180 }, { lat: 0, lng: 0 }] }
 		return client.RouteDestinations.getSequence(data).then(() => expectRequest("POST", "/sequence", data))
 	})
 
@@ -136,16 +130,14 @@ describe("route destination list, sequence and deletion operations", () => {
 		{ name: "missing or non-object destination filters", method: "list",
 			values: [undefined, null, [], {}, { filters: null }, { filters: [] }, { filters: "route" }] },
 		{ name: "missing, sparse or malformed coordinate arrays", method: "getSequence",
-			values: [undefined, {}, { coordinates: [] }, { coordinates: new Array(1) },
+			values: [undefined, {}, { coordinates: [] }, { coordinates: new Array(3) },
+				{ coordinates: coordinates.slice(0, 2) }, { coordinates: Array(25).fill(coordinates[0]) },
 				{ coordinates: [null] }, { coordinates: [{ lat: 0 }] }, { coordinates: [{ lat: "0", lng: 0 }] }] },
 		{ name: "nonfinite or out-of-range coordinates", method: "getSequence",
 			values: [{ coordinates: [{ lat: NaN, lng: 0 }] }, { coordinates: [{ lat: 0, lng: Infinity }] },
 				{ coordinates: [{ lat: 90.1, lng: 0 }] }, { coordinates: [{ lat: 0, lng: -180.1 }] }] },
 		{ name: "missing order IDs or path traversal", method: "getByOrder",
 			values: [undefined, null, "", " ", 123, ".", "..", "../order", "a/b", "a\\b", "a;b"] },
-		{ name: "missing, ambiguous or unsafe deletion IDs", method: "remove",
-			values: [undefined, null, "", " ", 0, -1, 1.5, NaN, Infinity, 9007199254740992,
-				"1,2", "1/2", "../1", "1?other=2", "1e3", "order-uuid", []] },
 	]
 
 	invalidGroups.forEach(group => {
@@ -158,16 +150,18 @@ describe("route destination list, sequence and deletion operations", () => {
 			}))))
 	})
 
-	it("returns invalid deletion input through a callback without a request", done => {
-		const callbackClient = new Route4Me(apiKey)
-		callbackClient.RouteDestinations.remove("1,2", err => {
-			expect(err).to.be.instanceOf(Route4MeValidationError)
-			expect(req).to.be.null
-			done()
-		})
+	it("never serializes JSON null for field and order lookups", async () => {
+		const send = require("sinon").spy(request.Request.prototype, "send")
+		try {
+			await client.RouteDestinations.getFields()
+			await client.RouteDestinations.getByOrder(orderUuid)
+			expect(send.called).to.equal(false)
+		} finally {
+			send.restore()
+		}
 	})
 
-	it("imports examples without requests and uses the five public methods when invoked", () => {
+	it("imports examples without requests and uses the four public methods when invoked", () => {
 		const examples = require("../../code-examples/route-destinations")
 		expect(req).to.be.null
 		const calls = []
@@ -182,11 +176,9 @@ describe("route destination list, sequence and deletion operations", () => {
 		expect(examples.listRouteDestinations(exampleClient, "route-example")).to.equal("result")
 		expect(examples.getDestinationSequence(exampleClient, coordinates)).to.equal("result")
 		expect(examples.getDestinationsByOrder(exampleClient, orderUuid)).to.equal("result")
-		expect(examples.removeDestination(exampleClient, 3000000002)).to.equal("result")
-		expect(calls.map(call => call.method)).to.deep.equal(["getFields", "list", "getSequence", "getByOrder", "remove"])
+		expect(calls.map(call => call.method)).to.deep.equal(["getFields", "list", "getSequence", "getByOrder"])
 		expect(calls[1].args[0].filters).to.deep.equal({ route_id: "route-example" })
 		expect(calls[2].args).to.deep.equal([{ coordinates }])
 		expect(calls[3].args).to.deep.equal([orderUuid])
-		expect(calls[4].args).to.deep.equal([3000000002])
 	})
 })
