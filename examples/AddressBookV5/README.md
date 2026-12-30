@@ -1,5 +1,7 @@
 # Address Book V5 examples
 
+For creation, updates, deletion, exports, lookup, clusters and job results, see [Address Book V5 operations](operations.md). The [legacy V4 examples](../AddressBook/README.md) cover the older resource.
+
 Each file runs directly with Node.js and reads `ROUTE4ME_API_KEY` from your environment. Importing a file sends no request; its exported function accepts an environment object and returns a promise. No embedded key, contact ID or job ID is used.
 
 | Example | Existing SDK method | API operation |

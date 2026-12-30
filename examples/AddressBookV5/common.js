@@ -40,4 +40,4 @@ function run(main) {
 	})
 }
 
-module.exports = { client, integer, jobId, query, run }
+module.exports = { InputError, client, integer, jobId, query, run }
