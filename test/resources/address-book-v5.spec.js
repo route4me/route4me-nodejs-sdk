@@ -629,12 +629,10 @@ describe(helper.toSuiteName(__filename), () => {
 				resource.getAddressesAsynchronousJobStatus(jobId, (err, res) => {
 					expect(err).is.null
 					expect(res).is.not.null
-					helper.expectRequest(req,
-						"GET",
-						route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/status/85352155",
-						null,
-						null
-					)
+					expect(req.method).to.equal("GET")
+					expect(req.url).to.equal(route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/status/85352155")
+					expect(req.query).to.deep.equal({})
+					expect(req.body || {}).to.deep.equal({})
 					done()
 				})
 			})
@@ -647,12 +645,10 @@ describe(helper.toSuiteName(__filename), () => {
 				resource.getAddressesAsynchronousJobResult(jobId, (err, res) => {
 					expect(err).is.null
 					expect(res).is.not.null
-					helper.expectRequest(req,
-						"GET",
-						route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/result/85352155",
-						null,
-						null
-					)
+					expect(req.method).to.equal("GET")
+					expect(req.url).to.equal(route4meClient.baseUrl5() + "/api/v5.0/address-book/job-tracker/result/85352155")
+					expect(req.query).to.deep.equal({})
+					expect(req.body || {}).to.deep.equal({})
 					done()
 				})
 			})
