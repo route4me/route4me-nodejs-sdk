@@ -52,6 +52,7 @@ class Customers {
 		return this.r._makeRequest5({
 			method: "GET",
 			path: customerPath(customerId),
+			omitBody: true,
 			bearerAuth: true,
 			validationContext: null,
 		}, callback)
@@ -62,6 +63,8 @@ class Customers {
 	 *
 	 * @param {String|Number} customerId Customer ID.
 	 * @param {Object} customer Customer properties to update.
+	 * @param {Array} customer.facility_ids Include the current IDs to retain facility links.
+	 * Omitting this field removes all links.
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	update(customerId, customer, callback) {
@@ -84,6 +87,7 @@ class Customers {
 		return this.r._makeRequest5({
 			method: "DELETE",
 			path: customerPath(customerId),
+			omitBody: true,
 			bearerAuth: true,
 			validationContext: null,
 		}, callback)

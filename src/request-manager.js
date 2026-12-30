@@ -184,7 +184,7 @@ class RequestManager {
 	 * @param {module:route4me-node~RequestCallback}    [callback]
 	 */
 	_makeRequest(options, callback) {
-		const qs = true === options.bearerAuth ? Object.assign({}, options.qs) : options.qs || {}
+		const qs = Object.assign({}, options.qs) /* query string */
 		const body = options.body || null
 		const form = options.form || null
 		const timeouts = {
@@ -264,7 +264,7 @@ class RequestManager {
 				.field(form)
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))
@@ -301,10 +301,7 @@ class RequestManager {
 	 * @param {module:route4me-node~RequestCallback}    [callback]
 	 */
 	_makeRequest5(options, callback) {
-		options["v5"] = true // eslint-disable-line
-		const res = this._makeRequest(options, callback)
-		options["v5"] = false // eslint-disable-line
-		return res
+		return this._makeRequest(Object.assign({}, options, { v5: true }), callback)
 	}
 
 	/**

@@ -1,6 +1,7 @@
 "use strict"
 
 const request = require("superagent")
+const sinon = require("sinon")
 const saMock = require("superagent-mocker")(request)
 const helper = require("../helper")
 const { Route4Me, Route4MeApiError, Route4MeError } = require("../../dist")
@@ -17,7 +18,7 @@ describe(helper.toSuiteName(__filename), () => {
 	beforeEach(() => {
 		req = null
 		status = 200
-		response = { data: { id: "customer-123", name: "Example Customer", status: 0 } }
+		response = { data: { id: "customer-123", name: "Example Customer", status: 0, facility_ids: [14, 26] } }
 		client = new Route4Me(testApiKey, { promise: true })
 		saMock.clearRoutes()
 		;["get", "post", "put", "del"].forEach((method) => {
@@ -33,7 +34,7 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
 		expect(req.headers["content-type"]).to.equal("application/json")
 		expect(req.query).to.deep.equal({})
-		expect(req.body).to.deep.equal(body)
+		expect(req.body).to.deep.equal(body === null ? {} : body)
 	}
 
 	it("creates a customer without changing nested or falsey caller data", () => {
@@ -121,6 +122,27 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(req.headers).not.to.have.property("authorization")
 		}))
 
+	it("skips send on customer reads and deletes", async () => {
+		const send = sinon.spy(request.Request.prototype, "send")
+		try {
+			await client.Customers.get("customer-123")
+			await client.Customers.remove("customer-123")
+			expect(send.called).to.equal(false)
+		} finally {
+			send.restore()
+		}
+	})
+
+	it("stops before PUT if the current facility IDs are unavailable", (done) => {
+		response = { data: { name: "Example" } }
+		const examples = require("../../code-examples/customers")
+		examples.updateCustomer(new Route4Me(testApiKey), "customer-123", err => {
+			expect(err.message).to.contain("facility_ids")
+			expect(req.method).to.equal("GET")
+			done()
+		})
+	})
+
 	it("imports all customer examples without requests and forwards supplied IDs", () => {
 		const examples = require("../../code-examples/customers")
 		expect(req).to.be.null
@@ -131,7 +153,7 @@ describe(helper.toSuiteName(__filename), () => {
 			expectCustomerRequest("GET", "/customer-123", null)
 			return examples.updateCustomer(client, "customer-123")
 		}).then(() => {
-			expectCustomerRequest("PUT", "/customer-123", { name: "Updated Example Customer" })
+			expectCustomerRequest("PUT", "/customer-123", { name: "Updated Example Customer", facility_ids: [14, 26] })
 			return examples.removeCustomer(client, "customer-123")
 		}).then(() => expectCustomerRequest("DELETE", "/customer-123", null))
 	})
