@@ -20,7 +20,7 @@ describe("route schedule lifecycle example", () => {
 			}
 		}
 		const expectedInputs = [
-			{ name: "Example schedule", schedule_blacklist: [], schedule: JSON.stringify({ enabled: true, mode: "daily", daily: { every: 2 }, from: "2027-01-01", timestamp: 1798761600 }), timezone: "UTC" },
+			{ name: "Example schedule", schedule_blacklist: [], schedule: [{ enabled: true, mode: "daily", daily: { every: 2 }, from: "2027-01-01", to: { mode: "forever" } }], timezone: "UTC" },
 			{ route_id: routeId, schedule_uid: "schedule-123" },
 			routeId,
 			routeId,

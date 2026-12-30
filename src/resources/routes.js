@@ -768,6 +768,38 @@ class Routes {
 	}
 
 	/**
+	 * Get custom data for multiple routes through API V5.
+	 *
+	 * @param {Array<string>} routeIds - Nonempty array of route IDs
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the custom data collection
+	 */
+	getBulkCustomData(routeIds, callback) {
+		if (!Array.isArray(routeIds) || !routeIds.length
+			|| routeIds.some(id => "string" !== typeof id || !id.trim())) {
+			return this.r._makeError(new errors.Route4MeValidationError("routeIds must be a nonempty array of route IDs", routeIds), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/routes/custom-data/bulk",
+			body: { route_ids: routeIds.slice() },
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Get distinct custom data keys used across the organization's routes.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the key names
+	 */
+	getCustomDataKeys(callback) {
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/routes/custom-data/keys",
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Route reoptimization.
 	 *
 	 * @since 0.1.21

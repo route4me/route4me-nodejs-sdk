@@ -29,6 +29,7 @@ describe("Installation examples", () => {
 		for (const file of files) {
 			const source = fs.readFileSync(path.join(directory, file), "utf8")
 			const imports = Array.from(source.matchAll(/^\s*(?:const|let|var)\s+\w+\s*=\s*require\(\s*["'](route4me[^"']*)["']\s*\)/gm))
+			if (!imports.length && /^\s*exports\.\w+\s*=\s*function\s+\w+\(client[,)]/m.test(source)) continue
 			assert.deepStrictEqual(imports.map(match => match[1]), [manifest.name], file)
 		}
 	})

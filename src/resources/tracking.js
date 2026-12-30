@@ -62,6 +62,7 @@ class Tracking {
 	 * Get a device’s location history from a time range.
 	 *
 	 * **Be carefull:** custom dates are considered as in local timezone!
+	 * Custom ranges require both dates; missing dates report an error through the callback or promise.
 	 *
 	 * @see {@link https://route4me.io/docs/#get-route-tracking-data}
 	 * @since 0.1.8
@@ -95,6 +96,10 @@ class Tracking {
 			if ("custom" === span) {
 				const from = period.from || period.start || period.begin
 				const trim = period.trim || period.finish || period.end
+				if (undefined === from || null === from || undefined === trim || null === trim) {
+					const err = new Error("Custom tracking periods require from and trim dates")
+					return this.r._makeError(err, callback)
+				}
 				qs["start_date"]  = Math.floor(from.valueOf() / 1000)
 				qs["end_date"]    = Math.floor(trim.valueOf() / 1000)
 			}

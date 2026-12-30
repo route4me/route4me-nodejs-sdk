@@ -32,9 +32,8 @@ class Schedules {
 	 * @param {string[]} param.schedule_blacklist              - Blacklisted dates as "YYYY-MM-DD".
 	 * @param {number}   [param.advance_interval = 1]
 	 * @param {number}   [param.advance_schedule_interval_days = 0]
-	 * @param {string}   param.schedule                        - Schedule as JSON string
-	 * e.g. '{"enabled":true,"mode":"daily","daily":{"every":2},
-	 * "from":"2019-06-05","timestamp":1558538737}'.
+	 * @param {Array<object>} param.schedule - Schedule items, for example
+	 * [{ enabled: true, mode: "daily", daily: { every: 2 }, from: "2027-01-01", to: { mode: "forever" } }]
 	 * @param {string}   param.timezone                        - Timezone as "America/New_York".
 	 * @param {module:route4me-node~RequestCallback}             [callback]
 	 */
