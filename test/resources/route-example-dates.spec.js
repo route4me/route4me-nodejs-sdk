@@ -54,6 +54,12 @@ describe("standalone route optimization samples", () => {
 			assert.strictEqual(payload.parameters.route_time, expectedTime)
 			if (name === "single-driver-route-7-stops") assert.strictEqual(payload.parameters.member_id, 1234)
 			assert.ok(payload.addresses.length > 0)
+			assert.ok(!("slow_downs" in payload.parameters))
+			for (const address of payload.addresses) {
+				for (const key of ["time_window_start2", "time_window_end2", "IsDepot", "CustomFields"]) {
+					assert.ok(!(key in address))
+				}
+			}
 
 			const response = { optimization_problem_id: "example", routes: [], extra: false }
 			complete(response)

@@ -8,14 +8,8 @@ const Route4Me = require("../..")
 const createJob = require("../../examples/AutomaticTerritories/create-job")
 
 describe("Standalone automatic territory job creation example", () => {
-	const addresses = [
-		{ id: "1", lat: 39.86374, lng: -86.199121 },
-		{ id: "2", lat: 39.792024, lng: -86.221094 },
-		{ id: "3", lat: 39.728683, lng: -86.210107 },
-		{ id: "4", lat: 39.787803, lng: -84.254541 },
-		{ id: "5", lat: 39.728683, lng: -84.254541 },
-		{ id: "6", lat: 39.762472, lng: -84.117212 },
-	]
+	const addresses = require("../../examples/AutomaticTerritories/data/addresses_200.json")
+	it("supplies the minimum address count", () => assert.ok(addresses.length >= 200))
 	const response = { job_id: "synthetic-job", extra: { count: 0, missing: null, active: false } }
 	let captured
 	let requests

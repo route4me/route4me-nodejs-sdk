@@ -28,18 +28,21 @@ class Optimizations {
 	 * @see {@link https://route4me.io/docs/#create-an-optimization}
 	 *
 	 * @param  {jsonschema:Optimizations.CreateRequest} optimization - Parameters for new optimization
-	 * @param  {boolean} [isRedirect=false]
+	 * @param  {boolean|Object} [isRedirect=false] - Redirect flag or options with redirect and optimized_callback_url
 	 * @param  {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.Response>} [callback]
 	 */
 	create(optimization, isRedirect, callback) {
 		const callbackOnly = "function" === typeof isRedirect
-		const redirect = !callbackOnly && isRedirect
+		const options = isRedirect && typeof isRedirect === "object" ? isRedirect : null
+		const redirect = options ? options.redirect : !callbackOnly && isRedirect
+		const query = redirect ? {} : { redirect: 0 }
+		if (options && options.optimized_callback_url) query.optimized_callback_url = options.optimized_callback_url
 
 		return this.r._makeRequest({
 			method: "POST",
 			path: "/api.v4/optimization_problem.php",
-			qs: redirect ? undefined : { redirect: 0 },
+			qs: query,
 			body: optimization,
 			validationContext: "Optimizations.Response",
 		}, callbackOnly ? isRedirect : callback)

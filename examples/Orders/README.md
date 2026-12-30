@@ -6,7 +6,7 @@ order IDs from your account. Pass each JSON argument as one quoted string.
 | Operation | Command |
 | --- | --- |
 | Get one order | `node examples/Orders/get-order.js ORDER_ID` |
-| List all orders or selected IDs | `node examples/Orders/list-order.js [ORDER_ID ...]` |
+| List the first 30 orders or selected IDs | `node examples/Orders/list-order.js [ORDER_ID ...]` |
 | Read order history | `node examples/Orders/get-history.js ORDER_ID [TRACKING_NUMBER]` |
 | Read one page of archived orders | `node examples/Orders/get-archive-of-orders.js [OPTIONS_JSON]` |
 | Create an order | `node examples/Orders/add-order.js ORDER_JSON` |
@@ -14,7 +14,7 @@ order IDs from your account. Pass each JSON argument as one quoted string.
 | Update an order | `node examples/Orders/update-order.js ORDER_ID ORDER_JSON` |
 | Delete orders | `node examples/Orders/remove-order.js ORDER_ID [ANOTHER_ORDER_ID ...]` |
 
-Listing with no IDs requests all orders. The archive command starts with an
+Listing with no IDs requests the first 30 orders. The archive command starts with an
 empty cursor, ten orders per page and no filters. To request a subsequent page,
 supply the options object, including the cursor returned by the service. The
 command prints the response to that single request.

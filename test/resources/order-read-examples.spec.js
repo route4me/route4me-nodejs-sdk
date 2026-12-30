@@ -51,7 +51,7 @@ describe("Standalone order read examples", () => {
 		assert.strictEqual(requests, 1)
 	})
 
-	it("lists all orders without an ID filter and preserves complete records", async () => {
+	it("requests the first 30 orders without an ID filter and preserves complete records", async () => {
 		respond("GET", { results: [order, otherOrder], total: 2 })
 		assert.deepStrictEqual(await listOrders(client, Object.freeze([])), [order, otherOrder])
 		helper.expectRequest(captured, "GET", client.baseUrl() + "/api.v4/order.php", {}, null)

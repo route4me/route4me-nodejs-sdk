@@ -21,7 +21,6 @@ async function createWithCallback(client, args = [], env = process.env) {
 	}
 
 	return client.Optimizations.create({
-		optimized_callback_url: endpoint.href,
 		addresses: [
 			{
 				lng: -85.786514, lat: 38.202496, is_depot: false, time: 300, sequence_no: 1,
@@ -43,7 +42,7 @@ async function createWithCallback(client, args = [], env = process.env) {
 			vehicle_capacity: 160,
 			vehicle_max_distance_mi: 1000000,
 		},
-	})
+	}, { optimized_callback_url: endpoint.href })
 }
 
 if (require.main === module) run(createWithCallback, { failureMessage: "Creating the optimization failed." })

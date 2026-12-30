@@ -76,7 +76,7 @@ async function createRouteSlowdown(client, args = []) {
                 "distance_unit": "mi",
 				"device_type": "web",
 				"travel_mode": "Driving",
-                "slow_downs": {"service_time": 15, "travel_time": 20}
+                "slowdowns": {"service_time": 15, "travel_time": 20}
 			}
 		}
 

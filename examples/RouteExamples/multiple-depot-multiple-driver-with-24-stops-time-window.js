@@ -28,7 +28,7 @@ async function createMultipleDepotMultipleDriverWith24StopsTimeWindow(client, ar
                   },
                   { 
                     "address"   : "512 Florida Pl, Barberton, OH 44203",
-                    "IsDepot"         : true,
+                    "is_depot"         : true,
                     "lat"        : 41.003671512008,
                     "lng"       : -81.598461046815,
                     "time"            : 300,

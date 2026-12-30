@@ -11,7 +11,7 @@ async function createMultipleDepotMultipleDriver(client, args = []) {
 			"addresses": [
 			  {
                 "address"   : "3634 W Market St, Fairlawn, OH 44333",
-                "IsDepot"         : true,
+                "is_depot"         : true,
                 "lat"        : 41.135762259364,
                 "lng"       : -81.629313826561,
                 "time"            : 300,

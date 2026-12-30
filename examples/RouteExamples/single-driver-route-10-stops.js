@@ -15,7 +15,7 @@ async function createSingleDriverRoute10Stops(client, args = []) {
                 "lat" : 33.132675170898,
                 "lng" : -83.244743347168,
                 "time" : 0, 
-                "CustomFields" : {color: "red" , size: "huge"}
+                "custom_fields" : {color: "red" , size: "huge"}
             },
             { 
                 "address" : "230 Arbor Way Milledgeville GA 31061",

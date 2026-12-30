@@ -12,7 +12,7 @@ async function addDeleteSchedule(client, [routeId, removal, ...extra] = []) {
 	const created = await schedules.addSchedule({
 		name: "Example schedule",
 		schedule_blacklist: [],
-		schedule: null,
+		schedule: JSON.stringify({ enabled: true, mode: "daily", daily: { every: 2 }, from: "2027-01-01", timestamp: 1798761600 }),
 		timezone: "UTC",
 	})
 	const schedule = created && Array.isArray(created.data) && created.data[0]
