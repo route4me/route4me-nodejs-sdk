@@ -6,6 +6,7 @@ const platform = require("platform")
 const ActivityFeed         = require("./resources/activity-feed")
 const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
+const AddressBookGroups    = require("./resources/address-book-groups")
 const AddressBookV5        = require("./resources/address-book-v5")
 const AddressBarcodes      = require("./resources/address-barcodes")
 const AutomaticTerritories = require("./resources/automatic-territories")
@@ -42,6 +43,7 @@ const RequestManager  = require("./request-manager")
  * * [ActivityFeed        ]{@link ActivityFeed}
  * * [Addresses           ]{@link Addresses}
  * * [AddressBook         ]{@link AddressBook}
+ * * [AddressBookGroups   ]{@link AddressBookGroups}
  * * [AddressBookV5       ]{@link AddressBookV5}
  * * [AddressBarcodes     ]{@link AddressBarcodes}
  * * [AutomaticTerritories]{@link AutomaticTerritories}
@@ -142,6 +144,11 @@ class Route4Me {
 		 * @since 0.1.8
 		 */
 		this.AddressBook = new AddressBook(req)
+		/**
+		 * Address book groups and their contacts
+		 * @type {AddressBookGroups}
+		 */
+		this.AddressBookGroups = new AddressBookGroups(req)
 		/**
 		 * **AddressBookV5** related API calls
 		 * @type {AddressBookV5}
