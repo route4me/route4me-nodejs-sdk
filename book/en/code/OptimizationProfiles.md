@@ -62,7 +62,7 @@ Save a OptimizationProfiles.
 
 ### optimizationProfiles.remove(data, [callback])
 
-Remove a OptimizationProfiles.
+Delete the whole profiles identified by `data.items`.
 
 **Since**: 1.2.0  
 
@@ -73,3 +73,15 @@ Remove a OptimizationProfiles.
 | data.items.id | <code>string</code> | ID |
 | [callback] | <code>OptimizationProfiles.ResponseRemove</code> |  |
 
+## Single-profile records
+
+`getById(profileId)`, `updateById(profileId, profile)`, and `removeById(profileId)` retrieve, update, and delete a single profile. Each accepts an optional callback as its final argument. The methods use the V5 bearer header and return the full API reply.
+
+```javascript
+const profile = await client.OptimizationProfiles.getById(profileId)
+await client.OptimizationProfiles.updateById(profileId, { profile_name: "Morning deliveries" })
+```
+
+`updateById` requires `profile_name`. Omitted settings keep their current values.
+`removeById` leaves the default profile in place even when it returns `{status: true}`.
+`remove(data)` deletes whole profiles.

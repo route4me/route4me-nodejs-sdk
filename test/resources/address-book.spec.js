@@ -132,6 +132,16 @@ describe(helper.toSuiteName(__filename), () => {
 				},
 			]
 
+			it("includes address_id from options and positional IDs without changing the options", (done) => {
+				const query = Object.freeze({ address_id: "3,4" })
+				resource.list([1, 2], query, (err) => {
+					expect(err).to.be.null
+					helper.expectRequest(req, "GET", route4meClient.baseUrl() + "/api.v4/address_book.php",
+						{ address_id: "3,4,1,2" }, null)
+					done()
+				})
+			})
+
 			describe("list should call route4me wihtout options", () => {
 				testCases.forEach((tc) => {
 					it(`${tc.msg} should call route4me`, (done) => {

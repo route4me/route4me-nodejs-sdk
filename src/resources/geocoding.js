@@ -140,7 +140,7 @@ class Geocoding {
 	 *
 	 * @param {Object} criteria - Search criterias, such as `zipcode`, `house number` and other
 	 * @param {number|string} [criteria.zipCode]     - Zip code of the area
-	 * @param {number|string} [criteria.houseNumber] - House number
+	 * @param {number|string} [criteria.houseNumber] - House number (requires a ZIP code)
 	 * @param {Object} options  - Search parameters
 	 * @param {number} [options.offset] - Start search position
 	 * @param {number} [options.limit]  - Search results limitation
@@ -180,6 +180,9 @@ class Geocoding {
 			}
 
 			if (house) {
+				if (!zip) {
+					return this.r._makeError(new Error("zipCode is required when searching by houseNumber"), callback)
+				}
 				pathservice = "service/"
 				pathparams = `${zip}/${house}/`
 			}

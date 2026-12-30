@@ -485,6 +485,20 @@ describe(helper.toSuiteName(__filename), () => {
 			const orderId = 11105107
 			const trackingNumber = "1"
 			
+			;[
+				{ args: [], query: {} },
+				{ args: [orderId], query: { order_id: "11105107" } },
+				{ args: [undefined, trackingNumber], query: { tracking_number: "1" } },
+			].forEach(({ args, query }) => {
+				it("accepts a callback with filters " + JSON.stringify(query), (done) => {
+					resource.history(...args, (err) => {
+						expect(err).not.exist
+						helper.expectRequest(req, "GET", route4meClient.baseUrl5() + "/api/v5.0/orders/history", query, null)
+						done()
+					})
+				})
+			})
+
 			it("history should call route4me", (done) => {
 				resource.history(orderId, trackingNumber, (err, res) => {
 					expect(err).not.exist

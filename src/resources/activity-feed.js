@@ -268,7 +268,7 @@ class ActivityFeed {
 		return this.r._makeRequest({
 			method: "GET",
 			path: "/api/get_activities.php",
-			body: data,
+			qs: Object.assign({}, data),
 			validationContext: "ActivityFeed.getactivities_examplesResult",
 		}, callback)
 	}

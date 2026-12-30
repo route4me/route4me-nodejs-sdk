@@ -119,6 +119,28 @@ describe(helper.toSuiteName(__filename), () => {
 			})
 
 			describe("rapidSearch", () => {
+				it("reports a missing ZIP to the callback before making a request", (done) => {
+					resource.rapidSearch({ houseNumber: "123" }, null, (err) => {
+						expect(err).to.be.an.instanceof(Error)
+						expect(err.message).to.match(/zipCode/)
+						expect(req).to.be.null
+						done()
+					})
+				})
+
+				it("rejects a house-number alias without a ZIP in promise mode", async () => {
+					const client = new route4me.Route4Me(testApiKey, { promise: true })
+					let error
+					try {
+						await client.Geocoding.rapidSearch({ housenumber: "123", zipcode: "" }, null)
+					} catch (err) {
+						error = err
+					}
+					expect(error).to.be.an.instanceof(Error)
+					expect(error.message).to.match(/zipCode/)
+					expect(req).to.be.null
+				})
+
 				const testCases = [{
 					msg: "for +lim +ofs +zip +hs",
 					criteria: { zipcode: "00000", houseNumber: 111 },

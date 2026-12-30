@@ -29,6 +29,15 @@ describe(helper.toSuiteName(__filename), () => {
 			saMock.clearRoutes()
 		})
 
+		it("sends schedule calendar filters in the GET query", (done) => {
+			const filters = Object.freeze({ route_id: "123" })
+			resource.get_schedule_calendar(filters, (err) => {
+				expect(err).not.exist
+				helper.expectRequest(req, "GET", route4meClient.baseUrl() + "/api/schedule_calendar_data.php", filters, null)
+				done()
+			})
+		})
+
 		describe("get", () => {
 			it("without options should call route4me", (done) => {
 				resource.get(3, (err, res) => {

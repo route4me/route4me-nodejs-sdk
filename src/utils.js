@@ -177,7 +177,7 @@ function toStringArray(arg, trim) {
 function toIntArray(arg) {
 	let a = arg
 	if ("number" === typeof a) {
-		return [a]
+		a = [a]
 	}
 
 	if ("string" === typeof a) {
@@ -185,11 +185,7 @@ function toIntArray(arg) {
 	}
 
 	if (Array.isArray(a)) {
-		a = a
-			.map(x => Number(x))
-			.filter(x => "number" === typeof x)
-
-		return a
+		return a.map(Number).filter(Number.isFinite)
 	}
 
 	throw new errors.Route4MeError("Argument is not a number OR CSV-string OR string OR array")

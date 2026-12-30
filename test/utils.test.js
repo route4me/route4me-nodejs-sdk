@@ -201,6 +201,9 @@ describe(helper.toSuiteName(__filename), () => {
 			{ in: "-1",           exp: "",             msg: "string" },
 			{ in: "1000",         exp: "",             msg: "string" },
 			{ in: "-1,2,3,1000",  exp: "2,3",          msg: "comma separated string" },
+			{ in: "invalid, 2", exp: "2", msg: "mixed CSV" },
+			{ in: ["invalid", 3, NaN, Infinity], exp: "3", msg: "mixed array" },
+			{ in: NaN, exp: "", msg: "scalar NaN" },
 			{ in: [-1, 2, 3, 1000], exp: "2,3",          msg: "array of numbers" },
 			{ in: ["-1", "2", "3", "1000"], exp: "2,3",  msg: "array of strings" },
 		].forEach((tc) => {

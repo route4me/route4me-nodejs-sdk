@@ -16,6 +16,24 @@ describe(helper.toSuiteName(__filename), () => {
 		const resource = route4meClient.ActivityFeed
 		let req
 
+		describe("getactivities_example", () => {
+			afterEach(() => saMock.clearRoutes())
+
+			it("sends activity filters in the GET query", (done) => {
+				saMock.get("*", (r) => {
+					req = r
+					req.method = "GET"
+					return { body: {} }
+				})
+				resource.getactivities_example(Object.freeze({ limit: 10, offset: 5 }), (err) => {
+					expect(err).not.exist
+					helper.expectRequest(req, "GET", route4meClient.baseUrl() + "/api/get_activities.php",
+						{ limit: "10", offset: "5" }, null)
+					done()
+				})
+			})
+		})
+
 		describe("ActivityTypeEnum", () => {
 			it("should be a member", () => {
 				expect(resource).have.property("ActivityTypeEnum")

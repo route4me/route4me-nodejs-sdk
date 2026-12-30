@@ -84,19 +84,27 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		describe("create", () => {
-			it("should call route4me", (done) => {
+			it("preserves an explicit redirect flag", (done) => {
+				resource.create({ param: 1 }, true, (err) => {
+					expect(err).not.exist
+					helper.expectRequest(req, "POST", route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+						null, { param: 1 })
+					done()
+				})
+			})
+
+			it("calls the callback when redirect is omitted", (done) => {
 				resource.create({ "param": 1 }, (err, res) => {
 					expect(err).is.null
 					expect(res).is.not.null
-					helper.expectRequest(req, 
+					helper.expectRequest(req,
 						"POST",
-						route4meClient.baseUrl() + "/api.v4/optimization_problem.php", 
-						null, 
+						route4meClient.baseUrl() + "/api.v4/optimization_problem.php",
+						{ redirect: "0" },
 						{ "param": 1 }
 					)
-					//done()
+					done()
 				})
-				done()
 			})
 		})
 
