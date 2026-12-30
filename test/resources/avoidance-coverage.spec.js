@@ -109,7 +109,7 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
 		expect(req.query).to.deep.equal(query)
 		expect(req.query).not.to.have.property("api_key")
-		expect(req.body).to.be.null
+		expect(req.body || {}).to.deep.equal({})
 	}
 
 	it("lists V5 zones with no filters through the callback example", (done) => {

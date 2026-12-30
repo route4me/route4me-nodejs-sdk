@@ -76,6 +76,7 @@ class AvoidanceZonesV5 {
 			path: "/api/v5.0/avoidance",
 			qs: query,
 			bearerAuth: true,
+			omitBody: true,
 			validationContext: null,
 		}, cb)
 	}
