@@ -165,6 +165,7 @@ class RequestManager {
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
 	 * @param {object} [options.body]       Body
+	 * @param {boolean} [options.omitBody=false] Leave the HTTP request body empty
 	 * @param {boolean} [options.bearerAuth=false] Send the API key as a bearer header
 	 * instead of a query parameter
 	 * @param {null|string|function} [options.validationContext=null]
@@ -264,7 +265,7 @@ class RequestManager {
 				.field(form)
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))

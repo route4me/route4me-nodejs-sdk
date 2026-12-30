@@ -6,5 +6,5 @@ module.exports = {
     checkLeaks: true,
     ui: "bdd",
     require: ["test/bootstrap"],
-    spec: ["test/**/*.spec.js", "test/**/*.test.js"]
+    spec: ["test/**/*.spec.js", "test/**/*.test.js", "test-node/**/*.spec.js"]
 };
