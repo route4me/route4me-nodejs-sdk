@@ -1,8 +1,7 @@
 # Address-book filters and geocoded addresses
 
-The existing V4 `AddressBook.search` and `AddressBook.list` methods accept `start`,
-`end` and `display` in their options alongside query, field selection, offset and
-limit. Zero values are preserved. The existing boolean `routed` option takes
+V4 `AddressBook.search` supports `display` for searches without IDs.
+The API ignores display filters when listing contacts by ID. The existing boolean `routed` option takes
 precedence over `display` when both are supplied.
 
 ```javascript
@@ -11,22 +10,20 @@ const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
 
 // Inside an async function:
 const contacts = await client.AddressBook.search("customer", {
-  start: 0,
-  end: 100,
   display: "all",
   offset: 0,
   limit: 20,
-  fields: ["address_id", "address_1"],
+  fields: "address_id,address_1",
 })
 ```
 
 After bulk geocoding has completed, save the addresses from its temporary
-optimization into the address book. This operation writes account data. Replace
+optimization into the address book. The server saves contacts in the background. Replace
 the ID with the actual temporary optimization ID:
 
 ```javascript
 const saved = await client.AddressBook.saveGeocoded("YOUR_TEMPORARY_OPTIMIZATION_ID")
-// saved is true on success; unsuccessful status responses reject the promise.
+// true means the server accepted the request. A false success flag rejects the promise.
 ```
 
 Both operations also support the SDK's default callback mode. The filter names

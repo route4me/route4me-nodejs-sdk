@@ -26,7 +26,12 @@ class AddressBook {
 			method: "POST",
 			path: "/api/address_book/save_geocoded.php",
 			body: { optimization_problem_id: optimizationId },
-			validationContext: utils.CustomInternalPostProcessing.fromJsonWithStatus,
+			validationContext: (data, ctx, res) => {
+				if (!data || "boolean" !== typeof data.success) {
+					return new errors.Route4MeValidationError("Expected a success flag", data)
+				}
+				return data.success || new errors.Route4MeApiError("Geocoded address save failed", res)
+			},
 		}, callback)
 	}
 
@@ -118,9 +123,6 @@ class AddressBook {
 	 * @param {Number}	[options.limit]		- List limit
 	 * @param {String}	[options.fields]	- String of comma separated fields to return
 	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
-	 * @param {number} [options.start] - Start filter accepted by the address-book API
-	 * @param {number} [options.end] - End filter accepted by the address-book API
-	 * @param {string} [options.display] - API display filter; routed takes precedence when supplied
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * AddressBook.AddressBookSearchResult>} [callback]
 	 */
@@ -156,11 +158,12 @@ class AddressBook {
 	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 	 *
 	 * @param {string} query            - Searched text
-	 * @param {Object}	[options]			- List-parameters
-	 * @param {Number}	[options.offset]	- List offset
-	 * @param {Number}	[options.limit]		- List limit
-	 * @param {String}	[options.fields]	- String of comma separated fields to return
-	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
+	 * @param {Object} [options] - Search parameters
+	 * @param {number} [options.offset] - Search offset
+	 * @param {number} [options.limit] - Maximum records
+	 * @param {string} [options.fields] - Comma-separated fields
+	 * @param {boolean} [options.routed] - Return routed or unrouted records
+	 * @param {string} [options.display] - Display filter for searches without IDs. routed takes precedence.
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * AddressBook.AddressBookSearchResult>} [callback]
 	 */
@@ -196,11 +199,9 @@ class AddressBook {
 
 		if ("routed" in opt && "boolean" === typeof opt.routed) {
 			qs["display"] = opt.routed ? "routed" : "unrouted"
-		} else if (undefined !== opt.display) {
+		} else if (!qs.address_id && undefined !== opt.display) {
 			qs["display"] = opt.display
 		}
-		if (undefined !== opt.start) { qs["start"] = opt.start }
-		if (undefined !== opt.end) { qs["end"] = opt.end }
 
 		return this.r._makeRequest({
 			method: "GET",

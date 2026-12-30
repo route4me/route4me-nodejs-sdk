@@ -12,7 +12,7 @@ describe("address-book complete filters and geocoded saving", () => {
 
 	beforeEach(() => {
 		req = null
-		response = { status: true }
+		response = { success: true }
 		for (const method of ["get", "post"]) {
 			saMock[method]("*", r => {
 				req = r
@@ -24,12 +24,12 @@ describe("address-book complete filters and geocoded saving", () => {
 
 	afterEach(() => saMock.clearRoutes())
 
-	it("forwards zero start, end and raw display while preserving caller options", done => {
+	it("forwards display and ignores unsupported dates while preserving caller options", done => {
 		const options = Object.freeze({ start: 0, end: 10, display: "all", offset: 0, limit: 5 })
 		client.AddressBook.search("customer", options, (err) => {
 			expect(err).to.equal(null)
 			helper.expectRequest(req, "GET", client.baseUrl() + "/api.v4/address_book.php",
-				{ query: "customer", start: "0", end: "10", display: "all", offset: "0", limit: "5" }, null)
+				{ query: "customer", display: "all", offset: "0", limit: "5" }, null)
 			expect(options).not.to.have.property("api_key")
 			done()
 		})
@@ -39,7 +39,15 @@ describe("address-book complete filters and geocoded saving", () => {
 		client.AddressBook.list([12], { routed: false, display: "all", start: 0, end: 0 }, err => {
 			expect(err).to.equal(null)
 			helper.expectRequest(req, "GET", client.baseUrl() + "/api.v4/address_book.php",
-				{ address_id: "12", display: "unrouted", start: "0", end: "0" }, null)
+				{ address_id: "12", display: "unrouted" }, null)
+			done()
+		})
+	})
+
+	it("omits display for explicit IDs", done => {
+		client.AddressBook.list([12], { display: "all" }, err => {
+			expect(err).to.equal(null)
+			helper.expectRequest(req, "GET", client.baseUrl() + "/api.v4/address_book.php", { address_id: "12" }, null)
 			done()
 		})
 	})
@@ -62,7 +70,7 @@ describe("address-book complete filters and geocoded saving", () => {
 	})
 
 	it("reports failed saving through the normal error path", done => {
-		response = { status: false }
+		response = { success: false }
 		client.AddressBook.saveGeocoded("temporary-id", (err, result) => {
 			expect(err).to.be.instanceOf(route4me.Route4MeApiError)
 			expect(result).to.equal(undefined)
