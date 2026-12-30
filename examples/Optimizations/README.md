@@ -89,3 +89,19 @@ const optimization = await client.Optimizations.updateDestination(optimizationId
 })
 console.log(optimization.addresses)
 ```
+
+The SDK allows 5 seconds for a response to start and 10 seconds overall,
+including for `linkAddress(..., true)`. After a timeout the server may still
+finish. Poll by ID before retrying a write. Pass a function that checks for
+the expected change in the returned optimization.
+
+```js
+async function waitForChange(optimizationId, hasChanged) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    const current = await client.Optimizations.get(optimizationId)
+    if (hasChanged(current)) return current
+  }
+  throw new Error("Optimization change still unconfirmed")
+}
+```

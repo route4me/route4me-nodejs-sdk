@@ -1,6 +1,7 @@
 "use strict"
 
 const utils = require("../utils")
+const errors = require("../errors")
 
 /**
  * Optimizations facility
@@ -282,14 +283,14 @@ class Optimizations {
 	 * Optimizations.Response>} [callback] - Receives the updated optimization
 	 */
 	updateDestination(id, addressId, data, callback) {
+		if ("string" !== typeof id || !id.trim() || !Number.isSafeInteger(addressId) || addressId <= 0) {
+			return this.r._makeError(new errors.Route4MeError("An optimization ID and a positive route_destination_id are required"), callback)
+		}
 		return this.r._makeRequest({
 			method: "PUT",
 			path: "/api.v4/optimization_problem.php",
-			qs: {
-				"optimization_problem_id": id,
-				"route_destination_id": addressId,
-			},
-			body: data,
+			qs: { optimization_problem_id: id },
+			body: { addresses: [Object.assign({}, data, { route_destination_id: addressId })] },
 			validationContext: "Optimizations.Response",
 		}, callback)
 	}

@@ -63,8 +63,8 @@ describe(helper.toSuiteName(__filename), () => {
 		args: ["optimization-123", 456, Object.freeze({ first_name: "Updated", time: 0 })],
 		verb: "PUT",
 		path: "/api.v4/optimization_problem.php",
-		query: { optimization_problem_id: "optimization-123", route_destination_id: "456" },
-		body: { first_name: "Updated", time: 0 },
+		query: { optimization_problem_id: "optimization-123" },
+		body: { addresses: [{ route_destination_id: 456, first_name: "Updated", time: 0 }] },
 		context: "Optimizations.Response",
 	}, {
 		name: "link an existing order through the address operation",
@@ -152,6 +152,14 @@ describe(helper.toSuiteName(__filename), () => {
 			expect(result).to.be.undefined
 			done()
 		})
+	})
+
+	it("rejects missing IDs before an update can create a stop", () => {
+		const client = new Route4Me(testApiKey, { promise: true })
+		return Promise.all([["", 456], ["optimization-123", undefined], ["optimization-123", 0]].map(([id, addressId]) =>
+			client.Optimizations.updateDestination(id, addressId, {}).then(() => {
+				throw new Error("Expected missing ID rejection")
+			}, (error) => expect(error.message).to.contain("route_destination_id"))))
 	})
 
 	it("rejects prediction response validation errors in promise mode", () => {
