@@ -14,6 +14,14 @@ module.exports = function route4meModule(...args) {
 module.exports.version = Route4Me.version
 
 /**
+ * Known activity feed event types. Access these before constructing a client.
+ * @example
+ * const { ActivityTypeEnum } = require("route4me-nodejs-sdk")
+ * const type = ActivityTypeEnum.MarkDestinationVisited
+ */
+module.exports.ActivityTypeEnum = Route4Me.ActivityTypeEnum
+
+/**
  * API-response callback
  *
  * @callback RequestCallback

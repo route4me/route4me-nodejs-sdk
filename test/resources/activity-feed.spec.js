@@ -9,6 +9,20 @@ const route4me = require("./../../dist")
 
 const testApiKey = "11111111111111111111111111111111"
 
+describe("Package activity types", () => {
+	it("provides named wire values before a client is constructed", () => {
+		const types = route4me.ActivityTypeEnum
+		expect(types.MarkDestinationVisited).to.equal("mark-destination-visited")
+		expect(types.UserMessage).to.equal("user_message")
+		expect(types.Undefined).to.equal("")
+	})
+
+	it("exposes the same enumeration through the constructor and legacy instance getter", () => {
+		const client = route4me(testApiKey)
+		expect(route4me.Route4Me.ActivityTypeEnum).to.equal(route4me.ActivityTypeEnum)
+		expect(client.ActivityFeed.ActivityTypeEnum).to.equal(route4me.ActivityTypeEnum)
+	})
+})
 
 describe(helper.toSuiteName(__filename), () => {
 	describe("SDK methods", () => {
