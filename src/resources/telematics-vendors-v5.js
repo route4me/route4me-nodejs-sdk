@@ -101,6 +101,7 @@ class TelematicsVendorsV5 {
 			path: "/api/v5.0/telematics/vendors/all",
 			qs: query,
 			bearerAuth: true,
+			omitBody: true,
 			validationContext: null,
 		}, cb)
 	}
@@ -120,6 +121,7 @@ class TelematicsVendorsV5 {
 			path: "/api/v5.0/telematics/vendors",
 			qs: { vendor_id: id },
 			bearerAuth: true,
+			omitBody: true,
 			validationContext: null,
 		}, callback)
 	}
