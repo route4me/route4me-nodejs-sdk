@@ -22,6 +22,18 @@ describe("Installation examples", () => {
 		assert.strictEqual(examples.length, 3)
 	})
 
+	function acceptsClient(source) {
+		const direct = /^\s*(?:exports\.\w+|module\.exports)\s*=\s*(?:async\s+)?function\s*\w*\s*\(client[,)]/m
+		const named = /^\s*(?:async\s+)?function\s+\w+\s*\(client[,)]/m
+		return direct.test(source) || (named.test(source) && /^\s*module\.exports\s*=\s*\{/m.test(source))
+	}
+
+	it("recognizes injected clients without exempting standalone examples", () => {
+		assert.ok(acceptsClient("module.exports = function exportRoute(client, id) {}"))
+		assert.ok(acceptsClient("function create(client, id) {}\nmodule.exports = { create }"))
+		assert.ok(!acceptsClient("function create(id) {}\nmodule.exports = { create }"))
+	})
+
 	it("uses the published SDK package in every standalone code example", () => {
 		const directory = path.join(__dirname, "../code-examples")
 		const files = fs.readdirSync(directory).filter(name => name.endsWith(".js"))
@@ -29,7 +41,7 @@ describe("Installation examples", () => {
 		for (const file of files) {
 			const source = fs.readFileSync(path.join(directory, file), "utf8")
 			const imports = Array.from(source.matchAll(/^\s*(?:const|let|var)\s+\w+\s*=\s*require\(\s*["'](route4me[^"']*)["']\s*\)/gm))
-			if (!imports.length && /^\s*exports\.\w+\s*=\s*function\s+\w+\(client[,)]/m.test(source)) continue
+			if (!imports.length && acceptsClient(source)) continue
 			assert.deepStrictEqual(imports.map(match => match[1]), [manifest.name], file)
 		}
 	})
