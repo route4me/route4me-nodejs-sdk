@@ -18,6 +18,7 @@ const Optimizations        = require("./resources/optimizations")
 const Orders               = require("./resources/orders")
 const PodWorkflow          = require("./resources/proof-of-delivery-workflow")
 const Routes               = require("./resources/routes")
+const RouteDestinations    = require("./resources/route-destinations")
 const Schedules            = require("./resources/schedules")
 const TeamManagement       = require("./resources/team-management")
 const Territories          = require("./resources/territories")
@@ -56,6 +57,7 @@ const RequestManager  = require("./request-manager")
  * * [OrderCustomFields   ]{@link OrderCustomFields}
  * * [PodWorkflow         ]{@link PodWorkflow}
  * * [Routes              ]{@link Routes}
+ * * [RouteDestinations   ]{@link RouteDestinations}
  * * [Schedules           ]{@link Schedules}
  * * [TeamManagement      ]{@link TeamManagement}
  * * [Territories         ]{@link Territories}
@@ -133,7 +135,7 @@ class Route4Me {
 		this._logger = opt["logger"]
 
 		/**
-		 * Account metadata and member registration operations
+		 * Account metadata and user lookup operations
 		 * @type {Account}
 		 */
 		this.Account = new Account(req)
@@ -220,6 +222,11 @@ class Route4Me {
 		 * @since 0.1.8
 		 */
 		this.Routes = new Routes(req)
+		/**
+		 * **RouteDestinations** lookup and column configuration through API V5
+		 * @type {RouteDestinations}
+		 */
+		this.RouteDestinations = new RouteDestinations(req)
 		/**
 		 * **Schedules** related API calls
 		 * @type {Schedules}

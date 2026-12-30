@@ -11,13 +11,7 @@ const testApiKey = "11111111111111111111111111111111"
 describe(helper.toSuiteName(__filename), () => {
 	const client = new route4me.Route4Me(testApiKey)
 	const resource = client.Account
-	const options = Object.freeze({ limit: 10, offset: 0 })
-	const license = Object.freeze({ member_id: 123, session_guid: "example-session",
-		device_id: "example-device", device_type: "android", subscription_name: "example-plan",
-		token: "example-token", payload: "example-receipt", format: "json" })
-	const webinar = Object.freeze({ email_address: "member@example.com", first_name: "Example",
-		last_name: "Member", phone_number: "5550100", company_name: "Example company",
-		member_id: 123, webinar_date: "2030-01-01" })
+	const options = Object.freeze({ query: "example" })
 	let req
 	let response
 
@@ -42,13 +36,9 @@ describe(helper.toSuiteName(__filename), () => {
 		{ name: "getCapabilities", args: [], method: "GET", path: "/api/member/capabilities.php",
 			response: { features: { optimization: true }, commercial: false, LicensedModules: [] } },
 		{ name: "getUsers", args: [options], method: "GET", path: "/api/member/view_users.php",
-			query: { limit: "10", offset: "0" }, response: [{ member_id: 123 }] },
+			query: { query: "example" }, response: [{ member_id: 123 }] },
 		{ name: "getProfile", args: [], method: "GET", path: "/api/v5.0/profile-api", v5: true,
 			response: { member_id: 123, root_member_id: 100, preferred_units: "mi" } },
-		{ name: "purchaseUserLicense", args: [license], method: "POST",
-			path: "/api/member/user_license.php", query: { device_id: "example-device" }, body: license },
-		{ name: "registerForWebinar", args: [webinar], method: "POST",
-			path: "/actions/webinar_register.php", body: webinar },
 	]
 
 	cases.forEach((tc) => {
@@ -73,7 +63,7 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	it("accepts a user-list callback without pagination", (done) => {
+	it("accepts a user-list callback without a query", (done) => {
 		response = []
 		resource.getUsers((err, result) => {
 			expect(err).not.exist
@@ -101,14 +91,6 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(req.url).to.equal("https://account.example.invalid/custom-prefix/api/v5.0/profile-api")
 		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
 		expect(req.query).to.deep.equal({})
-	})
-
-	it("preserves webinar response data in promise mode", async () => {
-		const promiseClient = new route4me.Route4Me(testApiKey, { promise: true })
-		response = { status: true, registration_id: "example-registration" }
-		const result = await promiseClient.Account.registerForWebinar(webinar)
-		expect(result).to.deep.equal(response)
-		helper.expectRequest(req, "POST", client.baseUrl() + "/actions/webinar_register.php", {}, webinar)
 	})
 
 	it("reads the root owner's units when the signed-in member has a different preference", async () => {

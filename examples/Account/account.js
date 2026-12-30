@@ -7,8 +7,6 @@ const Route4Me = require("../../src").Route4Me
 // node examples/Account/account.js users
 // node examples/Account/account.js profile
 // node examples/Account/account.js owner-unit
-// For license and webinar, set ROUTE4ME_REQUEST_JSON to the documented payload.
-// Payloads can contain session or purchase credentials; keep them out of arguments and logs.
 async function getOwnerPreferredUnit(client) {
 	const profile = await client.Account.getProfile()
 	const ownerId = profile && profile.root_member_id
@@ -25,8 +23,8 @@ async function getOwnerPreferredUnit(client) {
 
 async function main() {
 	const operation = process.argv[2]
-	if (!["capabilities", "users", "profile", "owner-unit", "license", "webinar"].includes(operation)) {
-		throw new Error("Choose capabilities, users, profile, owner-unit, license or webinar")
+	if (!["capabilities", "users", "profile", "owner-unit"].includes(operation)) {
+		throw new Error("Choose capabilities, users, profile or owner-unit")
 	}
 	const apiKey = process.env.ROUTE4ME_API_KEY
 	if (!apiKey) {
@@ -45,20 +43,8 @@ async function main() {
 		console.log(JSON.stringify({ features: capabilities.features,
 			LicensedModules: capabilities.LicensedModules, commercial: capabilities.commercial }, null, 2))
 	} else if ("users" === operation) {
-		const users = await resource.getUsers({ limit: 10, offset: 0 })
+		const users = await resource.getUsers()
 		console.log(JSON.stringify({ user_count: Array.isArray(users) ? users.length : null }))
-	} else {
-		if (!process.env.ROUTE4ME_REQUEST_JSON) {
-			throw new Error("Set ROUTE4ME_REQUEST_JSON to the documented operation payload")
-		}
-		const payload = JSON.parse(process.env.ROUTE4ME_REQUEST_JSON)
-		if (!payload || "object" !== typeof payload || Array.isArray(payload)) {
-			throw new Error("ROUTE4ME_REQUEST_JSON must contain a JSON object")
-		}
-		const response = "license" === operation
-			? await resource.purchaseUserLicense(payload)
-			: await resource.registerForWebinar(payload)
-		console.log(JSON.stringify({ operation, status: response && response.status }))
 	}
 }
 
