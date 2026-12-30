@@ -386,7 +386,7 @@ class AddressBookV5 {
 			method: "POST",
 			path: "/api/v5.0/address-book/addresses/index/pagination",
 			body: opt,
-			validationContext: "AddressBookV5.RequestBodyPagination",
+			validationContext: "AddressBookV5.ResponsePagination",
 		}, cb)
 	}
 
@@ -633,14 +633,14 @@ class AddressBookV5 {
 	 * @param {Boolean}	[data.eligible_depot]		- If true, the addrss is eligible to depot.
 	 *
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
-	 * AddressBookV5.AddressBookSearchResult>} callback
+	 * AddressBookV5.ResponseMultipleAddress>} callback
 	 */
 	updateAddressesByIds(data, callback) {
 		return this.r._makeRequest5({
 			method: "PUT",
 			path: "/api/v5.0/address-book/addresses/batch-update",
 			body: data,
-			validationContext: "AddressBookV5.ResponseAddress",
+			validationContext: "AddressBookV5.ResponseMultipleAddress",
 		}, callback)
 	}
 
