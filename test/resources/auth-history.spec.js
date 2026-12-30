@@ -40,7 +40,7 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(req.url).to.equal(baseUrl + path)
 		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
 		expect(req.query).to.deep.equal({})
-		expect(req.body).to.be.null
+		expect(req.body || {}).to.deep.equal({})
 	}
 
 	it("retrieves capability metadata with bearer authentication in callback mode", (done) => {

@@ -25,6 +25,7 @@ class AuthHistory {
 			method: "GET",
 			path: "/api/v5.0/auth-history/apiconf",
 			bearerAuth: true,
+			omitBody: true,
 			validationContext: null,
 		}, callback)
 	}
