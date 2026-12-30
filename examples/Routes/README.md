@@ -15,8 +15,8 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 | Get the path from each destination to the next | `node examples/Routes/get-path-points.js ROUTE_ID` |
 | Get turn-by-turn directions | `node examples/Routes/get-directions.js ROUTE_ID` |
 | Set explicit destination positions | `node examples/Routes/resequence-route.js ROUTE_ID DESTINATION_ID:POSITION [ANOTHER_ID:POSITION ...]` |
-| Optimize the destination sequence with a criterion | `node examples/Routes/optimize-route.js ROUTE_ID Distance` |
-| Run the same criterion-based optimization through the legacy filename | `node examples/Routes/resequence-reoptimize-route.js ROUTE_ID Distance` |
+| Reoptimize using the legacy command | `node examples/Routes/optimize-route.js ROUTE_ID` |
+| Reoptimize using the alternate filename | `node examples/Routes/resequence-reoptimize-route.js ROUTE_ID` |
 | Reoptimize a route | `node examples/Routes/route-reoptimization.js ROUTE_ID` |
 | Reoptimize the remaining stops | `node examples/Routes/route-reoptimization-remainig-stop.js ROUTE_ID` |
 | Duplicate a route | `node examples/Routes/duplicate-route.js ROUTE_ID` |
@@ -25,7 +25,7 @@ Set `ROUTE4ME_API_KEY` and run the commands from the repository root. Supply a r
 | Add destinations to a route | `node examples/Routes/link-addresses.js ROUTE_ID '[{"address":"100 Main St","lat":38.9,"lng":-77.0}]'` |
 | Remove a destination from a route | `node examples/Routes/unlink-addresses.js ROUTE_ID DESTINATION_ID` |
 | Move a destination to a target route | `node examples/Routes/pull-addresses.js TARGET_ROUTE_ID DESTINATION_ID [AFTER_DESTINATION_ID]` |
-| Update destination attributes | `node examples/Routes/update-route-destination.js ROUTE_ID DESTINATION_ID '{"alias":"Rear gate","is_departed":false}'` |
+| Update destination attributes | `node examples/Routes/update-route-destination.js ROUTE_ID DESTINATION_ID '{"alias":"Rear gate"}'` |
 | Update custom fields on one destination | `node examples/Routes/update-route-custom-data.js ROUTE_ID DESTINATION_ID '{"gate_code":"0012"}'` |
 | Rename a route | `node examples/Routes/update-a-route.js ROUTE_ID '{"route_name":"Afternoon deliveries"}'` |
 | Delete the routes you specify | `node examples/Routes/remove-routes.js ROUTE_ID [ANOTHER_ROUTE_ID ...]` |
@@ -44,16 +44,13 @@ route. For resequencing, pass each destination ID once with its intended
 position, starting at 1. For example, `21:2 34:1` assigns destination 21 to
 position 2 and destination 34 to position 1. Each position must be distinct.
 
-Both criterion-based commands call `Routes.optimize` and return `true` on
-success. Accepted values are `Distance`, `Time`, `TimeWithTraffic` and
-`NoneOptimize`. Capitalization matters.
-
-Resequencing and both reoptimization commands return the route response.
+Both legacy optimization commands call `Routes.reoptimization` with only the route ID.
+Resequencing and reoptimization return the route response.
 The remaining-stops command sends both `reoptimize=true` and `remaining=true`.
 To rename or otherwise update a route, pass a JSON object containing only the
 route parameters you want to change.
 
-Duplicating or merging returns the server's optimization ID. Sharing sends an
+Duplicating returns the new route ID. Merging sends comma-separated route IDs in a form field and returns the supplied ID or `true` on success. Sharing sends an
 email to the recipient you supply and returns `true` on success.
 
 The add-destinations command accepts an array of addresses and returns the

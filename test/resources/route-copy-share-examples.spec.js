@@ -15,8 +15,8 @@ describe("Route copy and share examples", () => {
 			name: "duplicate", example: duplicateRoute, method: "duplicate",
 			args: Object.freeze([" source-route "]), expectedArgs: ["source-route"],
 			path: "/actions/duplicate_route.php", query: { route_id: "source-route", to: "none" }, body: null,
-			response: { success: true, optimization_problem_id: "new-duplicate-optimization" },
-			result: "new-duplicate-optimization", failureResponse: { success: false, optimization_problem_id: "" },
+			response: { success: true, optimization_problem_id: "new-route-id" },
+			result: "new-route-id", failureResponse: { success: false, optimization_problem_id: "" },
 			invalid: [[], ["  "], [null], ["source-route", "extra"]],
 		},
 		{
@@ -24,9 +24,9 @@ describe("Route copy and share examples", () => {
 			args: Object.freeze([" first-route ", "second-route", "third-route"]),
 			expectedArgs: [["first-route", "second-route", "third-route"]],
 			path: "/actions/merge_routes.php", query: {},
-			body: { "0": "first-route", "1": "second-route", "2": "third-route" },
-			response: { success: true, optimization_problem_id: "new-merged-optimization" },
-			result: "new-merged-optimization", failureResponse: { success: false, optimization_problem_id: "" },
+			body: { route_ids: "first-route,second-route,third-route" }, contentType: "multipart/form-data",
+			response: { status: true },
+			result: true, failureResponse: { status: false },
 			invalid: [[], ["one-route"], ["one-route,two-routes"], ["one-route", " "], [null, "two-routes"]],
 		},
 		{

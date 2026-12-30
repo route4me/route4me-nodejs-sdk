@@ -198,8 +198,8 @@ describe("Route and destination examples", () => {
 		const id = "my-route"
 		const destinationId = "42"
 		const fields = { gate_code: "0012" }
-		const attributes = { alias: "Rear gate", is_departed: false, custom_fields: fields }
-		const updatedAddress = { route_destination_id: 42, alias: "Rear gate", is_departed: false, custom_fields: fields }
+		const attributes = { alias: "Rear gate", custom_fields: fields }
+		const updatedAddress = { route_destination_id: 42, alias: "Rear gate", custom_fields: fields }
 		const examples = [
 			{ example: updateDestination, input: attributes, body: attributes },
 			{ example: updateDestinationCustomFields, input: fields, body: { custom_fields: fields } },

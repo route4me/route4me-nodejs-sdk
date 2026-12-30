@@ -41,22 +41,12 @@ describe("Standalone route-changing examples", () => {
 		] })
 	})
 
-	for (const criteria of ["Distance", "Time", "TimeWithTraffic", "NoneOptimize"]) {
-		it("passes the " + criteria + " criterion unchanged and returns boolean success", async () => {
-			response = { status: true }
-			assert.strictEqual(await optimize(client, ["synthetic-route", criteria]), true)
-			expectRequest({ route_id: "synthetic-route" }, { disable_optimization: "0", optimize: criteria })
+	for (const example of [optimize, optimizeAlias]) {
+		it("reoptimizes through a legacy filename without a criterion", async () => {
+			assert.deepStrictEqual(await example(client, ["synthetic-route"]), route)
+			expectRequest({ route_id: "synthetic-route", reoptimize: "true" }, {})
 		})
 	}
-
-	it("shares one operation across both criterion-based filenames", () => {
-		assert.strictEqual(optimizeAlias, optimize)
-	})
-
-	it("preserves a failed optimization status as an SDK error", async () => {
-		response = { status: false }
-		await assert.rejects(optimize(client, ["synthetic-route", "Distance"]), error => error.name === "Route4MeApiError")
-	})
 
 	it("reoptimizes the route without adding a remaining-stop flag", async () => {
 		assert.deepStrictEqual(await reoptimize(client, ["synthetic-route"]), route)
@@ -70,7 +60,7 @@ describe("Standalone route-changing examples", () => {
 
 	const operations = [
 		[resequence, "resequence", ["synthetic-route", "17:1"], route],
-		[optimize, "optimize", ["synthetic-route", "Distance"], true],
+		[optimize, "reoptimization", ["synthetic-route"], route],
 		[reoptimize, "reoptimization", ["synthetic-route"], route],
 		[remaining, "reoptimizationRemainigStop", ["synthetic-route"], route],
 	]
@@ -112,8 +102,8 @@ describe("Standalone route-changing examples", () => {
 		assert.strictEqual(captured, null)
 	})
 
-	it("requires an exact criterion and rejects extra arguments", async () => {
-		for (const args of [["synthetic-route"], ["synthetic-route", "distance"], ["synthetic-route", "Other"],
+	it("rejects criteria and extra arguments", async () => {
+		for (const args of [[], ["synthetic-route", "distance"], ["synthetic-route", "Other"],
 			["synthetic-route", "Distance", "extra"]]) {
 			await assert.rejects(optimize(client, args), RangeError)
 		}
