@@ -249,17 +249,23 @@ class Orders {
 	/**
 	 * Search Orders
 	 *
+	 * Date filters use the UTC calendar date of each Date (YYYY-MM-DD), not its
+	 * local calendar date. An explicit offset can therefore change the sent day.
+	 * To select a particular calendar date, use new Date(Date.UTC(year, monthIndex, day));
+	 * monthIndex is zero-based. The SDK sends no timezone parameter and does not
+	 * convert these dates to an account timezone. This describes request serialization,
+	 * not how the server stores or interprets an order's dates.
+	 *
 	 * @see {@link https://route4me.io/docs/#search-orders}
 	 * @since 0.1.11
 	 *
 	 * @todo TODO: Parse response
-	 * @todo TODO: Test timezone for this method {@link https://github.com/route4me/route4me-nodejs-sdk/issues/42}
 	 * @todo TODO: Handle the diffrerent format of the output (when fields are set,
 	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 	 *
 	 * @param {string|Object} criteria            - Searched text or searching criteria
-	 * @param {Date}         [criteria.byAddDate]       - Date order was inserted
-	 * @param {Date}         [criteria.byScheduledDate] - Date order was scheduled for
+	 * @param {Date}         [criteria.byAddDate]       - Date order was inserted, serialized as its UTC date
+	 * @param {Date}         [criteria.byScheduledDate] - Date order was scheduled for, serialized as its UTC date
 	 * @param {string}       [criteria.query]           - The text searched for
 	 *
 	 * @param {Object} [options]        - List-parameters
