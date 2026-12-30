@@ -309,7 +309,7 @@ class Routes {
 			method: "DELETE",
 			path: "/api.v4/route.php",
 			qs: {
-				"route_id": idsPure,
+				"route_id": idsPure.join(","),
 			},
 			validationContext: "Routes.RemoveResponse",
 		}, callback)
