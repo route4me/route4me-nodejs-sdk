@@ -1,6 +1,6 @@
 "use strict"
 
-const run = require("./run")
+const run = require("../run-vehicle-profile")
 
 async function listProfiles(vehicles, args) {
 	const [page = "1"] = args

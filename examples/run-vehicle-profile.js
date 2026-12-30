@@ -1,8 +1,9 @@
 "use strict"
 
-const Route4Me = require("../..")
+const Route4Me = require("..")
 
 function profileFields(profile) {
+	if (profile.vehicle_capacity_profile_id == null) return { id: profile.vehicle_profile_id, name: profile.name }
 	return {
 		id: profile.vehicle_capacity_profile_id,
 		name: profile.name,
@@ -22,10 +23,10 @@ async function run(operation) {
 		const result = await operation(client.VehiclesV5, process.argv.slice(2))
 		const data = result && (result.data || result)
 		if (Array.isArray(data)) console.table(data.map(profileFields))
-		else if (data && data.vehicle_capacity_profile_id != null) console.log(profileFields(data))
-		else console.log("The capacity-profile request completed.")
+		else if (data && (data.vehicle_profile_id != null || data.vehicle_capacity_profile_id != null)) console.log(profileFields(data))
+		else console.log("The vehicle profile request completed.")
 	} catch (err) {
-		console.error(err instanceof RangeError ? err.message : "The capacity-profile request failed.")
+		console.error(err instanceof RangeError ? err.message : "The vehicle profile request failed.")
 		process.exitCode = 1
 	}
 }
