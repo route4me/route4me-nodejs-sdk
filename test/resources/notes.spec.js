@@ -99,12 +99,22 @@ describe(helper.toSuiteName(__filename), () => {
 			endStub.restore()
 		})
 
+		it("rejects unnamed buffers before sending the note", (done) => {
+			const client = new route4me.Route4Me(testApiKey)
+			client.Notes.create({ file: Buffer.from("data"), note: "Receipt" }, (err) => {
+				expect(err.message).to.contain("fileName")
+				expect(endStub.called).is.false
+				done()
+			})
+		})
+
 		it("sends text and file bytes together without changing caller input", (done) => {
 			const file = Buffer.from([0, 1, 2, 127, 128, 255])
 			const data = Object.freeze({
 				routeId: "241466F15515D67D3F951E2DA38DE76D",
 				addressId: 167899269,
 				note: "Delivery receipt",
+				fileName: "receipt.pdf",
 				file,
 				type: "ANY_FILE",
 			})
@@ -116,7 +126,9 @@ describe(helper.toSuiteName(__filename), () => {
 				const multipart = sentRequest._formData.getBuffer()
 				const text = multipart.toString("utf8")
 				expect(text).to.contain('name="strNoteContents"\r\n\r\nDelivery receipt\r\n')
-				expect(text).to.contain('name="strFilename"; filename="attachment"')
+				expect(text).to.contain('name="strFilename"; filename="receipt.pdf"')
+				expect(sentRequest._responseTimeout).to.equal(60000)
+				expect(sentRequest._timeout).to.equal(120000)
 				expect(multipart.includes(file)).is.true
 				expect(sentRequest.qs).to.include({
 					route_id: data.routeId,
@@ -137,11 +149,11 @@ describe(helper.toSuiteName(__filename), () => {
 				routeId: "241466F15515D67D3F951E2DA38DE76D",
 				addressId: 167899269,
 				file,
-				fileName: "receipt.txt",
+				fileName: "receipt.csv",
 			}).then((result) => {
 				expect(result).to.deep.equal({ status: true })
 				const text = sentRequest._formData.getBuffer().toString("utf8")
-				expect(text).to.contain('name="strFilename"; filename="receipt.txt"')
+				expect(text).to.contain('name="strFilename"; filename="receipt.csv"')
 				expect(text).to.contain("receipt contents")
 				expect(text).not.to.contain('name="strNoteContents"')
 				expect(sentRequest.qs).to.include({ strUpdateType: "dropoff" })
