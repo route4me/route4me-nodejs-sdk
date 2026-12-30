@@ -21,7 +21,7 @@ function facilityId(value) {
 function listQuery(filters) {
 	const options = null === filters || undefined === filters ? {} : requireObject(filters, "Facility filters")
 	const query = {}
-	const fields = ["page", "per_page", "status", "facility_type_id", "search_query"]
+	const fields = ["page", "per_page", "status", "search_query"]
 	fields.forEach((field) => {
 		const value = options[field]
 		if (undefined === value || null === value) return
@@ -32,14 +32,15 @@ function listQuery(filters) {
 		} else if (("page" === field || "per_page" === field) && value < 1) {
 			throw new errors.Route4MeError(`${field} must be greater than zero`)
 		}
-		query[field] = value
+		query["status" === field ? "filters[status][]" : field] = value
 	})
 	return query
 }
 
-function facilityBody(data) {
+function facilityBody(data, method) {
 	requireObject(data, "Facility data")
 	const fields = ["facility_alias", "address", "coordinates", "facility_types"]
+	if ("PUT" === method) fields.push("status")
 	fields.forEach((field) => {
 		if (undefined === data[field] || null === data[field]) {
 			throw new errors.Route4MeError(`Facility data requires ${field}`)
@@ -63,8 +64,8 @@ class Facilities {
 	 * @param {Object} data.coordinates Numeric lat and lng coordinates
 	 * @param {Object[]} data.facility_types Facility type assignments
 	 * @param {number} data.facility_types[].facility_type_id Integer facility type ID
-	 * @param {boolean} [data.facility_types[].is_default] Whether this type is the default
-	 * @param {number} [data.status] 1 active, 2 inactive, 3 in review
+	 * @param {boolean} data.facility_types[].is_default Required on each type. Exactly one must be true.
+	 * @param {number} [data.status] 1 active, 2 archived, 3 in review
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	create(data, callback) {
@@ -76,8 +77,7 @@ class Facilities {
 	 * @param {Object} [options] Query filters; null fields are omitted
 	 * @param {number} [options.page] Page number starting at 1
 	 * @param {number} [options.per_page] Positive number of facilities per page
-	 * @param {number} [options.status] 1 active, 2 inactive, 3 in review
-	 * @param {number} [options.facility_type_id] Facility type ID
+	 * @param {number} [options.status] 1 active, 2 archived, 3 in review
 	 * @param {string} [options.search_query] Search text
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
@@ -103,7 +103,8 @@ class Facilities {
 	/**
 	 * Update a facility with a JSON body containing facility_alias, address,
 	 * coordinates ({lat, lng}), facility_types ([{facility_type_id, is_default}])
-	 * and optional status. All required fields must be supplied for PUT.
+	 * and status are required. PUT clears accountable_person_id if omitted.
+	 * Include the current accountable_person_id to preserve it.
 	 * @param {string|number} id Facility ID
 	 * @param {Object} data Facility JSON body
 	 * @param {module:route4me-node~RequestCallback} [callback]
@@ -113,7 +114,7 @@ class Facilities {
 	}
 
 	/**
-	 * Delete the specified facility; return the API's array response unchanged.
+	 * Archive the facility (status 2). Returns an empty array.
 	 * @param {string|number} id Facility ID
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
@@ -151,7 +152,7 @@ class Facilities {
 				path += "/" + facilityId(options.id)
 			}
 			if (Object.prototype.hasOwnProperty.call(options, "filters")) qs = listQuery(options.filters)
-			if (Object.prototype.hasOwnProperty.call(options, "body")) body = facilityBody(options.body)
+			if (Object.prototype.hasOwnProperty.call(options, "body")) body = facilityBody(options.body, options.method)
 		} catch (error) {
 			return this.r._makeError(error, callback)
 		}

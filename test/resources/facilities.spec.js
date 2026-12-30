@@ -16,7 +16,8 @@ const update = Object.freeze({
 const create = Object.freeze({
 	facility_alias: "New depot", address: "Example address",
 	coordinates: Object.freeze({ lat: 0, lng: 0 }),
-	facility_types: Object.freeze([Object.freeze({ facility_type_id: 1, is_default: false })]),
+	facility_types: Object.freeze([Object.freeze({ facility_type_id: 1, is_default: false }),
+		Object.freeze({ facility_type_id: 2, is_default: true })]),
 	status: 1,
 })
 
@@ -54,7 +55,7 @@ describe(helper.toSuiteName(__filename), () => {
 		{ name: "list", method: "GET", suffix: "", args: [], response: { data: [facility], current_page: 1 } },
 		{ name: "get", method: "GET", suffix: "/facility-123", args: ["facility-123"], response: facility },
 		{ name: "update", method: "PUT", suffix: "/facility-123", args: ["facility-123", update], body: update, response: facility },
-		{ name: "remove", method: "DELETE", suffix: "/facility-123", args: ["facility-123"], response: [facility] },
+		{ name: "remove", method: "DELETE", suffix: "/facility-123", args: ["facility-123"], response: [] },
 		{ name: "list-types", method: "GET", suffix: "/types", args: [], response: { data: [{ facility_type_id: 1 }] } },
 		{ name: "get-type", method: "GET", suffix: "/types/1", args: [1], response: { facility_type_id: 1 } },
 	]
@@ -92,17 +93,17 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	it("omits optional creation status and default-type flags without inventing defaults", () => {
+	it("omits optional creation status while sending a default type", () => {
 		const data = Object.freeze({
 			facility_alias: "New depot", address: "Example address",
 			coordinates: Object.freeze({ lat: 0, lng: 0 }),
-			facility_types: Object.freeze([Object.freeze({ facility_type_id: 1 })]),
+			facility_types: Object.freeze([Object.freeze({ facility_type_id: 1, is_default: true })]),
 		})
 		const client = new Route4Me(apiKey, { promise: true })
 		return client.Facilities.create(data).then(() => {
 			expectFacilityRequest(client, "POST", "", {}, data)
 			expect(req.body).not.to.have.property("status")
-			expect(req.body.facility_types[0]).not.to.have.property("is_default")
+			expect(req.body.facility_types[0].is_default).to.equal(true)
 		})
 	})
 
@@ -138,10 +139,10 @@ describe(helper.toSuiteName(__filename), () => {
 	})
 
 	it("copies frozen filters and respects the configured V5 base URL", () => {
-		const filters = Object.freeze({ page: 2, per_page: 25, status: 2, facility_type_id: 1, search_query: "Depot" })
+		const filters = Object.freeze({ page: 2, per_page: 25, status: 2, search_query: "Depot" })
 		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
 		return client.Facilities.list(filters).then(() => {
-			expectFacilityRequest(client, "GET", "", { page: "2", per_page: "25", status: "2", facility_type_id: "1", search_query: "Depot" })
+			expectFacilityRequest(client, "GET", "", { page: "2", per_page: "25", "filters[status][]": "2", search_query: "Depot" })
 			expect(filters).not.to.have.property("api_key")
 		})
 	})
@@ -171,7 +172,7 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	const fields = ["facility_alias", "address", "coordinates", "facility_types"]
+	const fields = ["facility_alias", "address", "coordinates", "facility_types", "status"]
 	fields.forEach((field) => {
 		it(`rejects a PUT body missing ${field}`, () => {
 			const data = Object.assign({}, update)
@@ -193,7 +194,7 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	const invalidFilters = [{ page: 0 }, { facility_type_id: 1.5 }, { search_query: {} }]
+	const invalidFilters = [{ page: 0 }, { status: 1.5 }, { search_query: {} }]
 	invalidFilters.forEach((filters, index) => {
 		it(`rejects malformed list filters case ${index + 1}`, (done) => {
 			new Route4Me(apiKey).Facilities.list(filters, (error) => {
