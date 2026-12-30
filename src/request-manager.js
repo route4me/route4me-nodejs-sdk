@@ -165,6 +165,9 @@ class RequestManager {
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
 	 * @param {object} [options.body]       Body
+	 * @param {object} [options.form]       Multipart text fields
+	 * @param {Array<object>} [options.attachments] Multipart files with `name`, `file`
+	 * and optional `filename` properties
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
 	 * * `string` is threated as the name of JSON Schema
@@ -185,10 +188,11 @@ class RequestManager {
 		const qs = Object.assign({}, options.qs) /* query string */
 		const body = options.body || null
 		const form = options.form || null
-		const timeouts = {
+		const attachments = options.attachments || []
+		const timeouts = options.timeouts || (attachments.length ? { response: 60000, deadline: 120000 } : {
 			response: 5000,  // Wait 5 seconds for the server to start sending,
 			deadline: 10000, // but allow 10 seconds to finish loading.
-		}
+		})
 		let method = options.method.toLowerCase()
 		if ("delete" === method) {
 			method = "del"
@@ -249,12 +253,19 @@ class RequestManager {
 			.accept("application/json")
 			.query(options.indices ? qstr.stringify(qs, { arrayFormat: "indices" }) : qs)
 
-		if (form) {
-			req.type("multipart/form-data")
-				.field(form)
+		if (form || attachments.length) {
+			if (!attachments.length) {
+				req.type("multipart/form-data")
+			}
+			if (form) {
+				req.field(form)
+			}
+			attachments.forEach((attachment) => {
+				req.attach(attachment.name, attachment.file, attachment.filename)
+			})
 		} else {
 			req.type("application/json")
-				.send(body)
+			if (!options.omitBody) req.send(body)
 		}
 
 		req.end((err, res) => resHandler.callback(err, res))

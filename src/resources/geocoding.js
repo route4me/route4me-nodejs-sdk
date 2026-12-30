@@ -1,5 +1,7 @@
 "use strict"
 
+const errors = require("../errors")
+
 /**
  * Geocoding facility
  *
@@ -102,6 +104,34 @@ class Geocoding {
 			},
 			validationContext: "Geocoding.Forward"
 		}, callback)
+	}
+
+	/**
+	 * Upload JSON address rows to temporary storage for bulk geocoding.
+	 * Returns the upload response; this method does not open a geocoding websocket
+	 * or download the completed results.
+	 *
+	 * @param {Array<object>} addresses - Address rows to upload
+	 * @param {Object} [options] - Upload settings
+	 * @param {number} [options.timeout] - Deadline in milliseconds (default 120000)
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the upload response
+	 */
+	uploadAddresses(addresses, options, callback) {
+		const cb = typeof options === "function" ? options : callback
+		const timeout = options && options.timeout !== undefined ? options.timeout : 120000
+		if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2147483647) {
+			return this.r._makeError(new errors.Route4MeValidationError("Invalid upload timeout", timeout), cb)
+		}
+		if (!Array.isArray(addresses)) {
+			return this.r._makeError(new errors.Route4MeValidationError("addresses must be an array", addresses), cb)
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/actions/upload/json-geocode.php",
+			body: { rows: addresses },
+			timeouts: { response: timeout, deadline: timeout },
+			validationContext: null,
+		}, cb)
 	}
 
 	/**
