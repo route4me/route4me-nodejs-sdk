@@ -1,6 +1,7 @@
 "use strict"
 
 const utils = require("./../utils")
+const errors = require("../errors")
 
 /**
  * @deprecated since version 1.0.25
@@ -11,6 +12,29 @@ const utils = require("./../utils")
  * @category AddressBook
  */
 class AddressBook {
+	/**
+	 * Save geocoded addresses from a temporary optimization to the address book.
+	 *
+	 * @param {string} optimizationId - Temporary optimization problem ID
+	 * @param {module:route4me-node~RequestCallback<boolean>} [callback]
+	 */
+	saveGeocoded(optimizationId, callback) {
+		if ("string" !== typeof optimizationId || !optimizationId.trim()) {
+			return this.r._makeError(new errors.Route4MeValidationError("optimizationId is required", optimizationId), callback)
+		}
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api/address_book/save_geocoded.php",
+			body: { optimization_problem_id: optimizationId },
+			validationContext: (data, ctx, res) => {
+				if (!data || "boolean" !== typeof data.success) {
+					return new errors.Route4MeValidationError("Expected a success flag", data)
+				}
+				return data.success || new errors.Route4MeApiError("Geocoded address save failed", res)
+			},
+		}, callback)
+	}
+
 	/**
 	 * @deprecated since version 1.0.25
 	 * @see {@link AddressBookV5.html#new_AddressBookV5_new AddressBookV5}
@@ -134,11 +158,12 @@ class AddressBook {
 	 * see https://github.com/route4me/route4me-nodejs-sdk/issues/38)
 	 *
 	 * @param {string} query            - Searched text
-	 * @param {Object}	[options]			- List-parameters
-	 * @param {Number}	[options.offset]	- List offset
-	 * @param {Number}	[options.limit]		- List limit
-	 * @param {String}	[options.fields]	- String of comma separated fields to return
-	 * @param {Boolean}	[options.routed]	- Return routed or unrouted records
+	 * @param {Object} [options] - Search parameters
+	 * @param {number} [options.offset] - Search offset
+	 * @param {number} [options.limit] - Maximum records
+	 * @param {string} [options.fields] - Comma-separated fields
+	 * @param {boolean} [options.routed] - Return routed or unrouted records
+	 * @param {string} [options.display] - Display filter for searches without IDs. routed takes precedence.
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * AddressBook.AddressBookSearchResult>} [callback]
 	 */
@@ -174,6 +199,8 @@ class AddressBook {
 
 		if ("routed" in opt && "boolean" === typeof opt.routed) {
 			qs["display"] = opt.routed ? "routed" : "unrouted"
+		} else if (!qs.address_id && undefined !== opt.display) {
+			qs["display"] = opt.display
 		}
 
 		return this.r._makeRequest({
