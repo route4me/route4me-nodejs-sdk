@@ -50,7 +50,7 @@ class AddressBookGroups {
 	 *
 	 * @param {Object} data - Group definition
 	 * @param {string} data.group_name - Group name
-	 * @param {string} [data.group_color] - Group color
+	 * @param {string} data.group_color - Group color
 	 * @param {string} [data.group_icon] - Group icon
 	 * @param {Object} data.filter - Group filter with condition and rules
 	 * @param {module:route4me-node~RequestCallback} [callback]
@@ -80,19 +80,13 @@ class AddressBookGroups {
 	}
 
 	/**
-	 * List groups, optionally with pagination.
+	 * List all groups.
 	 *
-	 * @param {Object} [options] - Pagination
-	 * @param {number} [options.offset] - Offset
-	 * @param {number} [options.limit] - Limit
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	list(options, callback) {
 		const callbackOnly = "function" === typeof options
-		const opt = callbackOnly ? {} : options || {}
 		const qs = {}
-		if (undefined !== opt.offset) { qs.offset = opt.offset }
-		if (undefined !== opt.limit) { qs.limit = opt.limit }
 		return this.r._makeRequest({
 			method: "GET",
 			path: groupPath,
@@ -139,7 +133,7 @@ class AddressBookGroups {
 	 * @param {string[]} [data.fields] - Fields to return
 	 * @param {number} [data.offset] - Offset
 	 * @param {number} [data.limit] - Limit
-	 * @param {Object} [data.filter] - Query and display filter
+	 * @param {Object} data.filter - Query and display filter
 	 * @param {Object} [options] - Request options
 	 * @param {number|string} [options.app_version] - Optional application version
 	 * @param {module:route4me-node~RequestCallback} [callback]
@@ -148,6 +142,10 @@ class AddressBookGroups {
 		const callbackOnly = "function" === typeof options
 		const opt = callbackOnly ? {} : options || {}
 		const qs = {}
+		if (!data || !Object.prototype.hasOwnProperty.call(data, "filter") || !data.filter ||
+			"object" !== typeof data.filter || Array.isArray(data.filter) || !Object.keys(data.filter).length) {
+			return this.r._makeError(new errors.Route4MeError("A nonempty search filter is required"), callbackOnly ? options : callback)
+		}
 		if (undefined !== opt.app_version) { qs.app_version = opt.app_version }
 		return this.r._makeRequest({
 			method: "POST",
@@ -162,15 +160,11 @@ class AddressBookGroups {
 	 * Retrieve the contacts selected by an address book group.
 	 *
 	 * @param {string} id - Group ID
-	 * @param {Object} [options] - Contact projection
-	 * @param {string[]} [options.fields] - Fields to return
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	getContacts(id, options, callback) {
 		const callbackOnly = "function" === typeof options
-		const opt = callbackOnly ? {} : options || {}
-		const body = { group_id: id }
-		if (undefined !== opt.fields) { body.fields = opt.fields }
+		const body = { group_id: id, fields: ["address_id"] }
 		return this.r._makeRequest({
 			method: "POST",
 			path: "/api/address_book/get_search_group_addresses.php",

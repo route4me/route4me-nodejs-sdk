@@ -7,15 +7,16 @@
 | --- | --- | --- |
 | `create(data, callback)` | POST `/api.v4/address_book_group.php` | Group definition in JSON body |
 | `get(id, callback)` | GET `/api.v4/address_book_group.php` | `group_id` query parameter |
-| `list(options, callback)` | GET `/api.v4/address_book_group.php` | Optional `offset` and `limit` query parameters |
+| `list(callback)` | GET `/api.v4/address_book_group.php` | All groups, without pagination |
 | `update(id, data, callback)` | PUT `/api.v4/address_book_group.php` | Group definition and explicit `group_id` in JSON body |
 | `remove(id, callback)` | DELETE `/api.v4/address_book_group.php` | `group_id` in JSON body |
 | `search(data, options, callback)` | POST `/api.v4/address_book.php` | `fields`, `offset`, `limit`, `filter` in JSON body; optional `options.app_version` in query |
-| `getContacts(id, options, callback)` | POST `/api/address_book/get_search_group_addresses.php` | `group_id` and optional `options.fields` in JSON body |
+| `getContacts(id, callback)` | POST `/api/address_book/get_search_group_addresses.php` | `group_id` and `fields: ["address_id"]` in JSON body |
 
 Responses retain the API's group object, group array, contact search result,
-or removal status object. A failed removal reports an error. Pagination and
-field projections are optional, and zero offsets are preserved. Caller objects
+or removal status object. A failed removal reports an error. Creation requires `group_color`.
+`search` requires a nonempty `filter` and returns values in API order, which may
+differ from `fields`. `getContacts` returns only IDs and reports `total` as 0. Caller objects
 are not modified. The explicit ID passed to `update` takes precedence over any
 `group_id` property in its data object.
 
@@ -25,7 +26,7 @@ Use callbacks with the default client. To use promises, construct a client with
 ```javascript
 const Route4Me = require("route4me-nodejs-sdk").Route4Me
 const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
-client.AddressBookGroups.list({ offset: 0, limit: 10 })
+client.AddressBookGroups.list()
   .then(groups => console.log(groups))
   .catch(err => console.error(err.message))
 ```
@@ -35,13 +36,13 @@ run one command from the repository root. Replace `GROUP_ID` with an existing
 group ID. The create, update and remove commands modify account data.
 
 ```sh
-node examples/AddressBookGroups/address-book-groups.js list '{"offset":0,"limit":10}'
+node examples/AddressBookGroups/address-book-groups.js list '{}'
 node examples/AddressBookGroups/address-book-groups.js get '{"group_id":"GROUP_ID"}'
 node examples/AddressBookGroups/address-book-groups.js create '{"group_name":"Customers","group_color":"92e1c0","filter":{"condition":"AND","rules":[{"id":"address_1","field":"address_1","operator":"contains","value":"Louisville"}]}}'
 node examples/AddressBookGroups/address-book-groups.js update '{"group_id":"GROUP_ID","group_color":"00ff00"}'
 node examples/AddressBookGroups/address-book-groups.js remove '{"group_id":"GROUP_ID"}'
 node examples/AddressBookGroups/address-book-groups.js search '{"fields":["address_id"],"offset":0,"limit":10,"filter":{"query":"Louisville","display":"all"}}'
-node examples/AddressBookGroups/address-book-groups.js contacts '{"group_id":"GROUP_ID","fields":["address_id"]}'
+node examples/AddressBookGroups/address-book-groups.js contacts '{"group_id":"GROUP_ID"}'
 ```
 
 Importing the example does not send requests. A group filter may select custom

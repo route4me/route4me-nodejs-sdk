@@ -25,11 +25,11 @@ async function main() {
 	const commands = {
 		create: () => resource.create(input),
 		get: () => resource.get(input.group_id),
-		list: () => resource.list(input),
+		list: () => resource.list(),
 		update: () => resource.update(input.group_id, input),
 		remove: () => resource.remove(input.group_id),
 		search: () => resource.search(input),
-		contacts: () => resource.getContacts(input.group_id, input),
+		contacts: () => resource.getContacts(input.group_id),
 	}
 	console.log(JSON.stringify(await commands[operation](), null, 2))
 }
