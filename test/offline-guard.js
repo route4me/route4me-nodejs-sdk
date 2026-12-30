@@ -5,9 +5,14 @@
 const net = require("net")
 const tls = require("tls")
 
+let connectionAttempts = 0
+
 function denyConnection() {
+	connectionAttempts++
 	throw new Error("Network connections are disabled in offline regression tests")
 }
 
 net.Socket.prototype.connect = denyConnection
 tls.connect = denyConnection
+
+module.exports.getConnectionAttempts = () => connectionAttempts
