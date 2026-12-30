@@ -3,6 +3,7 @@
 const debug    = require("debug")("route4me")
 const platform = require("platform")
 
+const Account              = require("./resources/account")
 const ActivityFeed         = require("./resources/activity-feed")
 const Addresses            = require("./resources/addresses")
 const AddressBook          = require("./resources/address-book")
@@ -40,6 +41,7 @@ const RequestManager  = require("./request-manager")
  *
  * Main members of the instanse of `Route4Me` class:
  *
+ * * [Account             ]{@link Account}
  * * [ActivityFeed        ]{@link ActivityFeed}
  * * [Addresses           ]{@link Addresses}
  * * [AddressBook         ]{@link AddressBook}
@@ -132,6 +134,11 @@ class Route4Me {
 
 		this._logger = opt["logger"]
 
+		/**
+		 * Account metadata and user lookup operations
+		 * @type {Account}
+		 */
+		this.Account = new Account(req)
 		/**
 		 * **ActivityFeed** related API calls
 		 * @type {ActivityFeed}
