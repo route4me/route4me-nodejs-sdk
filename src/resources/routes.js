@@ -253,6 +253,33 @@ class Routes {
 	}
 
 	/**
+	 * Search routes using the V5.1 filter endpoint and return the complete page.
+	 * Uses bearer authentication with the configured API key. Request fields and
+	 * response metadata are preserved; no pagination links are followed automatically.
+	 *
+	 * @param {Object} data - JSON filter request
+	 * @param {Object} [data.filters] - Route filters, such as schedule_date or created_date
+	 * @param {string} [data.search_query] - Search expression
+	 * @param {string[][]} [data.order_by] - Field and direction pairs
+	 * @param {string} [data.timezone] - Timezone for date filtering
+	 * @param {number} [data.page] - Page number, starting at 1
+	 * @param {number} [data.per_page] - Results per page, documented maximum 500
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the unchanged response
+	 */
+	searchV51(data, callback) {
+		if ("[object Object]" !== Object.prototype.toString.call(data)) {
+			return this.r._makeError(new errors.Route4MeValidationError("route filter data must be an object", data), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.1/routes",
+			body: Object.assign({}, data),
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Update a route’s specified parameters.
 	 *
 	 * @see {@link https://route4me.io/docs/#update-a-route}
