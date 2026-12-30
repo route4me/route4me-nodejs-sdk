@@ -43,12 +43,6 @@ describe("V5 route data table", () => {
 		})
 	})
 
-	it("reads the distinct fallback configuration directly", async () => {
-		const routes = sdk(key, { promise: true }).Routes
-		assert.deepStrictEqual(await routes.getFallbackDataTableConfig(), response)
-		checkRequest("get", "https://wh.route4me.com/modules/api/v5.0/routes/fallback/datatable/config")
-	})
-
 	it("preserves filter fields, sort order and returned route rows", async () => {
 		const criteria = Object.freeze({
 			filters: Object.freeze({ route_id: Object.freeze(["b", "a"]) }),

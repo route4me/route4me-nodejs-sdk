@@ -1,6 +1,6 @@
 # Route data table
 
-Read the table configuration to see which fields support filtering and sorting. Use the fallback configuration when working with the fallback table.
+Read the table configuration to see which fields support filtering and sorting.
 
 ```js
 const route4me = require("route4me-nodejs-sdk")
@@ -13,4 +13,4 @@ async function readPage() {
 }
 ```
 
-`getDataTable` accepts optional V5 table query fields and returns the complete server response. To read the fallback configuration, call `client.Routes.getFallbackDataTableConfig()`. All three methods also accept callbacks.
+`getDataTable` accepts optional V5 table query fields and returns the complete server response. Both methods also accept callbacks.

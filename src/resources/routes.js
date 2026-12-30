@@ -797,14 +797,6 @@ class Routes {
 		return this._getDataTableConfig("/api/v5.0/routes/datatable/config", callback)
 	}
 
-	/**
-	 * Get the configuration of the fallback route table.
-	 * @param {module:route4me-node~RequestCallback} [callback]
-	 */
-	getFallbackDataTableConfig(callback) {
-		return this._getDataTableConfig("/api/v5.0/routes/fallback/datatable/config", callback)
-	}
-
 	/** @private */
 	_getDataTableConfig(path, callback) {
 		return this.r._makeRequest5({
