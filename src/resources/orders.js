@@ -405,6 +405,27 @@ class Orders {
 	}
 
 	/**
+	 * Assign an optimization profile to a group returned by getGroups.
+	 *
+	 * Returns an empty array on HTTP 200. Request failures are reported as errors.
+	 *
+	 * @param {string} groupId - Order group ID
+	 * @param {string} optimizationProfileId - Optimization profile ID
+	 * @param {module:route4me-node~RequestCallback<Array>} [callback]
+	 */
+	assignOptimizationProfile(groupId, optimizationProfileId, callback) {
+		if (typeof groupId !== "string" || groupId.length === 0
+			|| typeof optimizationProfileId !== "string" || optimizationProfileId.length === 0) {
+			return this.r._makeError(new TypeError("Expected non-empty group and optimization profile IDs."), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST", path: "/api/v5.0/orders/aggregation/assign-optimization-profile",
+			body: { group_id: groupId, optimization_profile_id: optimizationProfileId },
+			bearerAuth: true, validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Create an OrderCustomFields
 	 *
 	 * @example <caption>Sample input</caption>
