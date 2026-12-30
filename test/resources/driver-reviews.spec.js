@@ -6,9 +6,9 @@ const helper = require("../helper")
 const { Route4Me } = require("../../dist")
 
 const apiKey = "11111111111111111111111111111111"
-const review = Object.freeze({ tracking_number: "EXAMPLE-TRACKING", rating: 4.5, review: "On time" })
-const changes = Object.freeze({ rating: 5, review: "Updated review" })
-const settings = Object.freeze({ logo_picture: "aW1hZ2U=", question: "How was the delivery?", logo_background_color: "#FFFFFF" })
+const review = Object.freeze({ tracking_number: "EXAMPLE-TRACKING", rating: 3, review: "On time" })
+const changes = Object.freeze({ tracking_number: "EXAMPLE-TRACKING", rating: 4, review: "Updated review" })
+const settings = Object.freeze({ logo_picture: "data:image/png;base64,aW1hZ2U=", question: "How was the delivery?", logo_background_color: "#FFFFFF" })
 
 describe(helper.toSuiteName(__filename), () => {
 	let req
@@ -72,10 +72,10 @@ describe(helper.toSuiteName(__filename), () => {
 	})
 
 	it("copies frozen list filters and preserves large member IDs, dates and pagination", () => {
-		const filters = Object.freeze({ rating: 5, member_id: "9007199254740993", start: "2026-01-01", end: "2026-01-31", page: 2, per_page: 25 })
+		const filters = Object.freeze({ rating: 4, member_id: "9007199254740993", start: "2026-01-01", end: "2026-01-31", page: 2, per_page: 25 })
 		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
 		return client.DriverReviews.list(filters).then(() => {
-			expectReviewRequest(client, "GET", "", { rating: "5", member_id: "9007199254740993", start: "2026-01-01", end: "2026-01-31", page: "2", per_page: "25" })
+			expectReviewRequest(client, "GET", "", { rating: "4", member_id: "9007199254740993", start: "2026-01-01", end: "2026-01-31", page: "2", per_page: "25" })
 			expect(filters).not.to.have.property("api_key")
 		})
 	})

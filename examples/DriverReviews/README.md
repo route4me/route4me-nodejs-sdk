@@ -15,27 +15,29 @@ API responses are returned unchanged, including pagination fields.
 
 ```js
 const reviews = await require("./list")(client, {
-  rating: 5, member_id: "12345", start: "2026-01-01", end: "2026-01-31",
+  rating: 4, member_id: "12345", start: "2026-01-01", end: "2026-01-31",
   page: 1, per_page: 25,
 })
 const review = await require("./get")(client, ratingId)
 ```
 
-Filters are optional. Null or undefined filter fields are omitted. Dates are
+Supply `page` with `per_page` and `start` with `end`. Both pairs are optional. Null or undefined filter fields are omitted. Dates are
 strings; ratings and pagination are integers. Large member IDs can be digit
 strings. Use a real review's `rating_id` for the ID examples.
 
 The next examples write the supplied data. Provide your own tracking number and
-review text. Review bodies are JSON objects; `rating` is numeric.
+review text. POST, PUT and PATCH require `tracking_number` and a `rating` from 0 to 4.
 
 ```js
 const created = await require("./create")(client, {
-  tracking_number: trackingNumber, rating: 4.5, review: "Delivery arrived on time",
+  tracking_number: trackingNumber, rating: 3, review: "Delivery arrived on time",
 })
 const updated = await require("./update")(client, ratingId, {
-  tracking_number: trackingNumber, rating: 5, review: "Updated review",
+  tracking_number: trackingNumber, rating: 4, review: "Updated review",
 })
-const patched = await require("./patch")(client, ratingId, { review: "Updated text" })
+const patched = await require("./patch")(client, ratingId, {
+  tracking_number: trackingNumber, rating: 4, review: "Updated text",
+})
 ```
 
 `update` uses PUT and `patch` uses PATCH on `/{rating_id}`. Both use the production
@@ -46,12 +48,11 @@ const settings = await require("./get-settings-by-member")(client)
 const stored = await require("./upload-settings")(client, {
   question: "How was your delivery?",
   logo_background_color: "#FFFFFF",
-  logo_picture: imageBuffer.toString("base64"),
+  logo_picture: "data:image/png;base64," + imageBuffer.toString("base64"),
 })
 ```
 
-Settings uploads use JSON. `logo_picture` is Base64 image data, not a local path or
-multipart file. `getSettingsByMember` uses the authenticated account; the public
+Settings uploads use JSON. `logo_picture` is a Base64 data URL with the image MIME type. `getSettingsByMember` uses the authenticated account; the public
 tracking-number review-page lookup is a separate endpoint and is not implemented
 here.
 

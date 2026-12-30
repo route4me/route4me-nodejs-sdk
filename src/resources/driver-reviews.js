@@ -45,7 +45,7 @@ class DriverReviews {
 	}
 
 	/**
-	 * List a page of reviews. The API response, including pagination, is returned unchanged.
+	 * Supply page with per_page and start with end. The API response, including pagination, is returned unchanged.
 	 * @param {Object} [options] Query filters; null fields are omitted
 	 * @param {number} [options.rating] Integer rating to match
 	 * @param {number|string} [options.member_id] Driver member ID
@@ -75,7 +75,7 @@ class DriverReviews {
 	}
 
 	/**
-	 * Create a review from JSON fields tracking_number, numeric rating and review text.
+	 * Create a review from JSON fields tracking_number, rating from 0 to 4 and review text.
 	 * @param {Object} data Review JSON body
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
@@ -84,7 +84,7 @@ class DriverReviews {
 	}
 
 	/**
-	 * Update a review with PUT. Use patch for a partial update.
+	 * Update a review with PUT. Include tracking_number and rating from 0 to 4.
 	 * @param {string|number} id Review ID
 	 * @param {Object} data Review JSON body
 	 * @param {module:route4me-node~RequestCallback} [callback]
@@ -94,7 +94,7 @@ class DriverReviews {
 	}
 
 	/**
-	 * Update supplied review fields with PATCH.
+	 * PATCH requires tracking_number and rating from 0 to 4.
 	 * @param {string|number} id Review ID
 	 * @param {Object} data Review JSON body
 	 * @param {module:route4me-node~RequestCallback} [callback]
@@ -112,7 +112,7 @@ class DriverReviews {
 	}
 
 	/**
-	 * Upload review-page settings as JSON. logo_picture is Base64 image data, not a filename.
+	 * Upload review-page settings as JSON. logo_picture is a data URL such as data:image/png;base64,...
 	 * @param {Object} data Settings body (logo_picture, question, logo_background_color)
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
