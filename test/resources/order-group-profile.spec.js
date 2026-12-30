@@ -16,7 +16,7 @@ describe("Order-group optimization profile assignment", () => {
 	beforeEach(() => {
 		calls = []
 		status = 200
-		response = { status: true }
+		response = []
 		for (const method of ["get", "post"]) {
 			mock[method]("*", req => {
 				calls.push({ method, req })
@@ -56,8 +56,7 @@ describe("Order-group optimization profile assignment", () => {
 		assert.deepStrictEqual(ids, ["group / ? & +", "profile \" Unicode \u03b1"])
 	})
 
-	it("returns a false status and additional fields without inventing a response schema", async () => {
-		response = { status: false, details: { message: "No assignment made" } }
+	it("returns an empty array for a successful assignment", async () => {
 		const client = route4me(key, {
 			promise: true,
 			validate: (data, context) => {

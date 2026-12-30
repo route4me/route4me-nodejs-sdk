@@ -25,7 +25,7 @@ describe("Order filtering, changes and groups", () => {
 	})
 	afterEach(() => mock.clearRoutes())
 
-	it("places order filters in the body and pagination in the query", async () => {
+	it("places order filters and pagination together in the JSON body", async () => {
 		const filter = Object.freeze({ filter: { tracking_numbers: ["order & one"] } })
 		const page = Object.freeze({ limit: 25, offset: 0 })
 		const orders = route4me(key, options).Orders
@@ -33,12 +33,12 @@ describe("Order filtering, changes and groups", () => {
 		const { method, req } = calls[0]
 		assert.strictEqual(method, "post")
 		assert.strictEqual(req.url, baseUrl + "/api.v4/order.php")
-		assert.deepStrictEqual(req.body, filter)
-		assert.deepStrictEqual(req.query, { api_key: key, limit: "25", offset: "0" })
+		assert.deepStrictEqual(req.body, Object.assign({}, filter, page))
+		assert.deepStrictEqual(req.query, { api_key: key })
 	})
 
 	it("accepts a callback when pagination is omitted", done => {
-		route4me(key).Orders.filter({}, (err, value) => {
+		route4me(key).Orders.filter({ filter: { tracking_numbers: ["example"] } }, (err, value) => {
 			if (err) return done(err)
 			assert.deepStrictEqual(value, response)
 			assert.deepStrictEqual(calls[0].req.query, { api_key: key })
@@ -46,32 +46,41 @@ describe("Order filtering, changes and groups", () => {
 		})
 	})
 
-	it("passes a zero change cursor and supports omitting it", async () => {
+	it("pages changes after a positive timestamp", async () => {
 		const orders = route4me(key, options).Orders
-		assert.deepStrictEqual(await orders.getChanges(0), response)
+		assert.deepStrictEqual(await orders.getChanges(123, { cursor: "next", limit: 50 }), response)
 		assert.strictEqual(calls[0].method, "get")
 		assert.strictEqual(calls[0].req.url, baseUrl + "/api.v4/orders/changes.php")
-		assert.deepStrictEqual(calls[0].req.query, { api_key: key, last_known_ts: "0" })
-		await orders.getChanges()
-		assert.deepStrictEqual(calls[1].req.query, { api_key: key })
+		assert.deepStrictEqual(calls[0].req.query, { api_key: key, last_known_ts: "123", cursor: "next", limit: "50" })
 	})
 
 	it("uses the V5 order group filters and bearer header", async () => {
 		const range = Object.freeze(["2025-05-01", "2025-05-31"])
-		const statuses = Object.freeze([1, 2])
-		assert.deepStrictEqual(await route4me(key, options).Orders.getGroups(range, statuses), response)
+		const statuses = Object.freeze([2, 15, 19])
+		assert.deepStrictEqual(await route4me(key, options).Orders.getGroups(range, statuses, { page: 2, per_page: 10 }), response)
 		const { method, req } = calls[0]
 		assert.strictEqual(method, "post")
 		assert.strictEqual(req.url, baseUrl5 + "/api/v5.0/orders/aggregation/combined")
-		assert.deepStrictEqual(req.body, { filters: { scheduled_for_range: range, statuses } })
+		assert.deepStrictEqual(req.body, { filters: { scheduled_for_range: range, order_status: statuses }, page: 2, per_page: 10 })
 		assert.deepStrictEqual(req.query, {})
 		assert.strictEqual(req.headers.authorization, "Bearer example")
+	})
+
+	it("reports missing statuses to the supplied callback", done => {
+		route4me(key).Orders.getGroups(["2025-05-01", "2025-05-31"], err => {
+			assert.ok(err instanceof TypeError)
+			assert.strictEqual(calls.length, 0)
+			done()
+		})
 	})
 
 	it("rejects malformed request inputs without transport calls", async () => {
 		const orders = route4me(key, options).Orders
 		await assert.rejects(orders.filter([], {}), /filter object/)
-		await assert.rejects(orders.filter({}, { offset: -1 }), /offset/)
+		await assert.rejects(orders.filter({ filter: {} }, { offset: -1 }), /offset/)
+		await assert.rejects(orders.filter({}), /filter object/)
+		await assert.rejects(orders.getChanges(), /timestamp/)
+		await assert.rejects(orders.getChanges(0), /timestamp/)
 		await assert.rejects(orders.getChanges(1.5), /timestamp/)
 		await assert.rejects(orders.getGroups(["2025-05-01"], []), /two YYYY-MM-DD/)
 		assert.strictEqual(calls.length, 0)
