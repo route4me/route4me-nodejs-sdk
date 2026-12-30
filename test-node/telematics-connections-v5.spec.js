@@ -13,7 +13,7 @@ describe("Telematics.listConnectionsV5", () => {
 	const connectionToken = "  synthetic/connection & +%?# São  "
 	const connections = [{
 		id: 21, connection_token: connectionToken, name: "Example connection", vendor_id: 7,
-		is_enabled: false, account_id: null, metadata: { retained: [1, 2] },
+		is_enabled: true, account_id: null, metadata: { retained: [1, 2] },
 		sync_entities: [{ id: "vehicles", total_items: 0, default_value: false }],
 		additional_field: "retained",
 	}, { id: 22, connection_token: "next-connection" }]
@@ -66,12 +66,13 @@ describe("Telematics.listConnectionsV5", () => {
 
 		it(`sends encoded filters with query-key auth and no body in ${mode} mode`, async () => {
 			const options = Object.freeze({ connection_token: connectionToken, page: 2, per_page: 100 })
-			assert.deepStrictEqual(await call(sdk(key, { promise }), options, promise), connections)
+			response = connections[0]
+			assert.deepStrictEqual(await call(sdk(key, { promise }), options, promise), response)
 			assert.strictEqual(sent.method, "GET")
 			assert.strictEqual(sent.url.origin + sent.url.pathname,
 				"https://wh.route4me.com/modules/api/v5.0/telematics/connections")
 			assert.deepStrictEqual(Object.fromEntries(sent.url.searchParams), {
-				connection_token: connectionToken, page: "2", per_page: "100", api_key: key,
+				connection_token: connectionToken, api_key: key,
 			})
 			assert.strictEqual(sent.url.searchParams.getAll("api_key").length, 1)
 			assert.strictEqual(sent.headers.authorization, undefined)
@@ -105,10 +106,7 @@ describe("Telematics.listConnectionsV5", () => {
 
 		it(`rejects malformed filters before transport in ${mode} mode`, async () => {
 			const client = sdk(key, { promise })
-			const invalid = ["token", 1, false, [], { connection_token: 12 }, { connection_token: null },
-				{ page: 0 }, { page: -1 }, { page: 1.5 }, { page: "2" }, { page: NaN }, { page: Infinity },
-				{ page: Number.MAX_SAFE_INTEGER + 1 }, { per_page: 0 }, { per_page: 101 },
-				{ per_page: 1.5 }, { per_page: "10" }, { per_page: null }]
+			const invalid = ["token", 1, false, [], { connection_token: 12 }, { connection_token: null }]
 			for (const options of invalid) {
 				await assert.rejects(call(client, options, promise), sdk.Route4MeValidationError)
 			}
@@ -182,7 +180,7 @@ describe("Telematics.listConnectionsV5", () => {
 	it("runs the example only with an explicit client and preserves caller options", async () => {
 		const example = require("../examples/Telematics/list-connections-v5")
 		const listConnectionsV5 = sinon.stub().resolves(connections)
-		const options = Object.freeze({ connection_token: connectionToken, page: 1, per_page: 10 })
+		const options = Object.freeze({ connection_token: connectionToken })
 		assert.strictEqual(await example({ Telematics: { listConnectionsV5 } }, options), connections)
 		assert.strictEqual(listConnectionsV5.callCount, 1)
 		assert.strictEqual(listConnectionsV5.firstCall.args[0], options)

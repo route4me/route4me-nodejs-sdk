@@ -14,13 +14,11 @@ if (require.main === module) {
 		if (process.env.ROUTE4ME_CONNECTION_TOKEN !== undefined) {
 			options.connection_token = process.env.ROUTE4ME_CONNECTION_TOKEN
 		}
-		if (process.env.ROUTE4ME_PAGE !== undefined) options.page = Number(process.env.ROUTE4ME_PAGE)
-		if (process.env.ROUTE4ME_PER_PAGE !== undefined) options.per_page = Number(process.env.ROUTE4ME_PER_PAGE)
 		const Route4Me = require("../../src").Route4Me
 		await listConnectionsV5(new Route4Me(apiKey, { promise: true }), options)
 		console.log("Connection listing completed")
 	}).catch(() => {
-		console.error("Connection listing failed. Check the API key, optional connection token and pagination settings.")
+		console.error("Connection listing failed. Check the API key and optional connection token.")
 		process.exitCode = 1
 	})
 }

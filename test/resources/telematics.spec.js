@@ -10,7 +10,9 @@ describe("telematics gateway", () => {
 	const connectionPath = "/api.v4/telematics/connections.php"
 	const apiToken = "dummy gateway token & symbol"
 	const connectionToken = "dummy connection token"
-	const data = Object.freeze({ vendor_id: "example-vendor", validate_remote_credentials: false })
+	const writePath = "/api/v5.0/telematics/connections"
+	const data = Object.freeze({ vendor_id: "example-vendor", name: "Dispatch", vehicle_position_refresh_rate: 60,
+		vendor_api_key: "dummy-vendor-key", validate_remote_credentials: false })
 	let req
 	let response
 
@@ -28,6 +30,25 @@ describe("telematics gateway", () => {
 
 	afterEach(() => saMock.clearRoutes())
 
+	function expectWrite(method, query) {
+		expect(req.method).to.equal(method)
+		expect(req.url).to.equal(client.baseUrl5() + writePath)
+		expect(req.headers.authorization).to.equal("Bearer dummy-api-key")
+		expect(req.query).to.deep.equal(query)
+		expect(req.body).to.deep.equal(data)
+	}
+
+	it("rejects missing connection tokens without contacting the gateway", () => {
+		const gateway = new Route4Me("dummy-api-key", { promise: true }).Telematics
+		return Promise.all([gateway.getConnection(apiToken, ""), gateway.updateConnection(" ", data),
+			gateway.removeConnection(apiToken, undefined)].map(call => call.then(() => {
+			throw new Error("Expected a missing token error")
+		}, err => {
+			expect(err.message).to.contain("Connection token")
+			expect(req).to.be.null
+		})))
+	})
+
 	const cases = [
 		{ name: "registerMember", args: [123], method: "GET", path: "/api.v4/telematics/register.php",
 			query: { member_id: "123" } },
@@ -35,14 +56,11 @@ describe("telematics gateway", () => {
 			query: { api_token: apiToken } },
 		{ name: "getConnection", args: [apiToken, connectionToken], method: "GET", path: connectionPath,
 			query: { api_token: apiToken, connection_token: connectionToken } },
-		{ name: "createConnection", args: [apiToken, data], method: "POST", path: connectionPath,
-			query: { api_token: apiToken }, body: data },
-		{ name: "updateConnection", args: [apiToken, connectionToken, data], method: "PUT", path: connectionPath,
-			query: { api_token: apiToken, connection_token: connectionToken }, body: data },
+		{ name: "createConnection", args: [data], method: "POST", path: writePath, query: {}, body: data },
+		{ name: "updateConnection", args: [connectionToken, data], method: "PUT", path: writePath,
+			query: { connection_token: connectionToken }, body: data },
 		{ name: "removeConnection", args: [apiToken, connectionToken], method: "DELETE", path: connectionPath,
 			query: { api_token: apiToken, connection_token: connectionToken } },
-		{ name: "getVendorsInfo", args: [apiToken], method: "GET", path: "/api.v4/telematics/vendors.php",
-			query: { api_token: apiToken } },
 	]
 
 	cases.forEach(tc => {
@@ -50,8 +68,11 @@ describe("telematics gateway", () => {
 			client.Telematics[tc.name](...tc.args, (err, result) => {
 				expect(err).to.equal(null)
 				expect(result).to.deep.equal(response)
-				helper.expectRequest(req, tc.method, client.baseUrl() + tc.path, tc.query, tc.body || null)
-				expect(data).to.deep.equal({ vendor_id: "example-vendor", validate_remote_credentials: false })
+				if (tc.body) {
+					expectWrite(tc.method, tc.query)
+				} else {
+					helper.expectRequest(req, tc.method, client.baseUrl() + tc.path, tc.query, null)
+				}
 				done()
 			})
 		})
@@ -67,10 +88,9 @@ describe("telematics gateway", () => {
 
 	it("supports connection writes in promise mode", () => {
 		const promiseClient = new Route4Me("dummy-api-key", { promise: true })
-		return promiseClient.Telematics.updateConnection(apiToken, connectionToken, data).then(result => {
+		return promiseClient.Telematics.updateConnection(connectionToken, data).then(result => {
 			expect(result).to.deep.equal(response)
-			helper.expectRequest(req, "PUT", client.baseUrl() + connectionPath,
-				{ api_token: apiToken, connection_token: connectionToken }, data)
+			expectWrite("PUT", { connection_token: connectionToken })
 		})
 	})
 

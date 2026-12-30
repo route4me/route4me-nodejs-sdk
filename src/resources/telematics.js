@@ -1,11 +1,11 @@
 "use strict"
 
-const { Route4MeValidationError } = require("../errors")
-
+const { Route4MeValidationError, Route4MeError } = require("../errors")
 const connectionsPath = "/api.v4/telematics/connections.php"
+const writePath = "/api/v5.0/telematics/connections"
 
 /**
- * Telematics gateway registration, connections and vendor connection metadata.
+ * Telematics gateway registration and connection management.
  * Methods preserve the gateway's complete JSON response.
  *
  * @category Telematics
@@ -48,15 +48,11 @@ class Telematics {
 	}
 
 	/**
-	 * List or filter V5 connections belonging to the authenticated member.
-	 * Uses the client's V5 base URL and Route4Me API key. Returns the complete
-	 * decoded response without selecting one connection or fetching more pages.
-	 * Omitted filters and pagination values are left to the API.
+	 * List all enabled connections in one request. With connection_token,
+	 * return one connection object or report HTTP 404. Pagination is ignored.
 	 *
 	 * @param {Object} [options] Connection filters
 	 * @param {string} [options.connection_token] Connection token, sent unchanged
-	 * @param {number} [options.page] Integer page number, at least 1
-	 * @param {number} [options.per_page] Integer page size, from 1 to 100
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	listConnectionsV5(options, callback) {
@@ -75,15 +71,7 @@ class Telematics {
 				}
 				qs.connection_token = options.connection_token
 			}
-			for (const name of ["page", "per_page"]) {
-				if (options[name] === undefined) continue
-				if (!Number.isSafeInteger(options[name]) || options[name] < 1
-					|| (name === "per_page" && options[name] > 100)) {
-					return this.r._makeError(new Route4MeValidationError(
-						"page must be a positive integer and per_page must be an integer from 1 to 100", options), callback)
-				}
-				qs[name] = options[name]
-			}
+
 		}
 		return this.r._makeRequest5({
 			method: "GET", path: "/api/v5.0/telematics/connections",
@@ -99,6 +87,9 @@ class Telematics {
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	getConnection(apiToken, connectionToken, callback) {
+		if ("string" !== typeof connectionToken || !connectionToken.trim()) {
+			return this.r._makeError(new Route4MeError("Connection token is required"), callback)
+		}
 		return this.r._makeRequest({
 			method: "GET", path: connectionsPath,
 			qs: { api_token: apiToken, connection_token: connectionToken },
@@ -107,31 +98,33 @@ class Telematics {
 	}
 
 	/**
-	 * Create a gateway connection using the vendor-specific credentials payload.
-	 *
-	 * @param {string} apiToken - Telematics gateway API token
-	 * @param {Object} data - Connection payload, including vendor_id and vendor credentials
+	 * Create a connection with vendor-specific credentials.
+	 * @param {Object} data - Connection fields including vendor_id
+	 * @param {string} data.name - Connection name
+	 * @param {number} data.vehicle_position_refresh_rate - Refresh interval from 60 to 999
+	 * @param {string} [data.vendor_api_key] - Vendor key if required
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
-	createConnection(apiToken, data, callback) {
-		return this.r._makeRequest({
-			method: "POST", path: connectionsPath,
-			qs: { api_token: apiToken }, body: data, validationContext: null,
+	createConnection(data, callback) {
+		return this.r._makeRequest5({
+			method: "POST", path: writePath, bearerAuth: true,
+			body: data, validationContext: null,
 		}, callback)
 	}
 
 	/**
-	 * Update a gateway connection using the vendor-specific credentials payload.
-	 *
-	 * @param {string} apiToken - Telematics gateway API token
+	 * Update a gateway connection.
 	 * @param {string} connectionToken - Connection token
-	 * @param {Object} data - Updated connection payload
+	 * @param {Object} data - Updated fields, using vendor_api_key for a vendor key
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
-	updateConnection(apiToken, connectionToken, data, callback) {
-		return this.r._makeRequest({
-			method: "PUT", path: connectionsPath,
-			qs: { api_token: apiToken, connection_token: connectionToken },
+	updateConnection(connectionToken, data, callback) {
+		if ("string" !== typeof connectionToken || !connectionToken.trim()) {
+			return this.r._makeError(new Route4MeError("Connection token is required"), callback)
+		}
+		return this.r._makeRequest5({
+			method: "PUT", path: writePath, bearerAuth: true,
+			qs: { connection_token: connectionToken },
 			body: data, validationContext: null,
 		}, callback)
 	}
@@ -144,6 +137,9 @@ class Telematics {
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	removeConnection(apiToken, connectionToken, callback) {
+		if ("string" !== typeof connectionToken || !connectionToken.trim()) {
+			return this.r._makeError(new Route4MeError("Connection token is required"), callback)
+		}
 		return this.r._makeRequest({
 			method: "DELETE", path: connectionsPath,
 			qs: { api_token: apiToken, connection_token: connectionToken },
@@ -151,18 +147,6 @@ class Telematics {
 		}, callback)
 	}
 
-	/**
-	 * Retrieve vendor connection metadata accessible to a gateway API token.
-	 *
-	 * @param {string} apiToken - Telematics gateway API token
-	 * @param {module:route4me-node~RequestCallback} [callback]
-	 */
-	getVendorsInfo(apiToken, callback) {
-		return this.r._makeRequest({
-			method: "GET", path: "/api.v4/telematics/vendors.php",
-			qs: { api_token: apiToken }, validationContext: null,
-		}, callback)
-	}
 }
 
 module.exports = Telematics
