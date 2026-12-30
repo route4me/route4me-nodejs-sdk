@@ -24,13 +24,18 @@ describe("Installation examples", () => {
 
 	function acceptsClient(source) {
 		const direct = /^\s*(?:exports\.\w+|module\.exports)\s*=\s*(?:async\s+)?function\s*\w*\s*\(client[,)]/m
-		const named = /^\s*(?:async\s+)?function\s+\w+\s*\(client[,)]/m
-		return direct.test(source) || (named.test(source) && /^\s*module\.exports\s*=\s*\{/m.test(source))
+		if (direct.test(source)) return true
+		const named = /^\s*(?:async\s+)?function\s+(\w+)\s*\(client[,)]/gm
+		const exported = /^\s*module\.exports\s*=\s*(\w+)\s*;?\s*$/m.exec(source)
+		if (exported) return Array.from(source.matchAll(named)).some(match => match[1] === exported[1])
+		return named.test(source) && /^\s*module\.exports\s*=\s*\{/m.test(source)
 	}
 
 	it("recognizes injected clients without exempting standalone examples", () => {
 		assert.ok(acceptsClient("module.exports = function exportRoute(client, id) {}"))
 		assert.ok(acceptsClient("function create(client, id) {}\nmodule.exports = { create }"))
+		assert.ok(acceptsClient("function exportTrackingHistory(client, id) {}\nmodule.exports = exportTrackingHistory"))
+		assert.ok(!acceptsClient("function helper(client) {}\nmodule.exports = anotherFunction"))
 		assert.ok(!acceptsClient("function create(id) {}\nmodule.exports = { create }"))
 	})
 
