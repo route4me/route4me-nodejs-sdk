@@ -39,6 +39,20 @@ route4me.Geocoding.forward(address, (err, coordinates) => {
 
 <a name="examplesnotesadd-route-notes"></a>
 # examples/notes/add-route-notes
+
+This command adds a note to an existing route destination. Set
+`ROUTE4ME_API_KEY` and run it from the repository root with the device type
+and coordinates you want recorded on the note.
+
+```sh
+node examples/Notes/add-route-notes.js ROUTE_ID DESTINATION_ID "Note text" DEVICE_TYPE LATITUDE LONGITUDE
+```
+
+To attach a file, append its path as the final argument. Quote paths that
+contain spaces. The [example](../../../examples/Notes/add-route-notes.js)
+prints the complete note response. See the [argument reference](../../../examples/Notes/README.md)
+for coordinate ranges and the destination ID format.
+
 <a name="examplesoptimizationsget-an-optimization"></a>
 # examples/optimizations/get-an-optimization
 get-an-optimization.js.
