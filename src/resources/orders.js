@@ -255,7 +255,7 @@ class Orders {
 	 * For an API envelope with results and total, returns only the results array.
 	 * The returned rows are not converted, and the envelope's fields/total metadata
 	 * is not included. A single object with a numeric order_id is wrapped in an array.
-	 * This does not establish the provider's per-field projection types.
+	 * Valid options.fields names determine the order of values in each projected array.
 	 *
 	 * @todo TODO: Test timezone for this method {@link https://github.com/route4me/route4me-nodejs-sdk/issues/42}
 	 * @todo Strong V4 projection types remain unresolved in issue #38.

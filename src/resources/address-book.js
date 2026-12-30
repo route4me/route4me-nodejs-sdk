@@ -4,14 +4,13 @@ const utils = require("./../utils")
 
 /**
  * Successful V4 address-book search response with the default validator.
- * A result is a contact object or a projected row of values. For a projected
- * row, value i corresponds to the returned fields[i]. Values are not coerced.
+ * A result is a contact object or a projected row of values. The fields array echoes the
+ * request order. The server uses a separate fixed order for projected values.
  *
  * @typedef {Object} AddressBookSearchEnvelope
  * @property {Array<Object|Array<*>>} [results] - Contact objects or projected rows
  * @property {number} [total] - Total reported by the API
- * @property {Array<string>} [fields] - Returned column names, in row-value order
- * @property {string} [index_query] - Query reported by the API
+ * @property {Array<string>} [fields] - Requested names in request order
  * @category AddressBook
  */
 
@@ -143,8 +142,7 @@ class AddressBook {
 	 * @since 0.1.8
 	 *
 	 * With the default validator, returns the complete search envelope unchanged.
-	 * Projected rows retain their order and values; use the returned fields array
-	 * to interpret each position. No per-field scalar type is inferred.
+	 * Projected rows use server order. Do not identify values by fields[i].
 	 *
 	 * @todo Strong per-field types remain unresolved in issue #38.
 	 *
