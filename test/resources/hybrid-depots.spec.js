@@ -26,11 +26,11 @@ describe(helper.toSuiteName(__filename), () => {
 
 	afterEach(() => saMock.clearRoutes())
 
-	const replacements = [false, true]
-	replacements.forEach((replace) => {
-		it(`sends depot replacement ${replace} in the JSON body without changing input`, (done) => {
+	const modes = [false, true]
+	modes.forEach((reoptimize) => {
+		it(`sends reoptimize ${reoptimize} in the JSON body without changing input`, (done) => {
 			const data = Object.freeze({ optimization_problem_id: "example-optimization",
-				new_depots: newDepots, delete_old_depots: replace })
+				new_depots: newDepots, target_date_string: "2027-01-15", timezone_offset_minutes: -300, reoptimize })
 			const client = new route4me.Route4Me(testApiKey)
 			client.Optimizations.addDepotsToHybrid(data, (err, result) => {
 				expect(err).not.exist
@@ -38,7 +38,7 @@ describe(helper.toSuiteName(__filename), () => {
 				helper.expectRequest(req, "POST",
 					"https://api.route4me.com/api/change_hybrid_optimization_depot.php", {}, data)
 				expect(data.new_depots).to.equal(newDepots)
-				expect(data.delete_old_depots).to.equal(replace)
+				expect(data.reoptimize).to.equal(reoptimize)
 				done()
 			})
 		})
@@ -54,15 +54,16 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(result).to.deep.equal(response)
 		helper.expectRequest(req, "POST",
 			"https://depot.example.invalid/api/change_hybrid_optimization_depot.php", {}, data)
-		expect(req.body).not.to.have.property("delete_old_depots")
 	})
 
-	it("preserves a false API status and accompanying response details", async () => {
+	it("rejects a 400 response for an invalid optimization", async () => {
 		const client = new route4me.Route4Me(testApiKey, { promise: true })
-		response = { status: false, errors: ["Unknown optimization"] }
-		const result = await client.Optimizations.addDepotsToHybrid({
+		saMock.clearRoutes()
+		saMock.post("*", () => ({ status: 400, body: { errors: ["Unknown optimization"] } }))
+		await client.Optimizations.addDepotsToHybrid({
 			optimization_problem_id: "missing-optimization", new_depots: newDepots,
-		})
-		expect(result).to.deep.equal(response)
+		}).then(() => {
+			throw new Error("Expected a failed request")
+		}, err => expect(err).to.be.instanceOf(route4me.Route4MeApiError))
 	})
 })

@@ -23,12 +23,15 @@ class Optimizations {
 	}
 
 	/**
-	 * Add depots to a hybrid optimization, optionally replacing its existing depots.
+	 * Replace all depots and delete the optimization's current routes.
+	 * Without a target date the API acts on today even for an ID from another day.
 	 *
 	 * @param {Object} data - Hybrid depot request, sent as JSON
 	 * @param {string} data.optimization_problem_id - Hybrid optimization ID
 	 * @param {Object[]} data.new_depots - New depot addresses
-	 * @param {boolean} [data.delete_old_depots=false] - Remove existing depots first
+	 * @param {boolean} [data.reoptimize=true] - Build new routes after deletion. False leaves no routes.
+	 * @param {string} [data.target_date_string] - Plan date (YYYY-MM-DD), defaults to today
+	 * @param {number} [data.timezone_offset_minutes] - Time zone offset in minutes
 	 * @param {module:route4me-node~RequestCallback<Object>} [callback]
 	 * @return {Promise|undefined} The complete API response when promises are enabled
 	 */
@@ -254,31 +257,43 @@ class Optimizations {
 	 * @see {@link https://route4me.io/docs/#get-optimizations}
 	 *
 	 * @todo TODO: there is no JSON-schema for the response
-	 * @todo TODO: convert options to optional parameter
 	 *
 	 * @param {(number|string|Array<string>|Array<number>)} states   - List of states [1..6]
-	 * @param {Object} options          - List-parameters
+	 * @param {Object} [options]        - List-parameters
 	 * @param {number} [options.limit]  - List limit
 	 * @param {number} [options.offset] - List offset
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.Optimizations>} [callback]
 	 */
 	list(states, options, callback) {
+		let cb = callback
+		let opt = options
+		if (undefined === cb && "function" === typeof opt) {
+			cb = opt
+			opt = undefined
+		}
+		if (undefined === opt || null === opt) {
+			opt = {}
+		}
+		if (!utils.isObject(opt)) {
+			return this.r._makeError(new Error("options must be an object"), cb)
+		}
+
 		const validStates = utils.toOptimizationStatesSafe(states)
 		if (validStates instanceof Error) {
 			const err = validStates
-			return this.r._makeError(err, callback)
+			return this.r._makeError(err, cb)
 		}
 
 		const qs = {}
 		if (validStates) { qs["states"] = validStates }
 
-		if ("offset" in options) {
-			qs["offset"] = options.offset
+		if ("offset" in opt) {
+			qs["offset"] = opt.offset
 		}
 
-		if ("limit" in options) {
-			qs["limit"] = options.limit
+		if ("limit" in opt) {
+			qs["limit"] = opt.limit
 		}
 
 		return this.r._makeRequest({
@@ -286,7 +301,7 @@ class Optimizations {
 			path: "/api.v4/optimization_problem.php",
 			qs,
 			validationContext: "Optimizations.Optimizations",
-		}, callback)
+		}, cb)
 	}
 
 	/**

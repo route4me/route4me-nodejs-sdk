@@ -2,6 +2,7 @@
 
 const Route4Me = require("../../src").Route4Me
 
+// Replaces all depots and deletes current routes. Without a target date this affects today.
 // Set ROUTE4ME_API_KEY and ROUTE4ME_HYBRID_DEPOTS_JSON, then run this file explicitly.
 async function main() {
 	if (!process.env.ROUTE4ME_API_KEY || !process.env.ROUTE4ME_HYBRID_DEPOTS_JSON) {

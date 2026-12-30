@@ -1,12 +1,16 @@
 # Hybrid optimization depots
 
-`Optimizations.addDepotsToHybrid(data, callback)` adds depot addresses to an
-existing hybrid optimization. Set `delete_old_depots: true` to replace its
-existing depots. Omit that field or pass `false` to retain them.
+**This operation replaces every depot and deletes the current routes.**
+Supply the complete depot list. `reoptimize` defaults to true. Setting it to
+false leaves the plan without new routes.
+
+Set `target_date_string` (YYYY-MM-DD) to the intended plan date and provide
+`timezone_offset_minutes` for that date. Without a date, the API re-optimizes
+today's plan even if the optimization ID belongs to another day.
 
 The method posts JSON to `/api/change_hybrid_optimization_depot.php` on the
 configured V4 host. It supports callbacks and promises and returns the complete
-decoded response, including a `status: false` reply and any accompanying details.
+decoded response. HTTP 4xx request errors reject the promise or reach the callback as errors.
 It does not change the input object or create an optimization automatically.
 
 ```javascript
@@ -14,7 +18,9 @@ const Route4Me = require("route4me-nodejs-sdk").Route4Me
 const client = new Route4Me(process.env.ROUTE4ME_API_KEY, { promise: true })
 client.Optimizations.addDepotsToHybrid({
   optimization_problem_id: "YOUR_HYBRID_OPTIMIZATION_ID",
-  delete_old_depots: false,
+  target_date_string: "2027-01-15", // Replace with your plan date.
+  timezone_offset_minutes: -300,
+  reoptimize: true,
   new_depots: [{ address: "Depot address", lat: 33.9, lng: -83.3, is_depot: true }]
 }).then(response => console.log(response.status))
   .catch(() => console.error("Unable to update hybrid depots"))
