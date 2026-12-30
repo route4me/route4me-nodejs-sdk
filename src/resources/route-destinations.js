@@ -2,8 +2,12 @@
 
 const errors = require("../errors")
 
+function isObject(value) {
+	return null !== value && "object" === typeof value && !Array.isArray(value)
+}
+
 /**
- * Route destination lookup and column configuration through API V5.
+ * Route destination lookup, listing, sequencing and column configuration through API V5.
  *
  * @category RouteDestinations
  */
@@ -13,6 +17,92 @@ class RouteDestinations {
 	 */
 	constructor(requestManager) {
 		this.r = requestManager
+	}
+
+	/**
+	 * Get the fields available for filtering and sorting destination lists.
+	 *
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the fields response
+	 */
+	getFields(callback) {
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/route-destinations/list/fields",
+			omitBody: true,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * List destinations using filters, sorting, field selection and pagination.
+	 * The full response, including items and pagination metadata, is returned.
+	 *
+	 * @param {Object} data - JSON list request, passed through without changing its fields
+	 * @param {Object} data.filters - Destination filters; use {} for no filter
+	 * @param {Array<Array<string>>} [data.order_by] - Field/direction pairs
+	 * @param {number} [data.page] - Requested page
+	 * @param {number} [data.per_page] - Items per page
+	 * @param {Array<string>} [data.fields] - Fields to return
+	 * @param {string} [data.timezone] - IANA time zone
+	 * @param {Object} [data.not_filters] - Negated destination filters
+	 * @param {Object} [data.route] - Route-level filtering options
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the full list response
+	 */
+	list(data, callback) {
+		if (!isObject(data) || !isObject(data.filters)) {
+			return this.r._makeError(new errors.Route4MeValidationError("a request with a filters object is required", data), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/route-destinations/list",
+			body: data,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Compute a visit order for coordinates without changing an existing route.
+	 *
+	 * @param {Object} data - Sequence request
+	 * @param {Array<{lat:number,lng:number}>} data.coordinates - List of 3 to 24 coordinates
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives optimized_sequence
+	 */
+	getSequence(data, callback) {
+		if (!isObject(data) || !Array.isArray(data.coordinates) || data.coordinates.length < 3 || data.coordinates.length > 24
+			|| !Array.from(data.coordinates).every(point => isObject(point)
+				&& Number.isFinite(point.lat) && -90 <= point.lat && 90 >= point.lat
+				&& Number.isFinite(point.lng) && -180 <= point.lng && 180 >= point.lng)) {
+			return this.r._makeError(new errors.Route4MeValidationError("coordinates must be an array of 3 to 24 valid lat/lng objects", data), callback)
+		}
+		return this.r._makeRequest5({
+			method: "POST",
+			path: "/api/v5.0/route-destinations/sequence",
+			body: data,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
+	 * Get all route destinations associated with an order UUID.
+	 *
+	 * @param {string} orderUuid - Order UUID
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the full items response
+	 */
+	getByOrder(orderUuid, callback) {
+		if ("string" !== typeof orderUuid || !orderUuid.trim()
+			|| "." === orderUuid || ".." === orderUuid || /[/\\;]/.test(orderUuid)) {
+			return this.r._makeError(new errors.Route4MeValidationError("an order UUID without path separators is required", orderUuid), callback)
+		}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: `/api/v5.0/route-destinations/order/${encodeURIComponent(orderUuid)}`,
+			omitBody: true,
+			bearerAuth: true,
+			validationContext: null,
+		}, callback)
 	}
 
 	/**
