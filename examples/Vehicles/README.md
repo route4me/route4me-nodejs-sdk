@@ -28,7 +28,7 @@ covered by their own examples, not the vehicle commands below.
 | `delete.js` | `delete` | `ROUTE4ME_VEHICLE_ID` |
 | `get.js` | `get` | `ROUTE4ME_VEHICLE_ID` |
 | `update.js` | `update` | `ROUTE4ME_VEHICLE_ID`, `ROUTE4ME_PAYLOAD_JSON`: changed fields |
-| `get-track.js` | `getTrack` | `ROUTE4ME_VEHICLE_ID`; optional `ROUTE4ME_OPTIONS_JSON` with `start` and `end` |
+
 | `search.js` | `search` | `ROUTE4ME_PAYLOAD_JSON`: `vehicle_ids`, `lat`, `lng` |
 | `assign.js` | `assign` | `ROUTE4ME_PAYLOAD_JSON`: assignment object below |
 | `bulk-activate.js` | `bulkActivate` | `ROUTE4ME_VEHICLE_IDS_JSON` |
@@ -47,7 +47,7 @@ JSON is parsed as supplied, retaining numbers, booleans and arrays. The scripts
 reject missing IDs, malformed JSON and invalid top-level shapes before sending
 requests. The API validates payload fields and account permissions.
 
-## Listing, tracking and lookups
+## Listing and lookups
 
 The plain list uses `GET /vehicles`; the paginated list uses
 `GET /vehicles/paginate`. For pagination, supply a positive `page` and `per_page`.
@@ -59,14 +59,7 @@ $env:ROUTE4ME_OPTIONS_JSON = '{"page":1,"per_page":25,"show":"active","order_by"
 node examples/Vehicles/list-paginated.js
 ```
 
-Clear or replace `ROUTE4ME_OPTIONS_JSON` when changing operations. To retrieve a
-track, `get-track.js` uses `GET /vehicles/{vehicleId}/track`; for example:
-
-```powershell
-$env:ROUTE4ME_VEHICLE_ID = 'YOUR_VEHICLE_ID'
-$env:ROUTE4ME_OPTIONS_JSON = '{"start":"2027-01-01","end":"2027-01-02"}'
-node examples/Vehicles/get-track.js
-```
+Clear or replace `ROUTE4ME_OPTIONS_JSON` when changing operations.
 
 `get.js`, `delete.js` and `update.js` select `/vehicles/{vehicleId}` with GET,
 DELETE and PATCH respectively. The license example uses GET `/vehicles/license`
@@ -86,13 +79,12 @@ such as `{"vehicle_alias":"Renamed van","is_operational":false}`.
 
 Search uses POST `/vehicles/search`, with an array of IDs and a reference
 position: `{"vehicle_ids":["YOUR_VEHICLE_ID"],"lat":40.7,"lng":-73.9}`.
-Execution uses POST `/vehicles/execute` with **singular** `vehicle_id`:
+Execution creates a new order and route. It uses POST `/vehicles/execute` with **singular** `vehicle_id`:
 `{"vehicle_id":"YOUR_VEHICLE_ID","lat":40.7,"lng":-73.9}`. This requests execution
 of a vehicle order at that position, not an arbitrary action command.
 
 Temporary assignment uses POST `/vehicles/assign`. Supply the vehicle ID, member
-ID and an expiry as a Unix timestamp in seconds; optional `force-assignment` and
-`accepting_new_tasks` are booleans. For example:
+ID and an expiry as a Unix timestamp in seconds; optional `force-assignment` is a boolean. For example:
 
 ```powershell
 $env:ROUTE4ME_PAYLOAD_JSON = '{"vehicle_id":"YOUR_VEHICLE_ID","assigned_member_id":12345,"expires_at":1893456000,"force-assignment":false}'
@@ -120,10 +112,13 @@ the JSON body `{"vehicles":[...]}` to POST `/vehicles/bulk/update`.
 
 These requests start asynchronous work. The scripts print the returned body;
 the SDK methods do not expose job metadata supplied only in response headers.
-To inspect a known job, set `ROUTE4ME_JOB_ID` and run `job-status.js` or
-`job-result.js`. They issue one GET to `/vehicles/job-tracker/status/{jobId}` or
-`/vehicles/job-tracker/result/{jobId}`. A result request may fail while the job is
-still processing; the example reports failure without automatically retrying.
+Activation and deactivation apply only to pending vehicles. Deactivation removes them.
+A single nonpending ID returns HTTP 404. In a batch, nonpending IDs are skipped.
+
+To inspect a known job, set `ROUTE4ME_JOB_ID` and prefer
+`job-result.js` (GET `/vehicles/job-tracker/result/{jobId}`). HTTP 202 means
+processing continues. Try again later. The alternative `job-status.js` can
+return HTTP 401 after completion.
 
 ## Pending telematics vehicle
 

@@ -24,7 +24,7 @@ const cases = [
 	{ file: "delete", method: "DELETE", path: `/${vehicleId}` },
 	{ file: "get", method: "GET", path: `/${vehicleId}` },
 	{ file: "update", method: "PATCH", path: `/${vehicleId}`, body: { vehicle_alias: "Updated van", is_operational: false } },
-	{ file: "get-track", method: "GET", path: `/${vehicleId}/track`, options: { start: "2027-01-01", end: "2027-01-02" }, query: { start: "2027-01-01", end: "2027-01-02" } },
+
 	{ file: "search", method: "POST", path: "/search", body: { vehicle_ids: [vehicleId, otherId], lat: 0, lng: 0 } },
 	{ file: "assign", method: "POST", path: "/assign", body: { vehicle_id: vehicleId, assigned_member_id: 12345, expires_at: 1893456000, "force-assignment": false } },
 	{ file: "bulk-activate", method: "POST", path: "/bulk/activate", query: indexedIds },
@@ -84,7 +84,7 @@ describe(helper.toSuiteName(__filename), () => {
 	const optional = [
 		{ file: "list", path: "" },
 		{ file: "list-paginated", path: "/paginate" },
-		{ file: "get-track", path: `/${vehicleId}/track` },
+
 	]
 	optional.forEach((example) => {
 		it(`${example.file} leaves absent query options to the API defaults`, async () => {
@@ -108,7 +108,7 @@ describe(helper.toSuiteName(__filename), () => {
 		{ file: "assign", name: "a scalar payload", values: { ROUTE4ME_PAYLOAD_JSON: "false" } },
 		{ file: "sync-pending", name: "missing synchronization data" },
 		{ file: "list-paginated", name: "array query options", values: { ROUTE4ME_OPTIONS_JSON: "[]" } },
-		{ file: "get-track", name: "null query options", values: { ROUTE4ME_OPTIONS_JSON: "null" } },
+
 		{ file: "bulk-activate", name: "missing explicit IDs", values: { ROUTE4ME_VEHICLE_IDS_JSON: undefined } },
 		{ file: "bulk-deactivate", name: "an empty ID array", values: { ROUTE4ME_VEHICLE_IDS_JSON: "[]" } },
 		{ file: "bulk-delete", name: "a scalar ID", values: { ROUTE4ME_VEHICLE_IDS_JSON: '"vehicle-123"' } },

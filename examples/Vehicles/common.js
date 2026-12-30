@@ -58,7 +58,8 @@ function client(environment) {
 function cli(main) {
 	main()
 		.then(result => console.log(JSON.stringify(result, null, 2)))
-		.catch(() => {
+		.catch(error => {
+			if (error && Number.isInteger(error.statusCode)) console.error(`HTTP ${error.statusCode}`)
 			console.error("Vehicle operation failed. Check the example inputs, job state and account permissions.")
 			process.exitCode = 1
 		})
