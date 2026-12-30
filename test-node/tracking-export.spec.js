@@ -58,25 +58,43 @@ describe("tracking history file export", () => {
 	})
 
 	describe("formatted V4 route history", () => {
+		const routeId = "0123456789abcdef0123456789ABCDEF"
+		it("rejects an invalid key returned as HTTP 200", async () => {
+			contentType = "text/plain"
+			payload = Buffer.from("Invalid API Key")
+			const tracking = new Route4Me(apiKey, { promise: true }).Tracking
+			await assert.rejects(tracking.getFormattedRouteTrackingHistory(routeId, {
+				format: "csv", time_period: "today",
+			}), Route4MeApiError)
+		})
+
+		it("rejects malformed route IDs before sending", async () => {
+			const tracking = new Route4Me(apiKey, { promise: true }).Tracking
+			for (const id of ["abc", "g".repeat(32)]) {
+				await assert.rejects(tracking.getFormattedRouteTrackingHistory(id, {
+					format: "csv", time_period: "today",
+				}), Route4MeValidationError)
+			}
+			assert.strictEqual(outgoing, null)
+		})
 		for (const [format, mime, text] of [
 			["csv", "text/csv", "\ufeffstop,lat\r\nfirst,0\r\n"],
 			["json", "application/json", '{ "stops": [] }\n'],
 			["xml", "application/xml", "<stops>東京</stops>\n"],
-			["txt", "text/plain", "Stop 1\r\n"],
 		]) {
 			it(`requests ${format} on the V4 history path and preserves its bytes`, async () => {
 				contentType = mime
 				payload = Buffer.from(text)
 				const client = new Route4Me(apiKey, { promise: true })
 				const options = Object.freeze({ format, time_period: "7days" })
-				const data = await client.Tracking.getFormattedRouteTrackingHistory("a/b ?", options)
+				const data = await client.Tracking.getFormattedRouteTrackingHistory(routeId, options)
 				assert.deepStrictEqual(data, payload)
 				const url = new URL(outgoing.options.path, "https://api.route4me.com")
 				assert.strictEqual(outgoing.options.host, "api.route4me.com")
 				assert.strictEqual(outgoing.options.method, "GET")
 				assert.strictEqual(url.pathname, "/api/track/get_device_location.php")
 				assert.deepStrictEqual(Object.fromEntries(url.searchParams), {
-					route_id: "a/b ?", format, time_period: "7days", api_key: apiKey,
+					route_id: routeId, format, time_period: "7days", api_key: apiKey,
 				})
 				assert.strictEqual(outgoing.headers.authorization, undefined)
 				assert.strictEqual(outgoing.body, undefined)
@@ -85,9 +103,9 @@ describe("tracking history file export", () => {
 
 		it("sends both custom bounds including epoch zero and respects the V4 base URL", async () => {
 			const client = new Route4Me(apiKey, { baseUrl: "https://example.invalid/prefix" })
-			const options = Object.freeze({ format: "txt", time_period: "custom", start_date: 0, end_date: 2 })
+			const options = Object.freeze({ format: "csv", time_period: "custom", start_date: 0, end_date: 2 })
 			const data = await new Promise((resolve, reject) => {
-				client.Tracking.getFormattedRouteTrackingHistory("route", options, (err, file) => err ? reject(err) : resolve(file))
+				client.Tracking.getFormattedRouteTrackingHistory(routeId, options, (err, file) => err ? reject(err) : resolve(file))
 			})
 			assert.deepStrictEqual(data, payload)
 			const url = new URL(outgoing.options.path, "https://example.invalid")
@@ -100,10 +118,10 @@ describe("tracking history file export", () => {
 		it("rejects invalid formats, periods and ambiguous bounds before making a request", async () => {
 			const tracking = new Route4Me(apiKey, { promise: true }).Tracking
 			for (const options of [undefined, {}, { format: "pdf", time_period: "today" },
-				{ format: "csv", time_period: "invalid" }, { format: "txt", time_period: "today", start_date: 0 },
+				{ format: "csv", time_period: "invalid" }, { format: "csv", time_period: "today", start_date: 0 },
 				{ format: "csv", time_period: "custom", start_date: 0 },
 				{ format: "xml", time_period: "custom", start_date: 2, end_date: 1 }]) {
-				await assert.rejects(tracking.getFormattedRouteTrackingHistory("route", options), Route4MeValidationError)
+				await assert.rejects(tracking.getFormattedRouteTrackingHistory(routeId, options), Route4MeValidationError)
 			}
 			const callbackClient = new Route4Me(apiKey)
 			const error = await new Promise(resolve => callbackClient.Tracking.getFormattedRouteTrackingHistory("", resolve))
@@ -114,7 +132,7 @@ describe("tracking history file export", () => {
 		it("delivers API failures in the usual SDK error type", async () => {
 			status = 404
 			const tracking = new Route4Me(apiKey, { promise: true }).Tracking
-			await assert.rejects(tracking.getFormattedRouteTrackingHistory("missing", {
+			await assert.rejects(tracking.getFormattedRouteTrackingHistory(routeId, {
 				format: "csv", time_period: "today",
 			}), Route4MeApiError)
 		})
@@ -122,11 +140,11 @@ describe("tracking history file export", () => {
 		it("imports the example without a request and runs it with supplied settings", async () => {
 			const main = require("../examples/Tracking/get-formatted-history")
 			assert.strictEqual(outgoing, null)
-			const data = await main({ ROUTE4ME_API_KEY: apiKey, ROUTE4ME_ROUTE_ID: "route",
-				ROUTE4ME_FORMAT: "txt", ROUTE4ME_TIME_PERIOD: "custom", ROUTE4ME_START_SECONDS: "0", ROUTE4ME_END_SECONDS: "5" })
+			const data = await main({ ROUTE4ME_API_KEY: apiKey, ROUTE4ME_ROUTE_ID: routeId,
+				ROUTE4ME_FORMAT: "csv", ROUTE4ME_TIME_PERIOD: "custom", ROUTE4ME_START_SECONDS: "0", ROUTE4ME_END_SECONDS: "5" })
 			assert.deepStrictEqual(data, payload)
 			const url = new URL(outgoing.options.path, "https://api.route4me.com")
-			assert.strictEqual(url.searchParams.get("format"), "txt")
+			assert.strictEqual(url.searchParams.get("format"), "csv")
 			assert.strictEqual(url.searchParams.get("end_date"), "5")
 		})
 	})
@@ -151,7 +169,7 @@ describe("tracking history file export", () => {
 	})
 
 	it("preserves frozen filters, zero and false without changing custom base URLs", () => {
-		const options = Object.freeze({ device_id: "device/one", route_id: "route?one", time_period: "custom", start_date: 0,
+		const options = Object.freeze({ route_id: "route?one", time_period: "custom", start_date: 0,
 			end_date: 1, last_position: false, show_cd: false, show_mmd: true, download: false, tz: "America/New_York" })
 		const client = new Route4Me(apiKey, { promise: true, baseUrl5: "https://example.invalid/modules" })
 		return client.Tracking.exportHistory(options).then(() => {
@@ -163,13 +181,23 @@ describe("tracking history file export", () => {
 		})
 	})
 
-	it("supports callback-only invocation and empty files without default filters", (done) => {
+	it("indexes CSV columns and requests JSON error responses", async () => {
+		const client = new Route4Me(apiKey, { promise: true })
+		await client.Tracking.exportHistory({ member_id: 123, format: "csv", columns: ["lat", "lng"] })
+		const url = new URL(outgoing.options.path, client.baseUrl5())
+		expect(url.searchParams.get("columns[0]")).to.equal("lat")
+		expect(url.searchParams.get("columns[1]")).to.equal("lng")
+		expect(url.searchParams.has("columns")).to.equal(false)
+		expect(outgoing.headers.accept).to.equal("application/json, */*;q=0.9")
+	})
+
+	it("supports empty files with a callback", (done) => {
 		payload = Buffer.alloc(0)
-		new Route4Me(apiKey).Tracking.exportHistory((error, result) => {
+		new Route4Me(apiKey).Tracking.exportHistory({ member_id: 123 }, (error, result) => {
 			expect(error).to.be.null
 			expect(Buffer.isBuffer(result)).to.equal(true)
 			expect(result.length).to.equal(0)
-			expect(outgoing.options.path).to.equal("/modules/api/v5.0/tracking-history/export")
+			expect(outgoing.options.path).to.equal("/modules/api/v5.0/tracking-history/export?member_id=123")
 			done()
 		})
 	})
