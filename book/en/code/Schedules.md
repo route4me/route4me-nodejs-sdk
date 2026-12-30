@@ -20,7 +20,7 @@ Schedule facility
     * [.getRouteSchedule(routeId, [callback])](#Schedules+getRouteSchedule)
     * [.updateRouteSchedule(routeId, param, [callback])](#Schedules+updateRouteSchedule)
     * [.deleteRouteSchedules(routeId, [callback])](#Schedules+deleteRouteSchedules)
-    * [.deleteRouteSchedule(routeId, [callback])](#Schedules+deleteRouteSchedule)
+    * ~~[.deleteRouteSchedule(routeId, [callback])](#Schedules+deleteRouteSchedule)~~
     * [.replaceRouteSchedule(routeId, param, [callback])](#Schedules+replaceRouteSchedule)
     * [.getRouteSchedulePreview(routeId, start, end, [callback])](#Schedules+getRouteSchedulePreview)
     * [.isScheduledRouteCopy(routeId, [callback])](#Schedules+isScheduledRouteCopy)
@@ -212,11 +212,18 @@ Delete the route schedules.
 
 <a id="Schedules+deleteRouteSchedule" name="Schedules+deleteRouteSchedule"></a>
 
-### schedules.deleteRouteSchedule(routeId, [callback])
+### ~~schedules.deleteRouteSchedule(routeId, [callback])~~
 
-Delete the specified route schedule.
+***Deprecated***
 
-**See**: [https://support.route4me.com/optimize-recurring-routes-and-schedule-delivery-for-repeat-orders](https://support.route4me.com/optimize-recurring-routes-and-schedule-delivery-for-repeat-orders)  
+Delete the schedule of the specified route. The route itself is not deleted.
+The result is `{ "status": true }`, the same as for `deleteRouteSchedules`.
+
+**See**
+
+- [Schedules.deleteRouteSchedules](Schedules.html#Schedules+deleteRouteSchedules)
+- [https://support.route4me.com/optimize-recurring-routes-and-schedule-delivery-for-repeat-orders](https://support.route4me.com/optimize-recurring-routes-and-schedule-delivery-for-repeat-orders)
+
 **Since**: 1.0.18  
 
 | Param | Type | Description |
