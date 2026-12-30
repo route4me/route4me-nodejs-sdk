@@ -33,7 +33,14 @@ jobs:
             git checkout --detach "$CIRCLE_SHA1"
       - run: 
           name: Install dependencies
-          command: npm install --legacy-peer-deps --no-audit --no-fund
+          command: |
+            # Node 26 loads Mocha 8's extensionless yargs entry as ESM.
+            # Upgrade only the hosted runner in this job, preserving the SDK's minimum Node version.
+            if [ "<< parameters.runtime >>" = "26" ]; then
+              npm install --no-save --legacy-peer-deps --no-audit --no-fund mocha@11.7.5
+            else
+              npm install --legacy-peer-deps --no-audit --no-fund
+            fi
       - run: 
           name: Build Project
           command: npm run build 
