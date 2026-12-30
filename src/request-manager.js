@@ -165,6 +165,9 @@ class RequestManager {
 	 * @param {string} options.path         Server path
 	 * @param {object} [options.qs]         Query string
 	 * @param {object} [options.body]       Body
+	 * @param {boolean} [options.bearerAuth=false] Send the API key as a bearer header
+	 * instead of a query parameter
+	 * @param {boolean} [options.binaryResponse=false] Return Buffer in Node or ArrayBuffer in browsers
 	 * @param {null|string|function} [options.validationContext=null]
 	 * * `null` cause validation disabled (TODO: test this case)
 	 * * `string` is threated as the name of JSON Schema
@@ -207,7 +210,11 @@ class RequestManager {
 			apiUrl = (options["v5"] ? `${this._baseUrl5}${options.path}` : `${this._baseUrl}${options.path}`)
 		}
 
-		qs["api_key"] = this._apiKey
+		if (true === options.bearerAuth) {
+			delete qs["api_key"]
+		} else {
+			qs["api_key"] = this._apiKey
+		}
 
 		if (undefined === options.validationContext) {
 			// this is just a protective wall
@@ -246,8 +253,15 @@ class RequestManager {
 			.set("Route4Me-User-Agent", this._userAgent)
 			.timeout(timeouts)
 			.redirects(1000)	// unlimited number of redirects
-			.accept("application/json")
+			.accept(options.binaryResponse ? "application/json, */*;q=0.9" : "application/json")
 			.query(options.indices ? qstr.stringify(qs, { arrayFormat: "indices" }) : qs)
+
+		if (true === options.bearerAuth) {
+			req.set("Authorization", `Bearer ${this._apiKey}`)
+		}
+		if (options.binaryResponse) {
+			req.responseType("arraybuffer")
+		}
 
 		if (form) {
 			req.type("multipart/form-data")
