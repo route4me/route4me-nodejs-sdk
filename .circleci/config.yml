@@ -27,11 +27,11 @@ jobs:
             git checkout --detach "$CIRCLE_SHA1"
       - run: 
           name: Install dependencies
-          command: npm install 
+          command: npm install --no-audit --no-fund
       - run: 
           name: Build Project
           command: npm run build 
       - run: 
-          name: Run Tests
-          command: npm run test
+          name: Run offline regression tests
+          command: ./node_modules/.bin/mocha --require ./test/offline-guard.js
 
