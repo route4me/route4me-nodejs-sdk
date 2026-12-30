@@ -36,7 +36,8 @@ flags are booleans, encoded in bracketed query parameters such as
 no request body. Use a location type ID returned by the account for ID examples.
 
 The update example uses PUT and requires `name`, `is_parent_type`, and
-`is_child_type`; `description` is optional. Boolean `false` is a valid value.
+`is_child_type`. Boolean `false` is valid. PUT replaces every field. Omitting
+`description` clears the saved description. Send its current value again to retain it.
 
 ```js
 const updated = await require("./update")(client, locationTypeId, {

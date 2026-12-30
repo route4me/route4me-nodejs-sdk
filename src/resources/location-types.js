@@ -91,7 +91,8 @@ class LocationTypes {
 	}
 
 	/**
-	 * Update the type's name, optional description and parent/child flags with PUT.
+	 * PUT replaces all fields. Omitting description clears it.
+	 * Send the current description again to preserve it.
 	 * @param {string|number} id Location type ID
 	 * @param {Object} data JSON body requiring name, is_parent_type and is_child_type
 	 * @param {module:route4me-node~RequestCallback} [callback]
