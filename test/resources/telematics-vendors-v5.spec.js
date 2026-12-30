@@ -170,7 +170,7 @@ describe(helper.toSuiteName(__filename), () => {
 		const client = new Route4Me(testApiKey)
 		const query = Object.freeze({ api_key: "old-query-value", page: 1 })
 		client.TelematicsVendorsV5.r._makeRequest5({
-			method: "GET", path: catalogPath, qs: query, bearerAuth: true, validationContext: null,
+			method: "GET", path: catalogPath, qs: query, bearerAuth: true, omitBody: true, validationContext: null,
 		}, (error) => {
 			expect(error).to.be.null
 			expectBearerRequest(catalogPath, { page: "1" })
