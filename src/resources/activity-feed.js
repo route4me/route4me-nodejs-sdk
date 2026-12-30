@@ -1,7 +1,7 @@
 "use strict"
 
 const utils           = require("./../utils")
-// const errors          = require("./../errors")
+const errors = require("./../errors")
 
 // ===================================
 
@@ -294,6 +294,39 @@ class ActivityFeed {
 			body: data,
 			validationContext: "ActivityFeed.logcustomactivity",
 		}, callback)
+	}
+
+	/**
+	 * Retrieve account activities from the V5 activity feed.
+	 * Returns the complete page. total counts this page only.
+	 *
+	 * @param {object} [parameters] - Pagination parameters
+	 * @param {string} [parameters.start_cursor] - Previous response's next_page_cursor
+	 * @param {number} [parameters.limit] - Page size between 1 and 100
+	 * @param {string} [parameters.activity_type] - Activity type
+	 * @param {number} [parameters.member_id] - Member ID
+	 * @param {number} [parameters.start] - Start time, paired with end
+	 * @param {number} [parameters.end] - End time, paired with start
+	 * @param {module:route4me-node~RequestCallback} [callback] - Receives the feed response
+	 */
+	getFeedV5(parameters, callback) {
+		const cb = "function" === typeof parameters ? parameters : callback
+		const query = "function" === typeof parameters ? {} : parameters || {}
+		const qs = Object.assign({}, query)
+		delete qs.offset
+		if (undefined !== qs.limit && (!Number.isInteger(qs.limit) || qs.limit < 1 || qs.limit > 100)) {
+			return this.r._makeError(new errors.Route4MeError("limit must be an integer between 1 and 100"), cb)
+		}
+		if ((null == qs.start) !== (null == qs.end)) {
+			return this.r._makeError(new errors.Route4MeError("Supply start and end together"), cb)
+		}
+		return this.r._makeRequest5({
+			method: "GET",
+			path: "/api/v5.0/activity-feed",
+			omitBody: true,
+			qs,
+			validationContext: null,
+		}, cb)
 	}
 }
 
