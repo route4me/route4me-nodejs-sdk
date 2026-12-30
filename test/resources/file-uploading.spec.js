@@ -92,6 +92,7 @@ describe(helper.toSuiteName(__filename), () => {
 			client => client.FileUploading.getFilePreview(" "),
 			client => client.FileUploading.uploadFileGeocode(undefined),
 			client => client.Geocoding.uploadAddresses({ rows: [] }),
+			client => client.Geocoding.uploadAddresses([], { timeout: 0 }),
 		]
 		invalidCalls.forEach((invoke, index) => {
 			it(`rejects missing or invalid required input without a request (${index})`, () =>
@@ -104,7 +105,7 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	describe("multipart upload", () => {
+	describe("upload transport", () => {
 		let endStub
 		let sentRequest
 
@@ -119,6 +120,16 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 
 		afterEach(() => endStub.restore())
+
+		it("sets both JSON upload limits without changing the request body", async () => {
+			const client = new route4me.Route4Me(testApiKey, { promise: true })
+			for (const timeout of [undefined, 90000]) {
+				await client.Geocoding.uploadAddresses([], { timeout })
+				expect(sentRequest._responseTimeout).to.equal(timeout || 120000)
+				expect(sentRequest._timeout).to.equal(timeout || 120000)
+				expect(sentRequest._data).to.deep.equal({ rows: [] })
+			}
+		})
 
 		it("sends exact binary contents and the supplied filename as strFilename", () => {
 			const client = new route4me.Route4Me(testApiKey, { promise: true })
