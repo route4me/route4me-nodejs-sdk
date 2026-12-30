@@ -14,8 +14,10 @@ const catalogPath = "/api/v5.0/telematics/vendors/all"
 describe(helper.toSuiteName(__filename), () => {
 	let req
 	let response
+	let sendSpy
 
 	beforeEach(() => {
+		sendSpy = sinon.spy(request.Request.prototype, "send")
 		req = null
 		response = { data: [{ id: "55", name: "Example Fleet", is_integrated: true }] }
 		saMock.get("*", (r) => {
@@ -36,7 +38,8 @@ describe(helper.toSuiteName(__filename), () => {
 		expect(req.headers.authorization).to.equal(`Bearer ${testApiKey}`)
 		expect(req.query).to.deep.equal(query)
 		expect(req.query).not.to.have.property("api_key")
-		expect(req.body).to.be.null
+		expect(sendSpy.called).to.equal(false)
+		expect(req.body || {}).to.deep.equal({})
 	}
 
 	it("lists the catalog with a callback and no query credentials", (done) => {
