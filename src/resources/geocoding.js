@@ -21,6 +21,28 @@ class Geocoding {
 	}
 
 	/**
+	 * Calculate driving distance using the V4 distance endpoint.
+	 * Pass start and end strings in the API's position or address format.
+	 * The result is the original text, including any message returned by the service.
+	 *
+	 * @param {string} start - Starting position
+	 * @param {string} end - Ending position
+	 * @param {module:route4me-node~RequestCallback} [callback]
+	 */
+	calculateDistance(start, end, callback) {
+		if (typeof start !== "string" || !start.trim() || typeof end !== "string" || !end.trim()) {
+			return this.r._makeError(new Error("Supply both start and end positions."), callback)
+		}
+		return this.r._makeRequest({
+			method: "GET",
+			path: "/api/distance.php",
+			qs: { start, end },
+			responseText: true,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Forward Geocode Address
 	 *
 	 * Forward geocoding is the process of converting place name information
