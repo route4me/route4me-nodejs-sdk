@@ -79,7 +79,17 @@ describe(helper.toSuiteName(__filename), () => {
 		})
 	})
 
-	it("requires a type and values, and an explicit positive deletion ID", () => {
+	for (const kind of [2, 3, 4]) {
+		it("accepts omitted and empty choices for field type " + kind, async () => {
+			for (const input of [{ type: "Example", note_custom_field_type: kind },
+				{ type: "Example", note_custom_field_type: kind, values: [] }]) {
+				await client.Notes.createCustomTypeV4(Object.freeze(input))
+				helper.expectRequest(req, "POST", client.baseUrl() + path, {}, input)
+			}
+		})
+	}
+
+	it("requires a type and select choices, and an explicit positive deletion ID", () => {
 		;[null, undefined, {}, { type: "Example", values: [] }, { values: ["Value"] }].forEach((invalid) => {
 			expect(() => client.Notes.createCustomTypeV4(invalid)).to.throw(Route4MeError)
 		})

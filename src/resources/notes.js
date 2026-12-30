@@ -28,14 +28,17 @@ class Notes {
 	 *
 	 * @param {Object} data Custom note type fields.
 	 * @param {String} data.type Type name.
-	 * @param {String[]} data.values Allowed values, with at least one entry.
-	 * @param {Number} [data.note_custom_field_type] Kind of field.
+	 * @param {String[]} [data.values] At least one choice is required only for select fields.
+	 * @param {Number} [data.note_custom_field_type=1] 1 select, 2 text, 3 number, 4 integer.
 	 * @param {module:route4me-node~RequestCallback} [callback]
 	 */
 	createCustomTypeV4(data, callback) {
 		if (!data || "string" !== typeof data.type || "" === data.type.trim()
-			|| !Array.isArray(data.values) || 0 === data.values.length) {
-			throw new Route4MeError("A V4 custom note type requires type and values")
+			|| (undefined !== data.values && !Array.isArray(data.values))) {
+			throw new Route4MeError("Supply a type name and an array if values are provided")
+		}
+		if (![2, 3, 4].includes(data.note_custom_field_type) && (!data.values || !data.values.length)) {
+			throw new Route4MeError("Select fields require at least one value")
 		}
 		return this.r._makeRequest({ method: "POST", path: "/api.v4/note_custom_types.php",
 			body: data, validationContext: null }, callback)
