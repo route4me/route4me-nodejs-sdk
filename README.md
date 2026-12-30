@@ -19,6 +19,8 @@ Access Route4Me's logistics-as-a-service API using our Node.js SDK
 
 # Installation
 
+Hybrid optimization depot changes: [usage and runnable example](examples/Optimizations/hybrid-depots.md).
+
 Route status: [five standalone examples and settings](examples/RouteStatus/README.md).
 
 ```

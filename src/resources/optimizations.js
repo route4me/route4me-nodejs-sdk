@@ -23,6 +23,28 @@ class Optimizations {
 	}
 
 	/**
+	 * Replace all depots and delete the optimization's current routes.
+	 * Without a target date the API acts on today even for an ID from another day.
+	 *
+	 * @param {Object} data - Hybrid depot request, sent as JSON
+	 * @param {string} data.optimization_problem_id - Hybrid optimization ID
+	 * @param {Object[]} data.new_depots - New depot addresses
+	 * @param {boolean} [data.reoptimize=true] - Build new routes after deletion. False leaves no routes.
+	 * @param {string} [data.target_date_string] - Plan date (YYYY-MM-DD), defaults to today
+	 * @param {number} [data.timezone_offset_minutes] - Time zone offset in minutes
+	 * @param {module:route4me-node~RequestCallback<Object>} [callback]
+	 * @return {Promise|undefined} The complete API response when promises are enabled
+	 */
+	addDepotsToHybrid(data, callback) {
+		return this.r._makeRequest({
+			method: "POST",
+			path: "/api/change_hybrid_optimization_depot.php",
+			body: data,
+			validationContext: null,
+		}, callback)
+	}
+
+	/**
 	 * Create a new optimization
 	 *
 	 * @see {@link https://route4me.io/docs/#create-an-optimization}
