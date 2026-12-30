@@ -182,7 +182,7 @@ class RequestManager {
 	 * @param {module:route4me-node~RequestCallback}    [callback]
 	 */
 	_makeRequest(options, callback) {
-		const qs = options.qs ||  {} /* query string */
+		const qs = Object.assign({}, options.qs) /* query string */
 		const body = options.body || null
 		const form = options.form || null
 		const timeouts = {
@@ -291,10 +291,7 @@ class RequestManager {
 	 * @param {module:route4me-node~RequestCallback}    [callback]
 	 */
 	_makeRequest5(options, callback) {
-		options["v5"] = true // eslint-disable-line
-		const res = this._makeRequest(options, callback)
-		options["v5"] = false // eslint-disable-line
-		return res
+		return this._makeRequest(Object.assign({}, options, { v5: true }), callback)
 	}
 
 	/**

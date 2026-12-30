@@ -230,10 +230,9 @@ class Optimizations {
 	}
 
 	/**
-	 * Read a page of optimizations filtered by search text or scheduled dates.
+	 * Read a page of optimizations filtered by scheduled dates.
 	 *
-	 * @param {Object} filters - Supply a query or both scheduled dates.
-	 * @param {string} [filters.query] - Search text.
+	 * @param {Object} filters - Supply both scheduled dates.
 	 * @param {string} [filters.start_date] - Scheduled range start, YYYY-MM-DD.
 	 * @param {string} [filters.end_date] - Scheduled range end, YYYY-MM-DD.
 	 * @param {number} [filters.limit] - Page size.
@@ -247,20 +246,13 @@ class Optimizations {
 			return this.r._makeError(new TypeError("Supply an optimization filter object."), cb)
 		}
 		const qs = {}
-		for (const field of ["query", "start_date", "end_date", "limit", "offset"]) {
+		for (const field of ["start_date", "end_date", "limit", "offset"]) {
 			if (!Object.prototype.hasOwnProperty.call(filters, field)) continue
 			const value = filters[field]
 			if (value !== undefined) qs[field] = value
 		}
-		const hasDates = qs.start_date !== undefined || qs.end_date !== undefined
-		if (qs.query === undefined && !hasDates) {
-			return this.r._makeError(new RangeError("Supply search text or a scheduled date range."), callback)
-		}
-		if (qs.query !== undefined && (typeof qs.query !== "string" || !qs.query.trim())) {
-			return this.r._makeError(new RangeError("Supply nonblank search text."), callback)
-		}
-		if (hasDates && (!utils.isCalendarDate(qs.start_date) || !utils.isCalendarDate(qs.end_date)
-			|| qs.start_date > qs.end_date)) {
+		if (!utils.isCalendarDate(qs.start_date) || !utils.isCalendarDate(qs.end_date)
+			|| qs.start_date > qs.end_date) {
 			return this.r._makeError(new RangeError("Supply an ordered pair of YYYY-MM-DD scheduled dates."), callback)
 		}
 		return this.r._makeRequest({
@@ -277,31 +269,43 @@ class Optimizations {
 	 * @see {@link https://route4me.io/docs/#get-optimizations}
 	 *
 	 * @todo TODO: there is no JSON-schema for the response
-	 * @todo TODO: convert options to optional parameter
 	 *
 	 * @param {(number|string|Array<string>|Array<number>)} states   - List of states [1..6]
-	 * @param {Object} options          - List-parameters
+	 * @param {Object} [options]        - List-parameters
 	 * @param {number} [options.limit]  - List limit
 	 * @param {number} [options.offset] - List offset
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.Optimizations>} [callback]
 	 */
 	list(states, options, callback) {
+		let cb = callback
+		let opt = options
+		if (undefined === cb && "function" === typeof opt) {
+			cb = opt
+			opt = undefined
+		}
+		if (undefined === opt || null === opt) {
+			opt = {}
+		}
+		if (!utils.isObject(opt)) {
+			return this.r._makeError(new Error("options must be an object"), cb)
+		}
+
 		const validStates = utils.toOptimizationStatesSafe(states)
 		if (validStates instanceof Error) {
 			const err = validStates
-			return this.r._makeError(err, callback)
+			return this.r._makeError(err, cb)
 		}
 
 		const qs = {}
 		if (validStates) { qs["states"] = validStates }
 
-		if ("offset" in options) {
-			qs["offset"] = options.offset
+		if ("offset" in opt) {
+			qs["offset"] = opt.offset
 		}
 
-		if ("limit" in options) {
-			qs["limit"] = options.limit
+		if ("limit" in opt) {
+			qs["limit"] = opt.limit
 		}
 
 		return this.r._makeRequest({
@@ -309,7 +313,7 @@ class Optimizations {
 			path: "/api.v4/optimization_problem.php",
 			qs,
 			validationContext: "Optimizations.Optimizations",
-		}, callback)
+		}, cb)
 	}
 
 	/**
@@ -364,17 +368,19 @@ class Optimizations {
 	 *	"removed":1
 	 * }
 	 *
-	 * @param {string}  ids       - Optimization Problem IDs
+	 * @param {string|string[]} ids - One or more optimization problem IDs
 	 * @param {module:route4me-node~RequestCallback<jsonschema:
 	 * Optimizations.RemoveResponse>} [callback]
 	 */
 	remove(ids, callback) {
+		const values = Array.isArray(ids) ? Array.from(ids) : [ids]
+		if (!values.length || values.some(id => "string" !== typeof id || !id.trim())) {
+			return this.r._makeError(new RangeError("Supply at least one nonblank optimization ID."), callback)
+		}
 		return this.r._makeRequest({
 			method: "DELETE",
 			path: "/api.v4/optimization_problem.php",
-			qs: {
-				"optimization_problem_ids": ids,
-			},
+			body: { optimization_problem_ids: values },
 			validationContext: "Optimizations.RemoveResponse",
 		}, callback)
 	}

@@ -49,8 +49,7 @@ from the repository root with an existing optimization ID.
 node examples/Optimizations/get-an-optimization.js OPTIMIZATION_ID
 ```
 
-It prints the optimization ID and state. To find optimizations by search text
-or scheduled dates, use the [filtered listing examples](../../../examples/Optimizations/README.md).
+It prints the optimization ID and state. To find optimizations by scheduled dates, use the [filtered listing examples](../../../examples/Optimizations/README.md).
 
 <a name="examplesroute4meoptions-promise-bluebird"></a>
 # examples/route4me/options-promise-bluebird
